@@ -448,7 +448,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.08-3';
+const VER='2026.12.08-4';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -999,9 +999,8 @@ function renderSetup(){
     <div><h2 class="sub">코드로 입장</h2><p class="muted">친구가 알려준 4글자 코드를 넣으세요. 입장하면 홈팀이에요.</p>
       <input id="code" class="code" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: k7m2" aria-label="방 코드" value="${SET.code||''}">
       <button class="pri" data-act="join"${NET.status==='busy'?' disabled':''}>입장</button></div></div>
-    ${window.claude&&window.claude.use?'':'<p class="warn"><b>와이파이를 권장해요.</b> 모바일 데이터(LTE·5G)에서는 통신사 망 구조 때문에 두 폰이 서로 연결되지 않을 수 있어요. 안 되면 두 사람 모두 와이파이로 바꿔 보세요.</p>'}
     ${SET.msg?`<p class="red">${esc(SET.msg)}</p>`:''}${NET.status==='busy'?'<p class="wait"><span class="dot"></span>연결하는 중…</p>':''}
-    <p class="muted">${window.claude&&window.claude.use?'Claude 안에서는 두 사람 모두 이 페이지를 열 수 있어야 해요.':'두 폰이 직접 연결돼요. 안 되면 한 명이 와이파이로 바꿔 보세요.'} 경기 중에 새로고침하거나 나가면 그 경기는 이어갈 수 없어요.</p>`}<p class="ver">버전 ${VER}</p>`;
+    <p class="muted">${window.claude&&window.claude.use?'Claude 안에서는 두 사람 모두 이 페이지를 열 수 있어야 해요.':'공개 중계 서버를 거쳐 연결돼서 와이파이든 모바일 데이터든 상관없어요. 서버 상태에 따라 가끔 연결이 늦거나 안 될 수 있어요.'} 경기 중에 새로고침하거나 나가면 그 경기는 이어갈 수 없어요.</p>`}<p class="ver">버전 ${VER}</p>`;
   }else if(SET.step==='wait'){
     const P=NET.peer&&NET.peer.presence,rd=P&&P.ready;
     h+=`<h1>대기실</h1><p class="lead">방 코드</p><p class="roomcode">${esc(NET.code)}</p>
@@ -1062,26 +1061,34 @@ function setupAct(a,v){
 // ── 실시간 대전 연결: 방 코드마다 이름 붙은 방에 들어가고, 각자의 상태(팀 구성·행동 기록)를 presence로 공유
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let roomCap=null;
-// Claude 밖(GitHub Pages 등)에서 열면 PeerJS로 직접 연결. room과 같은 모양(presence/onPeers/leave)으로 감쌈
-const PEER_PREFIX='hdr1213-basedeck-';
-function loadPeerJS(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.3/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>no(new Error('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));document.head.appendChild(s)})}
-async function peerRoom(code,host){
-  await loadPeerJS();
-  let pres={},other=null,otherAt=0,conn=null,h=null,onC=null,closed=false,retryT=null;
-  const peers=()=>{const L=[{peer:'me',by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres,updatedAt:Date.now()}];if(other&&conn&&conn.open)L.push({peer:'other',by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:other,updatedAt:otherAt});return L};
-  const tell=()=>{h&&h({peers:peers(),joined:[],left:[],updated:[]});onC&&onC(!!(conn&&conn.open))};
-  const send=()=>{if(conn&&conn.open)try{conn.send({pres})}catch(e){}};
-  const wire=c=>{conn=c;c.on('open',()=>{send();tell()});c.on('data',d=>{if(d&&d.pres&&typeof d.pres==='object'){other=d.pres;otherAt=Date.now();tell()}});
-    c.on('close',()=>{if(conn===c){conn=null;other=null;tell();if(!host&&!closed)retry()}});c.on('error',()=>{})};
-  const peer=await new Promise((ok,no)=>{const p=host?new Peer(PEER_PREFIX+code):new Peer();
-    p.on('open',()=>ok(p));p.on('error',e=>{if(e.type==='unavailable-id')no(new Error('이미 쓰는 방 코드예요. 다시 만들어 주세요.'));else if(e.type==='peer-unavailable'){if(!conn||!conn.open)no(new Error('그 코드의 방을 찾지 못했어요.'))}else no(new Error('연결 서버에 접속하지 못했어요 ('+e.type+')'))})});
-  const connect=()=>new Promise((ok,no)=>{const c=peer.connect(PEER_PREFIX+code,{reliable:true});wire(c);const t=setTimeout(()=>no(new Error('그 코드의 방을 찾지 못했어요.')),12000);c.on('open',()=>{clearTimeout(t);ok()})});
-  const retry=()=>{clearTimeout(retryT);retryT=setTimeout(()=>{if(closed)return;if(peer.disconnected)peer.reconnect();connect().catch(()=>retry())},2000)};
-  if(host)peer.on('connection',c=>{if(conn&&conn.open){c.close();return}wire(c)});else await connect();
-  peer.on('disconnected',()=>{if(!closed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
-  return{presence:async patch=>{pres=JSON.parse(JSON.stringify({...pres,...patch}));send();tell()},
-    onPeers:(fn)=>{h=fn;setTimeout(tell,0);return()=>{h=null}},onConnection:fn=>{onC=fn;setTimeout(tell,0);return()=>{onC=null}},
-    connected:()=>!!(conn&&conn.open)||host&&!peer.disconnected,leave:async()=>{closed=true;clearTimeout(retryT);try{peer.destroy()}catch(e){}}};
+// Claude 밖(GitHub Pages 등)에서 열면 공개 MQTT 중계 서버를 거쳐 연결. 폰끼리 직접 잇지 않아서 모바일 데이터에서도 됨
+// room과 같은 모양(presence/onPeers/connected/leave)으로 감쌈. 각자의 상태를 '고정 메시지(retained)'로 올려두면 늦게 들어온 쪽도 바로 받음
+const MQTT_URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const MQTT_LIB=['https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js','https://unpkg.com/mqtt@5/dist/mqtt.min.js'];
+function loadScript(urls){return window.mqtt?Promise.resolve():urls.reduce((p,u)=>p.catch(()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>window.mqtt?ok():no();s.onerror=no;document.head.appendChild(s)})),Promise.reject()).catch(()=>{throw new Error('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')})}
+async function relayRoom(code,me){
+  await loadScript(MQTT_LIB);
+  const base=`hdr1213/basedeck/v1/${code}/p/`,myT=base+me;
+  let pres={},h=null,onC=null,client=null;const others={};
+  const peers=()=>[{peer:'me',by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres,updatedAt:Date.now()},
+    ...Object.entries(others).map(([t,v])=>({peer:'t'+t,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:v.p,updatedAt:v.at}))];
+  const tell=()=>{h&&h({peers:peers(),joined:[],left:[],updated:[]});onC&&onC(!!(client&&client.connected))};
+  const pub=()=>{if(client&&client.connected)client.publish(myT,JSON.stringify(pres),{qos:1,retain:true})};
+  const tryUrl=url=>new Promise((ok,no)=>{
+    const c=window.mqtt.connect(url,{clientId:'bd_'+Math.random().toString(36).slice(2,12),clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:8000,
+      will:{topic:myT,payload:'',qos:1,retain:true}});
+    const t=setTimeout(()=>{try{c.end(true)}catch(e){}no()},9000);
+    c.once('connect',()=>{clearTimeout(t);ok(c)});c.once('error',()=>{})});
+  for(const u of MQTT_URLS){try{client=await tryUrl(u);break}catch(e){}}
+  if(!client)throw new Error('중계 서버에 접속하지 못했어요. 잠시 뒤 다시 해 보세요.');
+  client.on('message',(topic,buf)=>{const t=topic.slice(base.length);if(t===String(me))return;const s=buf.toString();
+    if(!s){delete others[t]}else{try{const p=JSON.parse(s);if(p&&typeof p==='object')others[t]={p,at:Date.now()}}catch(e){}}tell()});
+  client.on('connect',()=>{client.subscribe(base+'+',{qos:1});pub();tell()});client.on('close',tell);client.on('offline',tell);
+  client.subscribe(base+'+',{qos:1});
+  return{presence:async patch=>{pres=JSON.parse(JSON.stringify({...pres,...patch}));pub();tell()},
+    onPeers:fn=>{h=fn;setTimeout(tell,0);return()=>{h=null}},onConnection:fn=>{onC=fn;setTimeout(tell,0);return()=>{onC=null}},
+    connected:()=>!!(client&&client.connected),
+    leave:async()=>{try{client.publish(myT,'',{qos:1,retain:true});client.end(false)}catch(e){}}};
 }
 async function netEnter(code,me){
   NET.status='busy';render();
@@ -1089,7 +1096,7 @@ async function netEnter(code,me){
     const inClaude=!!(window.claude&&window.claude.use);
     if(inClaude&&!roomCap)roomCap=await window.claude.use('room');
     if(inClaude&&!roomCap)throw new Error('이 화면에서는 실시간 연결을 쓸 수 없어요.');
-    const R=inClaude?await roomCap.join('sbb-'+code):await peerRoom(code,me===0);
+    const R=inClaude?await roomCap.join('sbb-'+code):await relayRoom(code,me);
     Object.assign(NET,{room:R,code,me,peer:null,mine:[],ready:false,build:null,seed:0,inn:0,started:false,status:''});
     if(R.onConnection)R.onConnection(()=>{if(!G&&SET.step==='wait')render()});
     R.onPeers(onNetPeers,e=>{NET.status='';SET.msg='연결이 끊겼어요 ('+e.code+')';render()});
