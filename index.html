@@ -240,7 +240,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 </ul>
 <h3>투수 덱과 미션</h3>
 <ul>
-<li>투수는 고른 4구종으로 10장짜리 구종 덱을 만듭니다(구종당 1~4장). 반 이닝마다 섞어서 4장을 들고 시작하고, 매 투구 1장을 뽑아 손에 든 구종 중 하나를 던집니다.</li>
+<li>투수는 고른 4구종으로 10장짜리 구종 덱을 만듭니다(구종당 1~4장). 반 이닝마다 10장을 모두 섞어 3장을 들고 시작하고, 매 투구 직전에 1장을 뽑아 손에 든 4장 중 하나를 던집니다. 이닝 도중 덱이 바닥나면 던진 카드를 다시 섞습니다.</li>
 <li>구종별 최초 장수와 사용한 장수는 공개됩니다. 다 쓴 구종은 덱이 다시 섞일 때까지 던질 수 없어서 타자 화면의 후보에서도 빠집니다.</li>
 <li>타석마다 미션 2장 중 1장을 고르고, 고른 미션은 타자에게 공개됩니다. 타자는 그 볼배합을 노리거나 피할 수 있습니다. 완급 조절(빠른 공 다음 느린 공 → 그 공 구위 +1), 하이-로우(높은 공 다음 낮은 공 → 체력 +2), 같은 터널(같은 칸에서 보이는 다른 구종 3연속 → 기세 +3), 초구 스트라이크(→ 체력 +2), 빠른 승부(4구 안에 삼진 → 체력 +2, 기세 +2). </li>
 </ul>
@@ -398,8 +398,8 @@ const MO_MAX=15; // 수비 때 아웃 1개 = +1, 공격 때 출루 1번 = +1
 const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'맞혀도 앞으로 못 보내는 공 (타격 결과 −2)'},
   eye:{n:'동체시력',d:'공이 멈춰 보인다: 실제 도착 칸과 구종이 보임'},full:{n:'풀스윙',d:'진한 칸에 맞히면 무조건 완벽한 타구 (높은 공이면 홈런)'}};
 function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX,G.mo[t]+n);const s=`${TEAM[t]} 기세 +${n} (${why})`;if(R)(R.mo=R.mo||[]).push(s);else G.msg=(G.msg?G.msg+' · ':'')+s}
-// 투수 덱 상태: 반 이닝마다 섞어서 4장 들고 시작, 매 투구 1장 뽑음
-function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[]};for(let i=0;i<4;i++)pDraw(t)}
+// 투수 덱 상태: 반 이닝마다 섞어서 3장 들고 시작, 매 투구 직전에 1장 뽑아 4장 중에서 고름
+function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[]};for(let i=0;i<3;i++)pDraw(t)}
 function pDraw(t){const p=G.pc[t];if(!p.draw.length){p.draw=shuffle(p.disc);p.disc=[]}if(p.draw.length)p.hand.push(p.draw.pop())}
 // 타자가 볼 때 아직 던질 수 있는 구종 = 최초 장수 − 버린 장수 > 0
 const possible=t=>G.pit[t].filter(k=>G.pdeck[t][k]-G.pc[t].disc.filter(x=>x===k).length>0);
@@ -448,7 +448,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.08-2';
+const VER='2026.12.08-3';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -1015,7 +1015,7 @@ function renderSetup(){
     h+=`<h1>${TEAM[SET.t]} 투수 · 구종 ${B.pit.length}/4</h1><p class="lead">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요.</p>
     <div class="row">${PITCHERS.map((p,i)=>`<button class="chip2" data-act="bpp" data-v="${i}">${p.n}</button>`).join('')}</div>
     <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=4?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k)}</button>`}).join('')}</div>
-    ${B.pit.length?`<h2 class="sub">구종 덱 · ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2><p class="lead">경기에서는 이 덱에서 4장을 들고 시작해 매 투구 1장씩 뽑아요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 그만큼 노리기 쉬워요.</p>
+    ${B.pit.length?`<h2 class="sub">구종 덱 · ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2><p class="lead">경기에서는 매 투구마다 이 덱에서 뽑은 4장 중 하나를 던져요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 그만큼 노리기 쉬워요.</p>
     <div class="pcnt">${B.pit.map(k=>`<div><span>${PITCHES[k].n}</span><button data-act="pm" data-v="${k}"${B.pdeck[k]<=PMIN?' disabled':''} aria-label="${PITCHES[k].n} 한 장 빼기">−</button><b>${B.pdeck[k]}</b><button data-act="pp" data-v="${k}"${B.pdeck[k]>=PMAX||B.pit.reduce((a,x)=>a+B.pdeck[x],0)>=PDECK_N?' disabled':''} aria-label="${PITCHES[k].n} 한 장 넣기">+</button></div>`).join('')}</div>`:''}
     <div class="btns"><button data-act="back">뒤로</button><button class="pri" data-act="go"${pdOk(B.pit,B.pdeck)?'':' disabled'}>다음 · 타자 덱</button></div>`;
   }else{
