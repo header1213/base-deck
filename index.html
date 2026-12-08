@@ -64,11 +64,25 @@ button:disabled{opacity:.4;cursor:default}
 <main class="setup" id="setup"></main>
 
 <style>
-.game{max-width:1100px;margin:0 auto;padding:0 0 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.game{grid-template-columns:minmax(0,480px) minmax(0,1fr);padding:16px;align-items:start}.drawers{padding-top:0!important}}
-.col{max-width:480px;width:100%;margin:0 auto}
-.stage{position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;background:#0b1730;user-select:none;-webkit-user-select:none}
-@media(min-width:481px){.stage{border-radius:18px}}
+.game{height:100vh;height:100dvh;overflow:hidden;display:flex;justify-content:center;gap:16px}
+.center{display:flex;flex-direction:column;height:100%;width:min(100vw,600px,calc((100dvh - 128px)*.6667));flex:none}
+.stagewrap{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
+.side{display:none;flex:1;max-width:340px;overflow:auto;padding:14px 0;font-size:13px}
+.side h3{font-size:14px;margin:12px 0 6px;color:var(--gold)}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){.side{display:block}.infobtn{display:none!important}}
+/* 가로로 눕힌 휴대폰: 조작줄을 무대 오른쪽에 */
+@media(orientation:landscape) and (max-height:520px){.center{flex-direction:row;width:100vw}.act{width:min(320px,42vw);min-height:0;height:100%;overflow:auto;justify-content:center;padding:8px 12px}.side{display:none!important}}
+.mistag{position:absolute;left:3%;top:20%;max-width:46%;z-index:5;font-size:min(11px,2.6cqw);line-height:1.35;color:#fff;background:rgba(8,14,26,.55);border:1px solid rgba(255,230,128,.35);padding:3px 8px;border-radius:8px;opacity:.85;pointer-events:none}
+.mistag b{color:#ffe680}.mistag.done{border-color:#ffe680;opacity:1}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(3,7,14,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheetin{width:min(100%,560px);max-height:72dvh;background:var(--bg);border:1px solid var(--line);border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheethd{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}.sheethd .tabs{flex:1;display:flex;gap:4px;overflow-x:auto}
+.sheethd .tabs button{min-height:36px;padding:4px 10px;font-size:13px;border-radius:999px;background:none;white-space:nowrap}.sheethd .tabs button.on{background:var(--pan2);border-color:var(--gold)}
+.x{min-height:36px;width:36px;padding:0;border-radius:50%}
+.sheetbody{overflow:auto;padding:10px 14px 16px;font-size:13px}
+.rulesbox{background:var(--pan);border-radius:14px;padding:4px 16px 12px;margin-top:14px;font-size:14px}
+.stage{position:relative;width:min(100cqw,66.667cqh);height:min(100cqh,150cqw);overflow:hidden;overflow:clip;background:#0b1730;user-select:none;-webkit-user-select:none}
+@media(min-width:481px){.stage{border-radius:14px}}
 .stage{isolation:isolate}.stage>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}.hud,.tag{z-index:5}
 .hud{position:absolute;left:2%;right:2%;top:1.2%;display:flex;gap:6px;align-items:stretch;justify-content:center}
 .hud>*{background:rgba(8,14,26,.82);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px 8px;display:flex;align-items:center}
@@ -80,7 +94,7 @@ button:disabled{opacity:.4;cursor:default}
 .cnt i{width:10px;height:10px;border-radius:50%;border:1.5px solid #59677c}
 .cnt .b.on{background:#3fbf5f;border-color:#3fbf5f}.cnt .s.on{background:var(--gold);border-color:var(--gold)}.cnt .o.on{background:var(--ball);border-color:var(--ball)}
 .dia{width:40px;height:30px;padding:2px}
-.tag{position:absolute;left:50%;transform:translateX(-50%);top:16.4%;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#dfe7f2;background:rgba(8,14,26,.7);padding:2px 10px;border-radius:999px}
+.tag{position:absolute;left:50%;transform:translateX(-50%);top:16.4%;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#dfe7f2;background:rgba(8,14,26,.7);padding:2px 10px;border-radius:999px}
 .help{position:absolute;right:2.5%;top:12%;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:rgba(8,14,26,.8);font-weight:700;z-index:12}
 .legend{position:absolute;right:2.5%;top:19%;z-index:12;width:min(78%,300px);background:rgba(8,14,26,.94);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
 .legend p{margin:0 0 4px;display:flex;gap:8px;align-items:center}
@@ -173,10 +187,16 @@ button:disabled{opacity:.4;cursor:default}
 .hc small{font-size:10px;color:#5a5340}
 .hc .mini{background:#1c2c48}
 .hc.on{transform:translateX(var(--x)) translateY(calc(var(--y) - 26px)) rotate(var(--r));outline:3px solid var(--gold);outline-offset:1px}
-.act{padding:10px max(4vw,12px) 0}
+.act{flex:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom));min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.act .row1{display:flex;gap:8px;align-items:center}.act .row1 .pri{flex:1}.act .hint{font-size:13px;color:#cfd8e6;line-height:1.35}.act .hint b{color:#fff}
+.infobtn{min-height:40px;padding:4px 12px;font-size:13px}
+.mchoice{display:flex;gap:6px}.mchoice button{flex:1;min-height:44px;padding:6px 8px;font-size:12px;line-height:1.25;text-align:left}.mchoice b{display:block;font-size:13px}
+.spmini{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.spmini>span{font-size:12px;color:var(--gold)}.spmini button{min-height:36px;padding:4px 10px;font-size:13px}.spmini button.on{outline:3px solid var(--gold);outline-offset:-1px;background:#3a3214}
+.hc.drag{transition:none;z-index:20!important;opacity:.92}
+.hand.drop .hc.drag{outline:3px solid var(--ball)}
+.droptip{position:absolute;left:50%;top:34%;transform:translateX(-50%);z-index:9;background:rgba(179,18,31,.85);color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none}
 .act p{margin:0;font-size:15px}.act .big{font-size:26px}
 .steps{margin:0;padding-left:20px;font-size:14px;color:#d3dbe7}
-.drawers{padding:0 max(4vw,12px);display:flex;flex-direction:column;gap:8px}
 details{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:0 14px}
 summary{cursor:pointer;font-weight:700;min-height:46px;display:flex;align-items:center}
 details>div{padding-bottom:12px}
@@ -185,13 +205,33 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 .scroll{overflow-x:auto}.rules h3{font-size:16px;margin:16px 0 6px}.rules ul{padding-left:20px;margin:6px 0}
 .curtain{position:fixed;inset:0;background:#0b1730;color:var(--ink);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;z-index:50}
 .curtain.on{display:flex}.curtain h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,7vw,44px);margin:0}
+
+/* 무대 크기에 맞춰 글자·버튼 크기를 함께 줄이고 늘림 (--k = 무대 너비 / 390, JS가 설정) */
+.stage{--k:1}
+.hud{left:50%!important;right:auto!important;width:calc(96% / var(--k));transform:translateX(-50%) scale(var(--k));transform-origin:top center}
+.sta,.tick{transform:scale(var(--k));transform-origin:top left}
+.help{transform:scale(var(--k));transform-origin:top right}
+.legend{transform:scale(var(--k));transform-origin:top right}
+.tag{transform:translateX(-50%) scale(var(--k))!important;transform-origin:top center;max-width:calc(60% / var(--k))!important}
+.mistag{font-size:11px!important;transform:scale(var(--k));transform-origin:top left;max-width:calc(46% / var(--k))!important}
+.resov{left:50%!important;right:auto!important;width:calc(90% / var(--k));transform:translateX(-50%) scale(var(--k));transform-origin:top center}
+.resov b{font-size:44px!important}.stage.def .resov{transform-origin:bottom center}.stage.def .resov b{font-size:36px!important}
+.outst b{font-size:calc(110px * var(--k))!important}.outst b.lg{font-size:calc(64px * var(--k))!important}
+.outst span{font-size:calc(16px * var(--k))!important}.outst em{font-size:calc(13px * var(--k))!important}.outst .rg{width:calc(170px * var(--k))!important;height:calc(170px * var(--k))!important}
+.hc{font-size:calc(12px * var(--k))!important;padding:calc(6px * var(--k)) 3px!important;gap:calc(4px * var(--k))!important}.hc small{font-size:calc(10px * var(--k))!important}
+.hc svg{width:calc(46px * var(--k));height:calc(46px * var(--k))}
+.c span{font-size:calc(10px * var(--k))!important}
+.cut .band b{font-size:calc(46px * var(--k))!important}.cut .band small,.cut .band span{font-size:calc(13px * var(--k))!important}
 </style>
 <main class="game" id="game" hidden>
-  <div class="col">
+  <aside class="side" id="sideL"></aside>
+  <div class="center">
+    <div class="stagewrap">
     <section class="stage" id="stage" aria-label="경기 화면">
       <svg id="fieldsvg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <div class="hud" id="hud"></div>
       <div class="tag" id="tag"></div>
+      <div class="mistag" id="mistag" hidden></div>
       <button class="help" id="helpBtn" aria-expanded="false" aria-controls="legend" aria-label="기호 설명">?</button>
       <div class="legend" id="legend" hidden>
         <p><i style="background:rgba(255,255,255,.4);border-radius:3px"></i>스트라이크 존 (가운데 3×3)</p>
@@ -210,18 +250,20 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
       <div class="cut" id="cut" hidden></div>
       <div class="outst" id="outst" hidden></div>
     </section>
+    </div>
     <div class="act" id="act"></div>
   </div>
-  <div class="drawers">
-    <details open><summary id="sRep">투수 구종</summary><div id="dRep"></div></details>
-    <details><summary>타자 덱 · 공개 정보</summary><div id="dDeck"></div></details>
-    <details><summary>이번 타석 투구</summary><div id="dLog"></div></details>
-    <details class="rules"><summary>규칙 요약</summary><div>
-<h3>기본 규칙</h3>
+  <aside class="side" id="sideR"></aside>
+  <div class="sheet" id="sheet" hidden><div class="sheetin" role="dialog" aria-label="경기 정보"><div class="sheethd"><div class="tabs" id="sheetTabs"></div><button class="x" data-act="sheetx" aria-label="닫기">✕</button></div><div class="sheetbody" id="sheetBody"></div></div></div>
+</main>
+<div id="rulesSrc" hidden>
+<h3>한 타석의 흐름</h3>
 <ul>
 <li>투수는 구종 하나와 7×7 그리드에서 타자에게 보일 출발 칸을 고릅니다. 실제 도착 칸은 출발 칸에 구종의 움직임을 더한 곳입니다. 가운데 3×3이 스트라이크 존, 바깥 두 줄이 볼 존입니다. 도착 칸이 그리드 밖으로 나가는 출발 칸만 막힙니다.</li>
 <li>타자에게는 실제 도착 칸에서 구종만큼 떨어진 칸이 보입니다. 투수 구종은 공개 정보라서 구종별 예상 도착 위치를 점선 원으로 보여줍니다.</li>
-<li>타자의 최초 덱 구성과 사용·버린 카드는 공개, 손패와 덱에 남은 카드의 구성은 비공개입니다. 타자는 스윙 덱에서 4장을 들고 시작하고, 매 타격마다 1장을 뽑습니다. 카드를 내고 위치를 정하면 스윙, 카드를 버리면 기다리기입니다. 기다리면 다음 공에서는 카드를 뽑지 않습니다(손패가 비었으면 뽑습니다). 카드를 고르면 그리드 가운데에 놓이고, 화면을 밀어서 옮깁니다(키보드는 방향키). 카드의 칸(진한·연한) 하나라도 스트라이크 존에 걸치면 어디든 놓을 수 있습니다. 그래서 존에서 한 칸 벗어난 공은 진한 칸으로도 칠 수 있고, 아예 못 치게 하려면 두 칸 벗어나게 던져야 합니다.</li>
+<li>타자는 스윙 덱에서 3장을 들고 시작하고, 매 공마다 1장을 뽑습니다. 카드를 고르면 투구판 가운데에 놓이고, 화면을 밀어 옮긴 뒤 화면을 탭하면 스윙합니다. 카드를 끌어 화면 위쪽으로 던지면 기다리기(그 카드를 버림)이고, 그러면 다음 공에서는 카드를 뽑지 않습니다(손패가 비었으면 뽑습니다). 키보드는 방향키로 옮기고 Enter로 스윙, Delete로 기다리기입니다.</li>
+<li>카드의 칸(진한·연한) 하나라도 스트라이크 존에 걸치면 어디든 놓을 수 있습니다. 그래서 존에서 한 칸 벗어난 공은 진한 칸으로도 칠 수 있고, 아예 못 치게 하려면 두 칸 벗어나게 던져야 합니다.</li>
+<li>타자의 최초 덱 구성과 사용·버린 카드는 공개, 손패와 덱에 남은 카드의 구성은 비공개입니다.</li>
 </ul>
 <h3>타격 판정</h3>
 <ul>
@@ -236,7 +278,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 <ul>
 <li>투수는 경기 시작 때 체력 12로 시작하고, 자기 팀 수비 차례가 다시 돌아올 때마다(공수 교대 후) 체력을 6 회복합니다(최대 12). 투구마다 1, 이전 공과 구속이 2단계 다르면 1을 더 씁니다.</li>
 <li>7 이상 정상, 3~6 지침, 0~2 한계입니다. 지침이면 움직임이 2칸인 값만 1칸으로 줄어듭니다(1칸은 그대로). 한계면 여기에 더해, 타자에게 이번에 던지지 않은 구종 하나가 예상 도착 후보에서 빠져서 보입니다.</li>
-<li>타석이 끝날 때마다(안타·아웃·볼넷 무관) 체력이 2 회복됩니다(최대 15).</li>
+<li>타석이 끝날 때마다(안타·아웃·볼넷 무관) 체력이 2 회복됩니다(최대 12).</li>
 <li>마운드 방문: 경기당 한 번. 투수 구종 덱 10장을 모두 다시 섞어 손패 4장을 새로 뽑습니다(다 쓴 구종도 되살아남). 그 타석의 이전 공 기록도 초기화되어 구속 보정이 처음부터 시작합니다.</li>
 </ul>
 <h3>투수 덱과 미션</h3>
@@ -273,10 +315,8 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 </ul>
 <h3>구종 수치</h3><div class="scroll" id="pTab"></div>
 <h3>스윙 카드</h3><div class="scroll" id="cTab"></div>
-<h3>임시 판정표</h3><div class="scroll" id="rTab"></div>
-</div></details>
-  </div>
-</main>
+<h3>판정표</h3><div class="scroll" id="rTab"></div>
+</div>
 <div class="curtain" id="curtain" role="dialog" aria-modal="true"></div>
 <script>
 {
@@ -462,7 +502,7 @@ const height=r=>r<=2?'높은':r===3?'가운데':'낮은';
 const near=(a,b)=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c))<=1;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function cover(k,sr,sc,ar,ac){const p=CARDS[k].p,y=ar-sr+1,x=ac-sc+1;if(y<0||y>2||x<0||x>2)return null;const ch=p[y][x];return ch==='.'?null:ch}
-function mini(k,s=12){const p=CARDS[k].p;return`<span class="mini" style="grid-template-columns:repeat(3,${s}px)">${p.join('').split('').map((ch,i)=>`<i class="${ch==='.'?'e':ch}${i===4?' ctr':''}" style="width:${s}px;height:${s}px"></i>`).join('')}</span>`}
+function mini(k,s=12){const p=CARDS[k].p,u=typeof s==='number'?s+'px':s;return`<span class="mini" style="grid-template-columns:repeat(3,${u})">${p.join('').split('').map((ch,i)=>`<i class="${ch==='.'?'e':ch}${i===4?' ctr':''}" style="width:${u};height:${u}"></i>`).join('')}</span>`}
 // 터널링: 이전 공 대비 이번 공의 타격 보정
 function tunnel(pend){
   if(!G.prev)return{m:0,t:'타석 첫 공 · 보정 없음 (0)'};
@@ -479,7 +519,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.08-11';
+const VER='2026.12.09-1';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -884,7 +924,7 @@ function moveSvg(P,sz=46){
   return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${g}<line x1="${cx(sc)}" y1="${cy(sr)}" x2="${cx(ac)}" y2="${cy(ar)}" stroke="#555" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="${cx(sc)}" cy="${cy(sr)}" r="${u*.36}" fill="none" stroke="#333" stroke-width="1.6"/><circle cx="${cx(ac)}" cy="${cy(ar)}" r="${u*.3}" fill="#e23b2e"/></svg>`;
 }
 const pitchCard=(k,e)=>{const P=PITCHES[k],m=e||P,ch=e&&(e.up!==P.up||e.arm!==P.arm);return`<b>${P.n}</b>${moveSvg(m)}<small${ch?' class="tired"':''}>${SPD[P.t]} · ${mv(m)}</small>`};
-const swingCard=k=>`${mini(k,15)}<b>${CARDS[k].n}</b>`;
+const swingCard=k=>`${mini(k,'calc(15px * var(--k))')}<b>${CARDS[k].n}</b>`;
 function renderHand(){
   let cards=[];
   if(G.phase==='pitch'&&human(pt()))cards=G.pc[pt()].hand.map((k,i)=>({a:'pk',v:i,on:G.draft.pi===i,h:pitchCard(k,mvOf(k))}));
@@ -908,44 +948,54 @@ function renderHud(){
   $('tag').innerHTML=`<b>${act}</b> · ${TEAM[bt()]} ${(G.li[bt()]%9)+1}번 타자${G.msg?` · ${G.msg}`:''}`;
 }
 
-// ── 미션 상자 (투수에게만)
-function misBox(){
-  const M=G.mis;
-  if(!M.pick)return`<div class="sp mis"><b>이번 타석 미션 · 하나를 고르세요 (타자에게 공개)</b>${M.offer.map(k=>`<button class="spb" data-act="mis" data-v="${k}"><b>${MISSIONS[k].n}</b><small>${MISSIONS[k].d} → ${MISSIONS[k].rw}</small></button>`).join('')}</div>`;
-  const X=MISSIONS[M.pick];return`<p class="misline">${M.done?'<b class="gold">미션 달성</b>':'<b>미션</b>'} · ${X.n}: ${X.d} → ${X.rw}</p>`;
+// ── 미션 표시: 경기 화면 왼쪽 위에 반투명으로
+function renderMis(){
+  const el=$('mistag'),M=G.mis;
+  if(G.over||!M||!M.pick){el.hidden=true;return}
+  const X=MISSIONS[M.pick];el.hidden=false;el.classList.toggle('done',!!M.done);
+  el.innerHTML=`<b>${M.done?'미션 달성':'투수 미션'}</b> · ${X.n}<br>${X.d} → ${X.rw}`;
 }
-// ── 아래 조작줄
+// ── 아래 조작줄: 꼭 필요한 말만
+const infoBtn='<button class="infobtn" data-act="info">정보</button>';
 function renderAct(){
   let h='';
   const waitP=G.mode==='online'&&!G.over&&((G.phase==='pitch'&&!human(pt()))||(G.phase==='bat'&&!human(bt())));
   if(waitP){
-    const off=!NET.peer?'<p class="red"><b>상대 연결이 끊겼어요.</b> 상대가 이 방에 다시 들어오면 이어져요.</p>':'';
-    const M=G.mis&&G.mis.pick?`<p class="misline"><b>투수 미션</b> · ${MISSIONS[G.mis.pick].n}: ${MISSIONS[G.mis.pick].d} → ${MISSIONS[G.mis.pick].rw}</p>`:'';
-    h=`${off}<p class="wait"><span class="dot"></span>${G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…'}</p>${G.phase==='bat'?M:''}`;
+    h=`${!NET.peer?'<p class="hint red"><b>상대 연결이 끊겼어요.</b> 다시 들어오면 이어져요.</p>':''}<div class="row1"><p class="wait" style="flex:1"><span class="dot"></span>${G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…'}</p>${infoBtn}</div>`;
   }
-  else if(G.over){const[a,b]=G.score;h=`<p class="big">${a===b?'무승부':(a>b?'원정':'홈')+' 승리'} · ${a} : ${b}</p><div class="btns"><button class="pri" data-act="new">새 경기</button></div>`}
+  else if(G.over){const[a,b]=G.score;h=`<div class="row1"><p class="big" style="flex:1">${a===b?'무승부':(a>b?'원정':'홈')+' 승리'} · ${a} : ${b}</p></div><div class="row1"><button class="pri" data-act="new">새 경기</button>${infoBtn}</div>`}
   else if(G.phase==='pitch'){
-    const d=G.draft;
-    const cost=d.pk?pitchCost(d.pk):0,sg=curStg();
-    h=`<p>${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> ${sg>1?'움직임 2칸 → 1칸, 타자에게 안 던진 구종 하나가 후보에서 빠져요. ':'움직임 2칸 → 1칸. '}`:''}${!d.pk?'손에 든 구종 카드를 고르세요.':d.r==null?'타자에게 보일 출발 칸을 누르세요. 빨간 점이 실제 도착 칸이에요.':`타자 보정: ${tunnel(d).t}`}${cost>1?' · 구속 2단계 차이라 체력 −2':''}</p>
-    ${misBox()}
-    ${G.mo[pt()]>=MO_MAX?`<div class="sp"><b>기세 가득 · 투수 필살기</b>${['rise','win'].map(k=>`<button class="spb${d.sp===k?' on':''}" data-act="psp" data-v="${k}"><b>${SP[k].n}</b><small>${SP[k].d}</small></button>`).join('')}</div>`:''}
-    <div class="btns">${G.visit[pt()]?`<button data-act="visit">마운드 방문 · 구종 덱 다시 섞기</button>`:''}<button class="pri" data-act="throw"${d.pk&&d.r!=null&&G.mis.pick?'':' disabled'}>투구</button></div>`;
+    const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk):0;
+    if(!M.pick){h=`<p class="hint"><b>이번 타석 미션을 고르세요</b> (타자에게 공개)</p><div class="mchoice">${M.offer.map(k=>`<button data-act="mis" data-v="${k}"><b>${MISSIONS[k].n}</b>${MISSIONS[k].d} → ${MISSIONS[k].rw}</button>`).join('')}</div>`}
+    else{
+      const tip=!d.pk?'구종 카드를 고르세요':d.r==null?'타자에게 보일 출발 칸을 누르세요':tunnel(d).t;
+      h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
+      ${G.mo[pt()]>=MO_MAX?`<div class="spmini"><span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}</div>`:''}
+      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<button class="pri" data-act="throw"${d.pk&&d.r!=null?'':' disabled'}>투구</button>${infoBtn}</div>`;
+    }
   }else if(G.phase==='bat'){
-    const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c;
-    const pd=G.pend,tire=pd.stg?`<b class="${pd.stg>1?'red':'gold'}">투수 ${STG[pd.stg]}</b> 움직임 2칸이 1칸으로 줄었어요${pd.hide?`, ${PITCHES[pd.hide].n}는 아니에요`:''}. `:'';
-    h=`<p>${tire}${same?`<b class="blue">같은 위치!</b> 이전 공(${PITCHES[G.prev.pk].n}·${SPD[PITCHES[G.prev.pk].t]})과 같은 칸. 같은 구속 +1, 2단계 차이면 파울. `:''}${s.ci==null?'손패에서 카드를 고르세요.':s.r==null?'':'화면을 밀어서 스윙 위치를 옮기세요. 카드의 칸 하나라도 존에 걸치면 돼요.'}</p>
-    ${pd.eye?'<p><b class="gold">동체시력</b> · 공이 멈춰 보여요. 남은 후보가 실제 도착 칸이에요.</p>':''}${pd.full?'<p><b class="gold">풀스윙 준비</b> · 진한 칸에 맞히면 완벽한 타구예요.</p>':''}
-    ${G.mis&&G.mis.pick?`<p class="misline">${G.mis.done?'<b class="gold">투수 미션 달성</b>':'<b>투수 미션</b>'} · ${MISSIONS[G.mis.pick].n}: ${MISSIONS[G.mis.pick].d} → ${MISSIONS[G.mis.pick].rw}</p>`:''}
-    ${G.mo[bt()]>=MO_MAX&&!pd.eye&&!pd.full?`<div class="sp"><b>기세 가득 · 타자 필살기</b>${['eye','full'].map(k=>`<button class="spb" data-act="bsp" data-v="${k}"><b>${SP[k].n}</b><small>${SP[k].d}</small></button>`).join('')}</div>`:''}
-    <div class="btns"><button data-act="take"${s.ci!=null?'':' disabled'}>기다리기 · 카드 버림, 다음 드로우 없음</button><button class="pri" data-act="swing"${s.ci!=null&&s.r!=null?'':' disabled'}>스윙</button></div>`;
+    const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c,pd=G.pend;
+    const notes=[pd.stg?`<b class="${pd.stg>1?'red':'gold'}">투수 ${STG[pd.stg]}</b>${pd.hide?` (${PITCHES[pd.hide].n} 아님)`:''}`:'',same?`<b class="blue">같은 위치</b> 같은 구속 +1, 2단계 차이면 파울`:'',pd.eye?'<b class="gold">동체시력</b>':'',pd.full?'<b class="gold">풀스윙 준비</b>':''].filter(Boolean).join(' · ');
+    const tip=s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b>화면을 탭하면 스윙</b> · 카드를 위로 던지면 기다리기';
+    h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>
+    ${G.mo[bt()]>=MO_MAX&&!pd.eye&&!pd.full?`<div class="spmini"><span>필살기</span>${['eye','full'].map(k=>`<button data-act="bsp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}</div>`:''}
+    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
-    const all=[...R.steps,...(R.def?R.def.ev:[]),...(R.mo||[])];
-    h=`<div class="btns">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${R.end?'다음 타자':'다음 투구'}</button></div>
-    <details class="log"><summary>판정 과정 보기 · ${all.length}단계</summary><ol class="steps">${all.map(x=>`<li>${x}</li>`).join('')}</ol></details>`;
+    h=`<div class="row1">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${R.end?'다음 타자':'다음 투구'}</button><button class="infobtn" data-act="info" data-v="res">판정 과정</button></div>`;
   }
   $('act').innerHTML=h;
+}
+// ── 정보: 넓은 화면은 좌우에, 좁은 화면은 아래에서 올라오는 창으로
+const UI={sheet:null};
+const resSteps=()=>{const R=G.res;if(!R||G.phase!=='result')return'<p class="muted">판정이 끝나면 과정이 여기에 나와요.</p>';const all=[...R.steps,...(R.def?R.def.ev:[]),...(R.mo||[])];return`<ol class="steps">${all.map(x=>`<li>${x}</li>`).join('')}</ol>`};
+const INFO={pit:['투수 구종',()=>repBox()],deck:['타자 덱',()=>deckBox()],log:['이번 타석',()=>logBox()],res:['판정 과정',resSteps]};
+function renderInfo(){
+  $('sideL').innerHTML=`<h3>${TEAM[pt()]} 투수 구종</h3>${repBox()}`;
+  $('sideR').innerHTML=`<h3>${TEAM[bt()]} 타자 덱</h3>${deckBox()}<h3>이번 타석 투구</h3>${logBox()}${G.phase==='result'?`<h3>판정 과정</h3>${resSteps()}`:''}`;
+  const sh=$('sheet');sh.hidden=!UI.sheet;if(!UI.sheet)return;
+  $('sheetTabs').innerHTML=Object.entries(INFO).map(([k,[n]])=>`<button class="${UI.sheet===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join('');
+  $('sheetBody').innerHTML=INFO[UI.sheet][1]();
 }
 function renderOverlay(){
   let t='',sub='';
@@ -1037,8 +1087,7 @@ function renderGame(){
   const svg=$('fieldsvg');svg.classList.remove('cut');if(!def){svg.classList.remove('closeup');svg.style.transformOrigin=''}
   if(def){playField(G.res.def);if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
   if(!G.over)renderGrid();renderHand();
-  $('dRep').innerHTML=repBox();$('dDeck').innerHTML=deckBox();$('dLog').innerHTML=logBox();
-  $('sRep').textContent=`${TEAM[pt()]} 투수 구종`;
+  renderMis();renderInfo();
 }
 
 // ───────── 설정 화면 ─────────
@@ -1068,7 +1117,7 @@ function renderSetup(){
       <button class="pri" data-act="join"${NET.status==='busy'?' disabled':''}>입장</button></div></div>
     ${window.claude&&window.claude.use?'':'<p class="warn"><b>와이파이를 권장해요.</b> 모바일 데이터(LTE·5G)에서는 통신사 망 구조 때문에 두 폰이 서로 연결되지 않을 수 있어요. 안 되면 두 사람 모두 와이파이로 바꿔 보세요.</p>'}
     ${SET.msg?`<p class="red">${esc(SET.msg)}</p>`:''}${NET.status==='busy'?'<p class="wait"><span class="dot"></span>연결하는 중…</p>':''}
-    <p class="muted">${window.claude&&window.claude.use?'Claude 안에서는 두 사람 모두 이 페이지를 열 수 있어야 해요.':'두 폰이 직접 연결돼요. 안 되면 한 명이 와이파이로 바꿔 보세요.'} 경기 중에 새로고침하거나 나가면 그 경기는 이어갈 수 없어요.</p>`}<p class="ver">버전 ${VER}</p>`;
+    <p class="muted">${window.claude&&window.claude.use?'Claude 안에서는 두 사람 모두 이 페이지를 열 수 있어야 해요.':'두 폰이 직접 연결돼요. 안 되면 한 명이 와이파이로 바꿔 보세요.'} 경기 중에 새로고침하거나 나가면 그 경기는 이어갈 수 없어요.</p>`}<div class="btns" style="justify-content:flex-start"><button data-act="rules" aria-expanded="${!!SET.rules}">${SET.rules?'규칙 접기':'규칙 보기'}</button></div>${SET.rules?`<div class="rulesbox rules">${$('rulesSrc').innerHTML}</div>`:''}<p class="ver">버전 ${VER}</p>`;
   }else if(SET.step==='wait'){
     const P=NET.peer&&NET.peer.presence,rd=P&&P.ready;
     h+=`<h1>대기실</h1><p class="lead">방 코드</p><p class="roomcode">${esc(NET.code)}</p>
@@ -1101,6 +1150,7 @@ function renderSetup(){
 function setupAct(a,v){
   const B=SET.b[SET.t];
   if(a==='mode'){SET.mode=v;SET.msg=''}
+  else if(a==='rules')SET.rules=!SET.rules;
   else if(a==='inn')SET.inn=+v;
   else if(a==='quick'){SET.b=[loadB(0),SET.mode==='ai'?randB():loadB(1)];newGame(SET.mode,SET.inn,SET.b);return}
   else if(a==='go'){
@@ -1189,8 +1239,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled||b.closest('#curtain'))return;
   const a=b.dataset.act,v=b.dataset.v;
   if(!G)return setupAct(a,v);
-  if(a==='new'){if(G.mode==='online')netLeave();G=null;SET.step='mode';SET.t=0;render();scrollTo(0,0);return}
+  if(a==='new'){if(G.mode==='online')netLeave();UI.sheet=null;G=null;SET.step='mode';SET.t=0;render();scrollTo(0,0);return}
   const redraft=()=>{const d=G.draft;if(!d.pk)return;d.e=effFor(d.pk,curStg(),d.sp);if(d.sr!=null){if(validS(d.sr,d.sc,d.e)){const a=arrOf(d.sr,d.sc,d.e);d.r=a.r;d.c=a.c}else d.r=d.c=d.sr=d.sc=null}};
+  if(a==='info'){UI.sheet=v||(G.phase==='result'?'res':'pit');return renderInfo()}
+  if(a==='sheetx'){UI.sheet=null;return renderInfo()}
+  if(a==='tab'){UI.sheet=v;return renderInfo()}
   if(a==='pk'){G.draft.pi=+v;G.draft.pk=G.pc[pt()].hand[+v];redraft()}
   else if(a==='mis')return act({t:'mis',v})
   else if(a==='psp'){G.draft.sp=G.draft.sp===v?null:v;redraft()}
@@ -1220,13 +1273,36 @@ $('grid').addEventListener('click',e=>{
  const stageEl=$('stage');
  stageEl.addEventListener('pointerdown',e=>{if(!canDrag()||e.target.closest('button,.hand,.hud,.legend'))return;
    const cell=gridEl.firstElementChild.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,r:G.sel.r,c:G.sel.c,w:cell.width+2,id:e.pointerId};
-   stageEl.setPointerCapture(e.pointerId);gridEl.classList.add('dragging')});
+   drag.t0=performance.now();drag.moved=false;stageEl.setPointerCapture(e.pointerId);gridEl.classList.add('dragging')});
  stageEl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;
    moveTo(drag.r+Math.round((e.clientY-drag.y)/drag.w),drag.c+Math.round((e.clientX-drag.x)/drag.w))});
- const up=e=>{if(drag&&e.pointerId===drag.id){drag=null;gridEl.classList.remove('dragging')}};
+ // 밀지 않고 짧게 탭하면 스윙
+ const up=e=>{if(drag&&e.pointerId===drag.id){const tap=!drag.moved&&performance.now()-drag.t0<500&&e.type==='pointerup';drag=null;gridEl.classList.remove('dragging');
+   if(tap&&canDrag())act({t:'swing',ci:G.sel.ci,r:G.sel.r,c:G.sel.c})}};
  stageEl.addEventListener('pointerup',up);stageEl.addEventListener('pointercancel',up);
+ // 카드를 끌어 화면 위쪽으로 던지면 기다리기(그 카드 버림)
+ let cd=null,eatClick=false;const handEl=$('hand');
+ handEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.hc');if(!b||!G||G.phase!=='bat'||!human(bt()))return;
+   cd={b,ci:+b.dataset.v,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,thr:stageEl.getBoundingClientRect().height*.2};b.setPointerCapture(e.pointerId)});
+ handEl.addEventListener('pointermove',e=>{if(!cd||e.pointerId!==cd.id)return;const dx=e.clientX-cd.x,dy=e.clientY-cd.y;
+   if(!cd.moved&&Math.hypot(dx,dy)>10){cd.moved=true;cd.b.classList.add('drag');if(!$('droptip'))stageEl.insertAdjacentHTML('beforeend','<div class="droptip" id="droptip">여기까지 던지면 기다리기</div>')}
+   if(cd.moved){e.preventDefault();cd.b.style.translate=`${dx}px ${dy}px`;handEl.classList.toggle('drop',dy<-cd.thr)}});
+ const cup=e=>{if(!cd||e.pointerId!==cd.id)return;const c=cd;cd=null;const dy=e.clientY-c.y;const tip=$('droptip');if(tip)tip.remove();handEl.classList.remove('drop');
+   if(!c.moved)return;eatClick=true;setTimeout(()=>eatClick=false,0);
+   if(e.type==='pointerup'&&dy<-c.thr&&G&&G.phase==='bat')act({t:'take',ci:c.ci});else{c.b.classList.remove('drag');c.b.style.translate=''}};
+ handEl.addEventListener('pointerup',cup);handEl.addEventListener('pointercancel',cup);
+ document.addEventListener('click',e=>{if(eatClick){e.stopPropagation();e.preventDefault();eatClick=false}},true);
+ document.addEventListener('keydown',e=>{if(!G||G.phase!=='bat'||!human(bt()))return;
+   if(e.key==='Enter'&&canDrag()){e.preventDefault();return act({t:'swing',ci:G.sel.ci,r:G.sel.r,c:G.sel.c})}
+   if((e.key==='Backspace'||e.key==='Delete')&&G.sel.ci!=null){e.preventDefault();return act({t:'take',ci:G.sel.ci})}});
+ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){UI.sheet=null;renderInfo()}});
  document.addEventListener('keydown',e=>{if(!canDrag())return;const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!d)return;e.preventDefault();moveTo(G.sel.r+d[0],G.sel.c+d[1])});
 }
+// 무대 크기 비율(--k)
+{const st=$('stage'),fit=()=>{const w=st.clientWidth;if(w)st.style.setProperty('--k',Math.max(.5,Math.min(1.35,w/390)).toFixed(3))};new ResizeObserver(fit).observe(st);fit()}
+// 손패 카드에 포커스가 가면 브라우저가 무대를 스크롤해 화면이 밀리는 것을 막음
+$('stage').addEventListener('scroll',e=>{e.currentTarget.scrollTop=0;e.currentTarget.scrollLeft=0});
 const help=$('helpBtn'),leg=$('legend');
 help.addEventListener('click',()=>{leg.hidden=!leg.hidden;help.setAttribute('aria-expanded',String(!leg.hidden))});
 $('pTab').innerHTML=`<table><thead><tr><th>구종</th><th>구속</th><th>보이는 위치 → 실제 도착</th></tr></thead><tbody>${Object.values(PITCHES).map(P=>`<tr><td>${P.n}</td><td>${SPD[P.t]}</td><td>${mv(P)}</td></tr>`).join('')}</tbody></table>`;
