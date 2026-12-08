@@ -130,6 +130,7 @@ button:disabled{opacity:.4;cursor:default}
 .outst span{margin-top:6px;padding:4px 14px;border-radius:999px;background:#b3121f;color:#fff;font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:osub .35s .12s ease-out both}
 .outst .rg{position:absolute;width:42vmin;height:42vmin;border-radius:50%;border:6px solid #ffe680;animation:org .5s ease-out forwards}
 .outst em{margin-top:8px;font-style:normal;font-size:14px;font-weight:700;letter-spacing:.12em;color:#ffe680;text-shadow:0 2px 6px rgba(0,0,0,.8);animation:osub .35s .3s ease-out both}
+.outst b.lg{font-size:min(17vw,76px)}
 .outst.three .rg{border-color:#fff;border-width:9px}
 .outst.bye{animation:obye .3s ease-in forwards}
 @keyframes oslam{0%{transform:scale(2.6) rotate(-8deg);opacity:0}55%{transform:scale(.9) rotate(-3deg);opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
@@ -262,11 +263,13 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 <li>베이스: 홈(10,0), 1루(10,4), 2루(6,4), 3루(6,0). 베이스 사이는 4칸입니다.</li>
 <li>타구는 홈에서 한 칸씩 나아가며, 매 칸마다 홈에서 1칸 멀어지는 방향(좌측·중앙·우측 중 가능한 것) 하나를 무작위로 골라 거리만큼 가서 떨어집니다. 굴러가는 공도 같은 방식으로 나아갑니다(펜스에서 멈춤).</li>
 <li>수비수는 2틱 뒤부터 틱마다 1칸씩 움직입니다. 그래서 틱이 2인 타구는 서 있는 칸에 떨어진 공만, 4인 타구는 2칸 안까지 바로 잡을 수 있고, 0이면 바로 잡을 수 없습니다.</li>
-<li>바로 잡힌 뜬공·라이너는 아웃이고 주자는 그대로입니다. 바로 잡힌 땅볼과 놓친 공은 송구 싸움이 됩니다. 깊은 뜬공(8칸 이상)을 못 잡으면 펜스 앞에서 튄 공을 줍느라 송구가 2틱 늦어집니다.</li>
-<li>송구는 틱당 2칸, 주자는 틱당 1칸을 갑니다. 타자는 스윙 후 2틱 뒤에 출발하고, 기존 주자는 바로 출발합니다.</li>
-<li>송구는 베이스에 서 있는 수비수가 받아야 합니다. 그 베이스 담당이 공을 잡으러 갔으면 가장 가까운 다른 내야수가 커버하러 뛰고(2틱 뒤 출발, 틱당 1칸), 공은 그 수비수가 도착한 뒤에야 받을 수 있습니다. 공을 잡은 수비수가 직접 들고 뛰는 게 더 빠르면 직접 밟습니다.</li>
+<li>깊은 타구(8칸 이상)를 못 잡으면 펜스 앞에서 튄 공을 줍느라 송구가 3틱, 외야수가 굴러온 공을 잡으면 1.75틱 늦어집니다.</li>
+<li>송구는 틱당 4칸, 주자는 틱당 1칸을 갑니다. 타자는 스윙 후 1.75틱 뒤에, 기존 주자는 0.5틱 뒤에 출발합니다. 땅볼은 내야를 틱당 2칸으로 빠르게 지나가서(외야부터 틱당 1칸), 수비수 정면이 아니면 빠져나갑니다.</li>
+<li>송구는 베이스에 서 있는 수비수가 받아야 합니다. 그 베이스 담당이 공을 잡으러 갔으면 가장 가까운 다른 내야수가 커버하러 뛰고(2틱 뒤 출발, 틱당 1칸), 공은 그 수비수가 도착한 뒤에야 받을 수 있습니다. 공을 든 수비수가 직접 뛰는 게 더 빠르면 직접 밟습니다.</li>
+<li>땅볼·안타: 주자는 공보다 먼저 닿을 수 있는 가장 먼 베이스까지 갑니다. 포스 상태의 주자가 늦으면 수비는 가장 앞선 주자에게 송구해 아웃시키고, 아웃이 2개 미만이면 공을 받은 수비수가 0.75틱 뒤 다른 포스 주자(보통 타자)에게 이어 던져 병살을 노립니다.</li>
+<li>잡힌 뜬공: 주자는 잡힌 순간부터 뛰어(태그업) 다음 베이스에 공보다 먼저 닿을 수 있으면 진루합니다. 수비는 잡고 자세를 잡아 2틱 뒤 가장 앞선 주자의 베이스로 송구합니다.</li>
 <li>공과 주자가 동시에 도착하면 클로스 플레이입니다. 30% 확률로 세이프, 나머지는 아웃입니다.</li>
-<li>주자는 공보다 먼저 닿을 수 있는 가장 먼 베이스까지 자동으로 갑니다. 포스 상태의 주자가 늦으면, 수비는 그중 가장 앞선 주자에게 한 번 송구해 아웃시킵니다. 병살과 태그업은 아직 없습니다. 포스 아웃으로 3아웃이 되면 그 플레이의 득점은 인정되지 않습니다.</li>
+<li>포스 아웃으로 3아웃이 되면 그 플레이의 득점은 인정되지 않습니다. 태그업 아웃으로 3아웃이 되면, 그보다 먼저 홈에 들어온 주자의 득점만 인정됩니다.</li>
 </ul>
 <h3>구종 수치</h3><div class="scroll" id="pTab"></div>
 <h3>스윙 카드</h3><div class="scroll" id="cTab"></div>
@@ -330,11 +333,11 @@ function covers(k,rep){
   }
   return out;
 }
-const TABLE={4:{F:{hr:1},N:{d:10,t:0},G:{d:6,t:0}},3:{F:{d:10,t:4},N:{d:6,t:2},G:{d:6,t:4}},2:{F:{iff:1},N:{d:4,t:2},G:{d:4,t:2}}};
+const TABLE={4:{F:{hr:1},N:{d:10,t:0},G:{d:6,t:0}},3:{F:{d:10,t:4},N:{d:8,t:3},G:{d:4,t:2}},2:{F:{iff:1},N:{d:4,t:3},G:{d:3,t:2}}};
 const cellTxt=e=>e.hr?'홈런':e.iff?'내야 플라이 (아웃)':`${e.d}거리 ${e.t}틱`;
 // ── 수비 보드: 한 변 6칸 육각 마름모, 축 좌표 (q,r). 홈 (5,0), 좌측선 (-1,0), 중앙 (-1,1), 우측선 (0,1)
 // 한 변 11칸(0~10). 예전 6칸 보드를 2배로 잘게 쪼갬. 베이스 사이 4칸
-const FS=10,BG=4,REACT=2,BAT_DELAY=2;
+const FS=10,BG=4,REACT=2,BAT_DELAY=1.75;
 const FIELD={P:['투수','투',[8,2]],'1B':['1루수','1',[10,4]],'2B':['2루수','2',[8,4]],'3B':['3루수','3',[6,0]],SS:['유격수','유',[6,2]],LF:['좌익수','좌',[2,2]],CF:['중견수','중',[2,8]],RF:['우익수','우',[8,8]],C:['포수','포',[10,0]]};
 const BASES=[[10,0],[10,4],[6,4],[6,0]], BN=['홈','1루','2루','3루'];
 const DIR={L:{v:[-1,0],n:'좌측'},C:{v:[-1,1],n:'중앙'},R:{v:[0,1],n:'우측'}};
@@ -349,44 +352,58 @@ function defend(d,tk,fly){
   // 칸마다 바깥쪽 방향 하나를 고르되, 절반 확률로 직전 방향을 이어감(타구가 덜 휘청이게)
   let pv=null;
   while(path.length<=FS){const p=path[path.length-1],o=outward(p),keep=pv&&o.some(v=>v[0]===pv[0]&&v[1]===pv[1])&&rnd()<MOMENTUM,v=keep?pv:o[rnd()*o.length|0];pv=v;path.push([p[0]+v[0],p[1]+v[1]])}
-  const at=t=>path[Math.min(FS,d+Math.max(0,t-tk))], land=path[d];
+  // 땅볼은 내야를 틱당 GSPD칸으로 빠르게 지나가고(수비수 정면이 아니면 빠져나감), 외야에서는 틱당 1칸으로 느려짐
+  const roll=t=>{const k=Math.max(0,t-tk);if(fly)return d+k;const inf=Math.max(0,Math.ceil((OF_START-d)/GSPD));return k<=inf?d+GSPD*k:d+GSPD*inf+(k-inf)};
+  const at=t=>path[Math.min(FS,Math.max(0,Math.round(roll(t))))], land=path[d];
   for(let t=tk;t<40;t++){
     const pos=at(t);let who=null,bd=99;
     for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT&&dd<bd){bd=dd;who=k}}
-    if(who){const caught=fly&&t===tk,pick=fly&&!caught&&d>=OF_D?OF_PICK:0;return{d,tk,path,land,t,pos,who,fly,caught,at,pick,tt:t+pick}}
+    if(who){const caught=fly&&t===tk,pick=fly&&!caught&&d>=OF_D?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;return{d,tk,path,land,t,pos,who,fly,caught,at,pick,tt:t+pick}}
   }
 }
-const CLOSE_SAFE=.3, MOMENTUM=0, OF_D=8, OF_PICK=2; // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
-// 베이스 커버: 그 베이스 담당 수비수가 공을 잡으러 갔으면, 가장 가까운 다른 내야수가 대신 커버하러 뜀
+const CLOSE_SAFE=.3, MOMENTUM=0, OF_D=8, OF_PICK=3, RUN=1, THROW=4, RELAY=.75, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
+// 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
-function coverOf(b,who){
+function coverOf(b,excl){
   const B=BASES[b%4];let k=BASE_MAN[b%4];
-  if(k===who){let bd=99;for(const x of ['P','1B','2B','3B','SS']){if(x===who)continue;const d=hd(FIELD[x][2],B);if(d<bd){bd=d;k=x}}}
+  if(excl.includes(k)){let bd=99;for(const x of ['P','1B','2B','3B','SS']){if(excl.includes(x))continue;const d=hd(FIELD[x][2],B);if(d<bd){bd=d;k=x}}}
   const d=hd(FIELD[k][2],B);return{k,at:d?REACT+d:0};
 }
-// 공이 베이스에 닿는 시각: 잡은 수비수가 직접 들고 뛰기 vs 커버하러 온 수비수에게 송구 중 빠른 쪽
-function ballAt(fd,b){
-  const B=BASES[b%4],d=hd(fd.pos,B),cv=coverOf(b,fd.who),run=fd.tt+d,thr=Math.max(fd.tt+d/2,cv.at);
-  return run<=thr?{at:run,self:true,cov:null}:{at:thr,self:false,cov:cv};
+// 공이 베이스에 닿는 시각: 공을 든 수비수가 직접 뛰기 vs 커버하러 온 수비수에게 송구 중 빠른 쪽
+function ballTo(src,b,excl){
+  const B=BASES[b%4],d=hd(src.pos,B),cv=coverOf(b,excl),run=src.t+d,thr=Math.max(src.t+d/THROW,cv.at);
+  return run<=thr?{b,at:run,self:true,cov:null,from:src.pos,ft:src.t,who:src.who}:{b,at:thr,self:false,cov:cv,from:src.pos,ft:src.t,who:src.who};
 }
-function runPlay(fd){
-  const occ=b=>G.bases[b-1], rs=[];
-  for(let i=3;i>=1;i--)if(occ(i))rs.push({cur:i,st:0});
-  rs.push({cur:0,st:BAT_DELAY,bat:1});
-  const ba=b=>ballAt(fd,b).at;
+// 주루와 송구. 땅볼·안타: 포스 주자를 잡고 가능하면 병살. 잡힌 뜬공: 주자들이 태그업을 시도하고, 수비는 가장 앞선 주자에게 송구
+function runPlay(fd,caught){
+  const occ=b=>G.bases[b-1],rs=[];
+  for(let i=3;i>=1;i--)if(occ(i))rs.push({cur:i,st:caught?fd.t:RUN_LEAD,tag:caught?1:0});
+  if(!caught)rs.push({cur:0,st:BAT_DELAY,bat:1});
+  const src={pos:fd.pos,t:caught?fd.t+TAG_HOLD:fd.tt,who:fd.who},ARR=(x,b)=>x.st+BG*RUN*(b-x.cur);
+  const first=b=>ballTo(src,b,[fd.who]);
   for(const x of rs){
-    x.min=x.bat||x.cur===1||(x.cur===2&&occ(1))||(x.cur===3&&occ(1)&&occ(2))?x.cur+1:x.cur;
-    x.s=x.cur;for(let b=x.cur+1;b<=4;b++){if(x.st+BG*(b-x.cur)<ba(b))x.s=b;else break}
+    x.min=!caught&&(x.bat||x.cur===1||(x.cur===2&&occ(1))||(x.cur===3&&occ(1)&&occ(2)))?x.cur+1:x.cur;
+    x.s=x.cur;for(let b=x.cur+1;b<=4;b++){const a=ARR(x,b),bb=first(b).at;if(a<bb)x.s=b;else break}
   }
-  let tgt=rs.find(x=>x.s<x.min)||null,cap=4,close=null;
-  if(tgt){const arr=tgt.st+BG*(tgt.min-tgt.cur);if(arr===ba(tgt.min)){const safe=rnd()<CLOSE_SAFE;close={x:tgt,safe,T:arr,base:tgt.min};if(safe)tgt=null}}
-  for(const x of rs){
-    if(x===tgt){x.out=1;x.fin=x.min;cap=x.min-1;continue}
-    x.fin=Math.max(x.min,Math.min(x.s,cap));cap=x.fin===4?4:x.fin-1;
+  const outs=[],closes=[],throws=[];
+  const judge=(x,b,T)=>{const a=ARR(x,b);if(T<a)return true;if(T===a){const safe=rnd()<CLOSE_SAFE;closes.push({x,safe,T:a,base:b});return!safe}return false};
+  let tgt=caught?null:rs.find(x=>x.s<x.min);
+  const outsBefore=G.outs;
+  if(tgt){
+    const b1=caught?tgt.s:tgt.min,th=first(b1);throws.push(th);
+    if(judge(tgt,b1,th.at)){outs.push({x:tgt,base:b1,T:th.at});tgt.out=1;tgt.fin=b1;tgt.outT=th.at}
+    // 병살: 첫 포스 아웃을 잡은 수비수가 이어서 다른 포스 주자에게 송구
+    if(!caught&&tgt.out&&outsBefore+1<3){
+      const recv=th.self?fd.who:th.cov.k,src2={pos:BASES[b1%4],t:th.at+RELAY,who:recv};let best=null;
+      for(const y of rs){if(y===tgt||y.min<=y.cur||y.min===b1)continue;const h2=ballTo(src2,y.min,[fd.who,recv]),m=ARR(y,y.min)-h2.at;if(m>=0&&(!best||m>best.m))best={y,h2,m}}
+      if(best){throws.push(best.h2);if(judge(best.y,best.y.min,best.h2.at)){outs.push({x:best.y,base:best.y.min,T:best.h2.at});best.y.out=1;best.y.fin=best.y.min;best.y.outT=best.h2.at}}
+    }
   }
-  const bat=rs[rs.length-1], tb=close?close.base:tgt?tgt.min:bat.fin;
-  const how=ballAt(fd,tb);
-  return{rs,tgt,bat,close,throwTo:tb,throwAt:how.at,self:how.self,cov:how.cov};
+  let cap=4;
+  for(const x of rs){if(x.out){cap=x.fin-1;continue}x.fin=Math.max(x.min,Math.min(x.s,cap));cap=x.fin===4?4:x.fin-1}
+  if(!throws.length){const lead=caught?rs.find(x=>x.fin>x.cur):rs[rs.length-1];if(lead)throws.push(first(lead.fin))}
+  for(const x of rs)x.arr=ARR(x,x.fin);
+  return{rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
 }
 
 const TRJ={F:'뜬공',N:'라인드라이브',G:'땅볼'}, TEAM=['원정','홈'];
@@ -460,7 +477,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.08-9';
+const VER='2026.12.08-10';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -586,29 +603,44 @@ function applyCall(call,R){
     else if(e.iff){end='내야 플라이 아웃';G.outs++}
     else{
       const fd=defend(e.d,e.t,R.tr!=='G'), F=FIELD[fd.who][0], dn=zoneOf(fd.land);
-      const ev=[`t0 · ${e.d}거리, ${e.t}틱 ${TRJ[R.tr]} → ${dn} (${fd.land.join(',')})에 낙구`];
+      const ev=[`t0 · ${e.d}칸, ${e.t}틱 ${TRJ[R.tr]} → ${dn} (${fd.land.join(',')})에 낙구`];
       R.def={fd,b0:[...G.bases],tr:R.tr};
       if(fd.caught){G.outs++;end=`${F} ${R.tr==='N'?'직선타':'플라이'} 아웃`;ev.push(`t${fd.t} · ${F}가 떨어지기 전에 잡아 아웃`)}
       else{
         ev.push(e.t?`t${e.t} · 바로 잡을 수 있는 수비수 없음`:'t0 · 곧바로 땅에 닿아 굴러감');
         if(fd.t>e.t)ev.push(`t${fd.t} · ${F}가 (${fd.pos.join(',')})까지 따라가 포구`);else ev.push(`t${fd.t} · ${F}가 바로 포구`);
-        const pl=runPlay(fd);R.def.pl=pl;
         if(fd.pick)ev.push(`t${fd.t}~t${fd.tt} · 펜스 앞에서 튄 공을 주워 송구 준비 (+${fd.pick}틱)`);
-        ev.push(pl.self?`t${fd.tt} · ${F}가 공을 들고 직접 ${BN[pl.throwTo%4]}로 → t${pl.throwAt}에 도착`:`t${fd.tt} · ${BN[pl.throwTo%4]}로 송구${pl.cov&&pl.cov.k!==BASE_MAN[pl.throwTo%4]?` (${FIELD[pl.cov.k][0]} 커버)`:''} → t${pl.throwAt}에 도착`);
-        let runs=0;const nb=[0,0,0];
+      }
+      if(!fd.caught||(G.outs<3&&G.bases.some(Boolean))){
+        const pl=runPlay(fd,fd.caught);R.def.pl=pl;
+        for(const th of pl.throws){const nm=FIELD[th.who][0];ev.push(th.self?`t${th.ft} · ${nm}가 공을 들고 직접 ${BN[th.b%4]}로 → t${th.at}에 도착`:`t${th.ft} · ${nm}가 ${BN[th.b%4]}로 송구${th.cov&&th.cov.k!==BASE_MAN[th.b%4]?` (${FIELD[th.cov.k][0]} 커버)`:''} → t${th.at}에 도착`)}
+        const nb=[0,0,0],cl=x=>pl.closes.find(c=>c.x===x);
         for(const x of pl.rs){
-          const who=x.bat?'타자':`${BN[x.cur]} 주자`, at=x.st+BG*(x.fin-x.cur);
-          if(pl.close&&pl.close.x===x)ev.push(`${who} ${BN[pl.close.base%4]}에 t${at} 공과 동시 도착 → 클로스 플레이 ${pl.close.safe?'세이프!':'아웃'}`);
-          if(x.out){if(!(pl.close&&pl.close.x===x))ev.push(`${who} ${BN[x.fin%4]}에 t${at} 도착 → 공이 먼저 도착해 아웃`)}
-          else if(x.fin===4){runs++;ev.push(`${who} t${at} 홈인`)}
-          else{nb[x.fin-1]=1;if(x.fin>x.cur)ev.push(`${who} ${BN[x.fin]} 세이프 (t${at})`)}
+          const who=x.bat?'타자':`${BN[x.cur]} 주자`,c=cl(x);
+          if(x.tag&&x.fin>x.cur)ev.push(`${who} 태그업 → ${BN[x.fin%4]}로`);
+          if(c)ev.push(`${who} ${BN[c.base%4]}에 t${c.T} 공과 동시 도착 → 클로스 플레이 ${c.safe?'세이프!':'아웃'}`);
+          if(x.out){if(!c)ev.push(`${who} ${BN[x.fin%4]}에 t${x.arr} 도착 예정 → 공이 t${x.outT}에 먼저 도착해 아웃`)}
+          else if(x.fin===4)ev.push(`${who} t${x.arr} 홈인`);
+          else{nb[x.fin-1]=1;if(x.fin>x.cur)ev.push(`${who} ${BN[x.fin]} 세이프 (t${x.arr})`)}
         }
-        if(pl.tgt)G.outs++;
-        if(pl.tgt&&G.outs>=3&&runs){ev.push('포스 아웃으로 3아웃 → 득점 인정 안 됨');runs=0}
-        G.bases=nb;G.score[bt()]+=runs;
-        const b=pl.bat;
-        end=b.out?`${F} 땅볼 아웃`.replace('땅볼',R.tr==='G'?'땅볼':'타구'):pl.tgt?`야수 선택 (${BN[pl.tgt.cur]} 주자 아웃)`:[,'안타','2루타','3루타','그라운드 홈런'][b.fin];
-        if(!b.out&&!pl.tgt)end=pl.close&&pl.close.safe&&pl.close.x===b&&b.fin===1?'내야 안타':`${dn} ${end}`;
+        G.outs+=pl.outs.length;
+        let sc=pl.rs.filter(x=>!x.out&&x.fin===4);
+        if(G.outs>=3&&sc.length){
+          if(!fd.caught){ev.push('포스 아웃으로 3아웃 → 득점 인정 안 됨');sc=[]}
+          else{const T=pl.outs.length?pl.outs[pl.outs.length-1].T:fd.t,ok=sc.filter(x=>x.arr<T);if(ok.length<sc.length)ev.push('3아웃보다 늦게 들어온 득점은 인정 안 됨');sc=ok}
+        }
+        const runs=sc.length;G.bases=nb;G.score[bt()]+=runs;
+        if(fd.caught){
+          if(pl.outs.length)end=`${F} ${R.tr==='N'?'직선타':'플라이'} · 태그업 아웃, 더블 플레이`;
+          else if(runs)end=`${F} 희생 플라이`;
+          else if(pl.rs.some(x=>x.fin>x.cur))end+=' · 태그업 진루';
+        }else{
+          const b=pl.bat,o=pl.outs;
+          if(o.length===2)end='병살타';
+          else if(b.out)end=`${F} ${R.tr==='G'?'땅볼':'타구'} 아웃`;
+          else if(o.length)end=`야수 선택 (${BN[o[0].x.cur]} 주자 아웃)`;
+          else{const c=cl(b);end=c&&c.safe&&b.fin===1?'내야 안타':`${dn} ${[,'안타','2루타','3루타','그라운드 홈런'][b.fin]}`}
+        }
       }
       R.def.ev=ev;R.def.three=G.outs>=3;
     }
@@ -726,6 +758,8 @@ function stadium(c,id='g'){
     s+=`<rect x="${x-2}" y="${ty}" width="4" height="${by-ty}" fill="#56657a"/><rect x="${x-14}" y="${ty-8}" width="28" height="11" rx="2" fill="#fbf6dc"/><circle cx="${x}" cy="${ty-2}" r="34" fill="url(#${id}glow)" opacity=".5"/>`}
   s+=`<polygon points="${[...wall.map(p=>pp(P3(p[0],p[1],WH,c))),...wall.slice().reverse().map(p=>pp(P3(p[0],p[1],0,c)))].join(' ')}" fill="#14432a" stroke="#0e3220" stroke-width="1"/>`;
   s+=`<polyline points="${wall.map(p=>pp(P3(p[0],p[1],WH,c))).join(' ')}" fill="none" stroke="#f5c518" stroke-width="2"/>`;
+  // 타자 시점에서는 카메라 바로 앞(홈 주변)을 흙으로 채움
+  if(c===CAMS.bat){const y=P3(0,1.0,0,c)[1];s+=`<rect x="0" y="${f1(y)}" width="400" height="${f1(600-y)}" fill="#bb8752"/>`}
   // 육각 칸
   const cells=[];for(let q=0;q<=FS;q++)for(let r=0;r<=FS;r++)cells.push([q,r]);
   cells.sort((a,b)=>wp(b)[1]-wp(a)[1]);
@@ -754,48 +788,58 @@ function sceneBat(){
 }
 // 수비 장면 (높은 시점) — 틱 t의 위치
 const PRE=1.6; // 0틱 타구가 홈에서 낙구 지점까지 날아가는 연출 시간(틱 이전)
+// 송구 연출 시각: 클로스 플레이는 판정과 맞게 공 도착을 살짝 당기거나(아웃) 늦춤(세이프)
+function throwVis(pl,th){const c=pl.closes.find(c=>c.base===th.b&&Math.abs(c.T-th.at)<1e-6),va=th.at+(c?(c.safe?.45:-.45):0),
+  dur=th.self?hd(th.from,BASES[th.b%4]):hd(th.from,BASES[th.b%4])/THROW,ts=Math.max(th.ft,va-dur);return{va,ts}}
 function sceneDef(df,t){
   const c=CAMS.def,fd=df.fd,pl=df.pl;let s='';
-  // 클로스 플레이는 판정과 맞게 보이도록 공 도착을 살짝 당기거나(아웃) 늦춤(세이프)
-  const TB=pl?BASES[pl.throwTo%4]:null,visArr=pl?pl.throwAt+(pl.close?(pl.close.safe?.45:-.45):0):0;
+  const TH=pl?pl.throws.map(th=>({...th,...throwVis(pl,th)})):[];
   // 날아간 구간은 홈→낙구 지점 직선, 떨어진 뒤 굴러간 구간은 칸을 따라
   const H0=wp(BASES[0]),Ld=wp(fd.land),fa=fd.tk?Math.min(1,t/fd.tk):Math.min(1,Math.max(0,(t+PRE)/PRE)),roll=[];
   for(let i=fd.d;i<=Math.min(FS,fd.d+Math.max(0,Math.floor(Math.min(t,fd.t))-fd.tk));i++)roll.push(wp(fd.path[i]));
   const line=(pts,op)=>`<polyline points="${pts.map(p=>pp(P3(p[0],p[1],0,c))).join(' ')}" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width="2" stroke-dasharray="2 5"/>`;
   s+=line([H0,lerp(H0,Ld,fa)],.55);if(roll.length>1)s+=line(roll,.85);
   const L=wp(fd.land),lp=P3(L[0],L[1],0,c);s+=`<ellipse cx="${f1(lp[0])}" cy="${f1(lp[1])}" rx="${f1(lp[2]*.4)}" ry="${f1(lp[2]*.14)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`;
-  const figs=[];
-  for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]);
-    let run=null;
-    if(k===fd.who){const st=FIELD[k][2],n=hd(st,fd.pos);p=lerp(wp(st),wp(fd.pos),n?Math.min(1,Math.max(0,t-REACT)/n):1);if(n&&t>REACT&&t<REACT+n)run=t*Math.PI*1.5
-      if(pl&&pl.self&&t>fd.tt){const f=Math.min(1,(t-fd.tt)/Math.max(.1,visArr-fd.tt));p=lerp(wp(fd.pos),wp(TB),f);if(f<1)run=t*Math.PI*1.5}}
-    else if(pl&&pl.cov&&k===pl.cov.k){const st=FIELD[k][2],n=hd(st,TB);if(n){const f=Math.min(1,Math.max(0,t-REACT)/n),B=wp(TB);p=lerp(wp(st),[B[0]+(B[0]>wp(BASES[0])[0]-.1?.12:-.12),B[1]+.08],f);if(t>REACT&&f<1)run=t*Math.PI*1.5+2}}
+  const figs=[],mv=(a,b,f)=>lerp(wp(a),wp(b),Math.max(0,Math.min(1,f))),near=B=>{const w=wp(B);return[w[0]+(w[0]>wp(BASES[0])[0]-.1?.12:-.12),w[1]+.08]};
+  for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]),run=null;const st=FIELD[k][2];
+    if(k===fd.who){const n=hd(st,fd.pos);p=lerp(wp(st),wp(fd.pos),n?Math.min(1,Math.max(0,t-REACT)/n):1);if(n&&t>REACT&&t<REACT+n)run=t*Math.PI*1.5}
+    // 커버하러 가는 수비수
+    for(const th of TH)if(th.cov&&th.cov.k===k){const n=hd(st,BASES[th.b%4]);if(n){const f=Math.max(0,t-REACT)/n;p=lerp(wp(st),near(BASES[th.b%4]),Math.min(1,f));if(t>REACT&&f<1)run=t*Math.PI*1.5+2}}
+    // 공을 들고 직접 뛰는 수비수
+    for(const th of TH)if(th.self&&th.who===k&&t>th.ts){const f=(t-th.ts)/Math.max(.1,th.va-th.ts);p=mv(th.from,BASES[th.b%4],f);if(f<1)run=t*Math.PI*1.5}
     figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],FIELD[k][1],k===fd.who?' class="chase"':'',run)])}
   if(pl)for(const x of pl.rs){
-    const tot=BG*(x.fin-x.cur),dd=Math.max(0,Math.min(tot,t-x.st)),k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;
-    const p=lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f),arr=x.st+tot,out=x.out&&t>=Math.max(arr,pl.throwAt);
+    const tot=BG*RUN*(x.fin-x.cur),dd=Math.max(0,Math.min(tot,t-x.st))/RUN,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;
+    const p=lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f),arr=x.st+tot,out=x.out&&t>=Math.max(arr,x.outT-.45);
     figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',t>x.st&&t<arr?t*Math.PI*1.5+x.cur:null)]);
   }
-  if(!pl&&fd.caught){
-    // 뜬공·직선타 아웃: 주자는 리드했다가 귀루, 타자는 1루로 뛰다가 잡히는 순간 아웃
-    const b0=df.b0||[0,0,0],ret=Math.max(0,Math.min(1,(t-fd.t)/2));
-    for(let i=1;i<=3;i++)if(b0[i-1]){const lead=.22*(t<fd.t?Math.min(1,t/2):1-ret),p=lerp(wp(BASES[i]),wp(BASES[(i+1)%4]),lead);
-      figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],'',' ',t>fd.t&&ret<1?t*Math.PI*1.5+i:null)])}
-    const bt_=Math.min(Math.max(0,t-BAT_DELAY),fd.t-BAT_DELAY)/BG,p=lerp(wp(BASES[0]),wp(BASES[1]),Math.max(0,Math.min(1,bt_))),out=t>=fd.t;
+  if(fd.caught){
+    // 잡힌 공: 타자는 1루로 뛰다가 잡히는 순간 아웃. 태그업이 없으면 주자는 리드했다가 귀루
+    if(!pl){const b0=df.b0||[0,0,0],ret=Math.max(0,Math.min(1,(t-fd.t)/2));
+      for(let i=1;i<=3;i++)if(b0[i-1]){const lead=.22*(t<fd.t?Math.min(1,t/2):1-ret),p=lerp(wp(BASES[i]),wp(BASES[(i+1)%4]),lead);
+        figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],'',' ',t>fd.t&&ret<1?t*Math.PI*1.5+i:null)])}}
+    const bt_=Math.min(Math.max(0,t-BAT_DELAY),fd.t-BAT_DELAY)/(BG*RUN),p=lerp(wp(BASES[0]),wp(BASES[1]),Math.max(0,Math.min(1,bt_))),out=t>=fd.t;
     figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',!out&&t>BAT_DELAY?t*Math.PI*1.5:null)]);
   }
-  if(pl&&pl.close&&t>=pl.close.T-2.4){const B0=wp(BASES[pl.close.base%4]),U=[B0[0]+(B0[0]>.1?.55:-.55),B0[1]-.08];
-    figs.push([U[1],ump(U[0],U[1],c,t>=pl.close.T+.02?(pl.close.safe?'safe':'out'):null)])}
+  if(pl)for(const cp of pl.closes)if(t>=cp.T-2.4){const B0=wp(BASES[cp.base%4]),U=[B0[0]+(B0[0]>.1?.55:-.55),B0[1]-.08];
+    figs.push([U[1],ump(U[0],U[1],c,t>=cp.T+.02?(cp.safe?'safe':'out'):null)])}
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
   // 공
   let bp,Y=0;
   if(t<0){const f=(t+PRE)/PRE;bp=lerp(H0,Ld,f);Y=(fd.fly?.45:.25)*Math.sin(Math.PI*f)}
   else if(t<fd.tk){bp=lerp(H0,Ld,t/fd.tk);Y=(fd.fly?1.6:.5)*Math.sin(Math.PI*t/fd.tk)+(fd.caught?.45*t/fd.tk:0)}
   else if(t<fd.t||(t===fd.t&&!fd.caught&&!pl)){const i=Math.floor(t);bp=lerp(wp(fd.at(i)),wp(fd.at(Math.min(i+1,fd.t))),t-i)}
-  else if(!pl||t<fd.tt){bp=wp(fd.pos);Y=.45}
-  else if(pl.self){const f=Math.min(1,(t-fd.tt)/Math.max(.1,visArr-fd.tt));bp=lerp(wp(fd.pos),wp(TB),f);Y=.45}
-  else{const dur=hd(fd.pos,TB)/2,ts=Math.max(fd.tt,visArr-dur),dt=visArr-ts,A=wp(fd.pos),Bp=wp(TB),at=f=>[lerp(A,Bp,f),.45+.12*Math.sin(Math.PI*f)],f=t<ts?0:dt?Math.min(1,(t-ts)/dt):1;[bp,Y]=at(f);
-    if(f>0&&f<1)for(let j=1;j<=4;j++){const[q,yy]=at(Math.max(0,f-j*.06)),g=P3(q[0],q[1],yy,c);s+=`<circle cx="${f1(g[0])}" cy="${f1(g[1])}" r="${f1(Math.max(2.5,g[2]*.06)*(1-j*.15))}" fill="#fff" opacity="${(.5-j*.11).toFixed(2)}"/>`}}
+  else{
+    bp=wp(fd.pos);Y=.45;
+    for(const th of TH){const B=BASES[th.b%4];
+      if(t<th.ts){bp=wp(th.from);Y=.45;break}
+      if(t<th.va){const f=(t-th.ts)/Math.max(.05,th.va-th.ts);
+        if(th.self){bp=mv(th.from,B,f);Y=.45}
+        else{const at=g=>[lerp(wp(th.from),wp(B),g),.45+.12*Math.sin(Math.PI*g)];[bp,Y]=at(f);
+          for(let j=1;j<=4;j++){const[q,yy]=at(Math.max(0,f-j*.06)),g=P3(q[0],q[1],yy,c);s+=`<circle cx="${f1(g[0])}" cy="${f1(g[1])}" r="${f1(Math.max(2.5,g[2]*.06)*(1-j*.15))}" fill="#fff" opacity="${(.5-j*.11).toFixed(2)}"/>`}}
+        break}
+      bp=wp(B);Y=.45}
+  }
   const sh=P3(bp[0],bp[1],0,c),b=P3(bp[0],bp[1],Y,c);
   s+=`<ellipse cx="${f1(sh[0])}" cy="${f1(sh[1])}" rx="${f1(sh[2]*.08)}" ry="${f1(sh[2]*.03)}" fill="#000" opacity=".4"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(Math.max(3.5,b[2]*.07))}" fill="#fff" stroke="#e23b2e" stroke-width="1.5"/>`;
   if(fd.caught&&t>=fd.t){const g=P3(...wp(fd.pos),.45,c),a=Math.min(1,(t-fd.t)/.35),R0=g[2]*(.15+.6*a);
@@ -923,28 +967,31 @@ function cutin(t,name,desc,done){const el=$('cut');if(reduced()){done&&done();re
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
   clearTimeout(cutT);cutT=setTimeout(()=>{el.hidden=true;done&&done()},1150)}const TICK_MS=325;
 let outT_=null;
-function outStamp(sub,three){const el=$('outst');if(reduced())return;
-  el.innerHTML=`<div class="fl"></div><div class="rg"></div><b>아웃!</b>${sub?`<span>${sub}</span>`:''}${three?'<em>3아웃 · 공수 교대</em>':''}`;el.classList.toggle('three',!!three);el.hidden=false;el.classList.remove('bye');
+function outStamp(sub,three,big='아웃!'){const el=$('outst');if(reduced())return;
+  el.innerHTML=`<div class="fl"></div><div class="rg"></div><b class="${big.length>4?'lg':''}">${big}</b>${sub?`<span>${sub}</span>`:''}${three?'<em>3아웃 · 공수 교대</em>':''}`;el.classList.toggle('three',!!three);el.hidden=false;el.classList.remove('bye');
   const st=$('stage');st.classList.remove('punch','shake');void st.offsetWidth;st.classList.add('punch');
   clearTimeout(outT_);outT_=setTimeout(()=>{el.classList.add('bye');outT_=setTimeout(()=>{el.hidden=true;el.innerHTML=''},300)},1050)}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function playField(df){
   cancelAnimationFrame(animT);playField.stop&&playField.stop();const svg=$('fieldsvg');
-  const pl=df.pl,end=Math.max(df.fd.t,pl?pl.throwAt:0,...(pl?pl.rs.map(x=>x.st+BG*(x.fin-x.cur)):[0]))+.6;
+  const pl=df.pl,TH=pl?pl.throws.map(th=>throwVis(pl,th)):[],end=Math.max(df.fd.t,...TH.map(v=>v.va),...(pl?pl.rs.map(x=>x.arr):[0]))+.6;
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
   const show=t=>{dyn.innerHTML=sceneDef(df,t);$('tick').textContent=`틱 ${Math.floor(Math.max(0,t))}`};
   $('resov').hidden=true;
   if(reduced()){$('resov').hidden=false;return show(end)}
-  const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=2,cg=!pl&&df.fd.caught,cl=pl&&pl.close||(cg?{T:tf}:null),T=cl?cl.T:0;let t=t0,last=null,hold=0;
+  const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=2,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?cl.T:0;let t=t0,last=null,hold=0;
   const end2=cl?Math.max(end,T+1.2):end;
   if(cl){const bp=P3(...wp(cg?df.fd.pos:BASES[cl.base%4]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${(bp[1]/6).toFixed(1)}%`}
   // 아웃이 확정되는 순간에 큰 '아웃!' 도장
-  let oT=null,oSub='';const F=FIELD[df.fd.who][0];
-  if(cg){oT=tf;oSub=`${F} ${df.tr==='N'?'직선타':'플라이'} 아웃`}
-  else if(pl&&pl.tgt){const x=pl.tgt;oT=Math.max(x.st+BG*(x.fin-x.cur),pl.throwAt)+.02;oSub=x.bat?`${BN[pl.throwTo%4]} 송구 · 타자 아웃`:`${BN[pl.throwTo%4]} 포스 아웃`}
+  // 아웃마다 도장: 잡힌 뜬공 → 태그업 아웃(더블 플레이), 포스 아웃 → 병살
+  const F=FIELD[df.fd.who][0],stamps=[];
+  if(df.fd.caught)stamps.push({T:tf,big:'아웃!',sub:`${F} ${df.tr==='N'?'직선타':'플라이'} 아웃`});
+  if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:Math.max(x.arr,o.T)+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
+  if(stamps.length)stamps[stamps.length-1].three=df.three;
+  let si=0;const stampDue=tt=>{while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big)}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
-    if(oT!=null){oT=null;outStamp(oSub,df.three)}svg.classList.remove('closeup');$('resov').hidden=false};
+    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false};
   // rAF가 멈추는 환경(백그라운드·저전력 등)에서도 결과가 반드시 나오게 하는 안전장치
   const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{done=true;clearTimeout(wd)};
   const step0=now=>{try{step(now)}catch(e){console.error(e);finish()}};
@@ -955,7 +1002,7 @@ function playField(df){
     else{const slow=cl&&t>T-1.1&&t<T+.02,rate=slow?(cg?.35:.22):t<tf?1:FAST;const nt=Math.min(end2,t+dt/TICK_MS*rate);
       if(cl&&t<T+.02&&nt>=T+.02)hold=cg?750:900;t=nt}
     if(cl)svg.classList.toggle('closeup',t>T-1.1&&(t<T+.02||hold>0));
-    if(oT!=null&&t>=oT){oT=null;outStamp(oSub,df.three)}
+    stampDue(t);
     show(t);if(t<end2||hold>0)animT=requestAnimationFrame(step0);else finish()
   };
   animT=requestAnimationFrame(step0);
