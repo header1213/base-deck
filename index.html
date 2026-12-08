@@ -38,6 +38,7 @@ button:disabled{opacity:.4;cursor:default}
 .mode b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:24px}.mode span{color:var(--mut);font-size:14px}
 .mode.on,.seg .on{outline:3px solid var(--gold);outline-offset:-1px}
 .lbl{margin:0 0 6px;color:var(--mut);font-size:14px}
+.warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.45);font-size:14px;color:#f3e6b0}
 .ver{color:#6b7a90;font-size:12px;margin-top:18px;text-align:right}
 .lobby{display:grid;gap:14px;margin-bottom:12px}.lobby>div{background:var(--pan);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}.lobby .sub{margin:0}.lobby .seg{margin:0}
 .code{font:700 24px/1.2 ui-monospace,monospace;letter-spacing:.3em;text-transform:lowercase;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1524;color:var(--ink);width:100%;box-sizing:border-box}
@@ -447,7 +448,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.08-1';
+const VER='2026.12.08-2';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -998,6 +999,7 @@ function renderSetup(){
     <div><h2 class="sub">코드로 입장</h2><p class="muted">친구가 알려준 4글자 코드를 넣으세요. 입장하면 홈팀이에요.</p>
       <input id="code" class="code" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: k7m2" aria-label="방 코드" value="${SET.code||''}">
       <button class="pri" data-act="join"${NET.status==='busy'?' disabled':''}>입장</button></div></div>
+    ${window.claude&&window.claude.use?'':'<p class="warn"><b>와이파이를 권장해요.</b> 모바일 데이터(LTE·5G)에서는 통신사 망 구조 때문에 두 폰이 서로 연결되지 않을 수 있어요. 안 되면 두 사람 모두 와이파이로 바꿔 보세요.</p>'}
     ${SET.msg?`<p class="red">${esc(SET.msg)}</p>`:''}${NET.status==='busy'?'<p class="wait"><span class="dot"></span>연결하는 중…</p>':''}
     <p class="muted">${window.claude&&window.claude.use?'Claude 안에서는 두 사람 모두 이 페이지를 열 수 있어야 해요.':'두 폰이 직접 연결돼요. 안 되면 한 명이 와이파이로 바꿔 보세요.'} 경기 중에 새로고침하거나 나가면 그 경기는 이어갈 수 없어요.</p>`}<p class="ver">버전 ${VER}</p>`;
   }else if(SET.step==='wait'){
