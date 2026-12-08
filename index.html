@@ -448,7 +448,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.08-5';
+const VER='2026.12.08-6';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -1071,7 +1071,7 @@ const MQTT_LIB=['https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js','https://
 function loadScript(urls){return window.mqtt?Promise.resolve():urls.reduce((p,u)=>p.catch(()=>withTimeout(new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>window.mqtt?ok():no();s.onerror=no;document.head.appendChild(s)}),10000,'')),Promise.reject()).catch(()=>{throw new Error('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')})}
 async function relayRoom(code,me){
   step('연결 도구 불러오는 중…');await loadScript(MQTT_LIB);
-  let base='',myT='',pres={},h=null,onC=null,client=null;const others={};
+  let base='',myT='',pres={},h=null,onC=null,client=null;const others={},errs={};
   const peers=()=>[{peer:'me',by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:pres,updatedAt:Date.now()},
     ...Object.entries(others).map(([t,v])=>({peer:'t'+t,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:v.p,updatedAt:v.at}))];
   const tell=()=>{h&&h({peers:peers(),joined:[],left:[],updated:[]});onC&&onC(!!(client&&client.connected))};
@@ -1080,13 +1080,13 @@ async function relayRoom(code,me){
     const c=window.mqtt.connect(url,{clientId:'bd_'+Math.random().toString(36).slice(2,12),clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:8000,
       will:{topic:myT,payload:'',qos:1,retain:true}});
     const t=setTimeout(()=>{try{c.end(true)}catch(e){}no()},7000);
-    c.once('connect',()=>{clearTimeout(t);ok(c)});c.once('error',()=>{})});
+    c.once('connect',()=>{clearTimeout(t);ok(c)});c.on('error',e=>{errs[url]=(e&&e.message||String(e)).slice(0,80)})});
   // 방장: 서버를 차례로 시도해 붙은 서버를 코드 끝 글자로 기록. 입장: 코드 끝 글자가 가리키는 서버로만
   const fixed=me===0?-1:SRV.indexOf(code[3]);let full=code;
   for(let i=0;i<MQTT_URLS.length;i++){if(fixed>=0&&i!==fixed)continue;
     if(me===0)full=code.slice(0,3)+SRV[i];base=`hdr1213/basedeck/v1/${full}/p/`;myT=base+me;
     step(`중계 서버 접속 중… (${i+1}/${MQTT_URLS.length})`);try{client=await tryUrl(MQTT_URLS[i]);break}catch(e){}}
-  if(!client)throw new Error('중계 서버에 접속하지 못했어요. 잠시 뒤 다시 해 보세요.');
+  if(!client)throw new Error('중계 서버 3곳 모두 접속하지 못했어요. '+MQTT_URLS.map((u,i)=>`${i+1}번: ${errs[u]||'응답 없음(시간 초과)'}`).join(' / '));
   client.on('message',(topic,buf)=>{const t=topic.slice(base.length);if(t===String(me))return;const s=buf.toString();
     if(!s){delete others[t]}else{try{const p=JSON.parse(s);if(p&&typeof p==='object')others[t]={p,at:Date.now()}}catch(e){}}tell()});
   client.on('connect',()=>{client.subscribe(base+'+',{qos:1});pub();tell()});client.on('close',tell);client.on('offline',tell);
