@@ -389,7 +389,6 @@ html[data-theme=dark] .lrow.on{background:var(--pan2)}html[data-theme=dark] .lno
       </div>
       <div class="resov" id="resov" hidden></div>
       <div class="grid" id="grid" aria-label="투구판"></div>
-      <span class="tick" id="tick" hidden></span>
       <div class="hand" id="hand"></div>
       <div class="fx" id="fx" hidden></div>
       <div class="cut" id="cut" hidden></div>
@@ -417,7 +416,7 @@ html[data-theme=dark] .lrow.on{background:var(--pan2)}html[data-theme=dark] .lno
 <li>구속 보정: 이전 공과 정확히 같은 칸에서 보였을 때만 적용합니다. 구속이 같으면 +1, 1단계 차이면 0, 2단계 차이면 타이밍이 흔들려 진한 칸이든 연한 칸이든 맞히면 무조건 파울입니다. 보이는 위치가 다르거나 타석 첫 공이면 0입니다.</li>
 <li>합계 0 이하 헛스윙, 1 파울, 2 약한 타구, 3 정타, 4 이상 완벽한 타구입니다. 약한 타구가 카드의 왼쪽·오른쪽 열(배트 끝)에 맞으면 파울이 됩니다.</li>
 <li>궤적: 공의 높이로 정합니다. 위 세 줄(높은 볼 존과 존 윗줄)은 뜬공, 존 가운데 줄은 라인드라이브, 아래 세 줄은 땅볼입니다. 스윙 중심과의 좌우 차이는 방향(당겨침/밀어침)으로 표시됩니다.</li>
-<li>타구 질과 높이로 아래 판정표의 결과가 정해집니다. 거리·틱이 적힌 타구는 수비 단계로 넘어갑니다. 볼넷은 밀어내기만 합니다.</li>
+<li>타구 질과 높이로 아래 판정표의 결과가 정해집니다. 홈런·내야 플라이가 아닌 타구는 수비 단계로 넘어갑니다. 볼넷은 밀어내기만 합니다.</li>
 <li>우투수, 포수 시점 기준이라 투구손 쪽이 화면 왼쪽입니다. 타석마다 팀의 스윙 덱을 섞어 새로 시작합니다. 타석 중 덱 10장이 바닥나면 다시 섞지 않고, 그 뒤로는 진한 칸 1개짜리 '안간힘' 카드만 받습니다.</li>
 </ul>
 <h3>투수 체력</h3>
@@ -447,17 +446,14 @@ html[data-theme=dark] .lrow.on{background:var(--pan2)}html[data-theme=dark] .lno
 </ul>
 <h3>수비 단계</h3>
 <ul>
-<li>보드는 한 변 11칸(0~10)의 육각 마름모이고, 왼쪽 꼭짓점이 (0,0), 홈이 (10,0)입니다. 수비수: 투수(8,2), 포수(10,0), 1루수(10,4), 2루수(8,4), 3루수(6,0), 유격수(6,2), 좌익수(2,2), 중견수(2,8), 우익수(8,8).</li>
-<li>베이스: 홈(10,0), 1루(10,4), 2루(6,4), 3루(6,0). 베이스 사이는 4칸입니다.</li>
-<li>타구는 홈에서 한 칸씩 나아가며, 매 칸마다 홈에서 1칸 멀어지는 방향(좌측·중앙·우측 중 가능한 것) 하나를 무작위로 골라 거리만큼 가서 떨어집니다. 굴러가는 공도 같은 방식으로 나아갑니다(펜스에서 멈춤).</li>
-<li>수비수는 2틱 뒤부터 틱마다 1칸씩 움직입니다. 그래서 틱이 2인 타구는 서 있는 칸에 떨어진 공만, 4인 타구는 2칸 안까지 바로 잡을 수 있고, 0이면 바로 잡을 수 없습니다.</li>
-<li>깊은 타구(8칸 이상)를 못 잡으면 펜스 앞에서 튄 공을 줍느라 송구가 3틱, 외야수가 굴러온 공을 잡으면 1.75틱 늦어집니다.</li>
-<li>송구는 틱당 4칸, 주자는 틱당 1칸을 갑니다. 타자는 스윙 후 1.75틱 뒤에, 기존 주자는 0.5틱 뒤에 출발합니다. 땅볼은 내야를 틱당 2칸으로 빠르게 지나가서(외야부터 틱당 1칸), 수비수 정면이 아니면 빠져나갑니다.</li>
-<li>송구는 베이스에 서 있는 수비수가 받아야 합니다. 그 베이스 담당이 공을 잡으러 갔으면 가장 가까운 다른 내야수가 커버하러 뛰고(2틱 뒤 출발, 틱당 1칸), 공은 그 수비수가 도착한 뒤에야 받을 수 있습니다. 공을 든 수비수가 직접 뛰는 게 더 빠르면 직접 밟습니다.</li>
-<li>땅볼·안타: 주자는 공보다 먼저 닿을 수 있는 가장 먼 베이스까지 갑니다. 포스 상태의 주자가 늦으면 수비는 가장 앞선 주자에게 송구해 아웃시키고, 아웃이 2개 미만이면 공을 받은 수비수가 0.75틱 뒤 다른 포스 주자(보통 타자)에게 이어 던져 병살을 노립니다.</li>
-<li>잡힌 뜬공: 주자는 잡힌 순간부터 뛰어(태그업) 다음 베이스에 공보다 먼저 닿을 수 있으면 진루합니다. 수비는 잡고 자세를 잡아 2틱 뒤 가장 앞선 주자의 베이스로 송구합니다.</li>
+<li>타구가 수비 범위에 떨어지면 가장 가까운 수비수가 쫓아가 잡습니다. 정면 근처로 온 뜬공·라인드라이브는 바로 잡혀 아웃이 됩니다.</li>
+<li>외야수를 지나간 공은 펜스까지 굴러가고, 펜스에 맞은 공은 다시 잡는 데 시간이 걸립니다. 그래서 깊은 타구일수록 장타가 되기 쉽습니다.</li>
+<li>타자는 인플레이 타구로 2루까지만 갈 수 있습니다. 3루타는 앞으로 선수 특성으로만 나오게 할 예정입니다.</li>
+<li>공을 잡은 수비수는 베이스를 직접 밟거나, 커버 들어온 수비수에게 던집니다. 베이스 담당이 공을 잡으러 갔으면 가장 가까운 다른 내야수가 커버합니다.</li>
+<li>땅볼·안타: 주자는 공보다 먼저 닿을 수 있는 가장 먼 베이스까지 갑니다. 포스 상태의 주자가 늦으면 수비는 가장 앞선 주자를 잡고, 가능하면 이어서 병살을 노립니다.</li>
+<li>잡힌 뜬공: 주자는 잡힌 뒤 태그업해 다음 베이스에 공보다 먼저 닿을 수 있을 때만 진루합니다.</li>
 <li>공과 주자가 동시에 도착하면 클로스 플레이입니다. 30% 확률로 세이프, 나머지는 아웃입니다.</li>
-<li>포스 아웃으로 3아웃이 되면 그 플레이의 득점은 인정되지 않습니다. 태그업 아웃으로 3아웃이 되면, 그보다 먼저 홈에 들어온 주자의 득점만 인정됩니다.</li>
+<li>포스 아웃으로 3아웃이 되면 그 플레이의 득점은 인정되지 않습니다.</li>
 </ul>
 <h3>구종 수치</h3><div class="scroll" id="pTab"></div>
 <h3>스윙 카드</h3><div class="scroll" id="cTab"></div>
@@ -496,7 +492,7 @@ const CARDS={
   CT:{n:'정조준',c:3,d:'진한 1 + 연한 끝 2 (같은 줄 두 칸 옆)',p:['...','LDL','...']},
   I:{n:'I 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 위아래)',p:['.L.','.D.','.L.']},
   Z:{n:'S 스윙',c:5,d:'진한 2 + 연한 끝 2 (한 줄 아래, 두 칸 오른쪽)',p:['.DL','LD.','...']},
-  ZD:{n:'S 강타',c:3,d:'진한 1 + 연한 2 (왼쪽 위 진한 칸에서 가운데를 지나 오른쪽으로). 한쪽은 정타, 한쪽은 버티기',p:['..D','LL.','...']},
+  ZD:{n:'S 블라스트',c:3,d:'진한 1 + 연한 2 (왼쪽 위 진한 칸에서 가운데를 지나 오른쪽으로). 한쪽은 정타, 한쪽은 버티기',p:['..D','LL.','...']},
   SEV:{n:'훅 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 아래, 한 칸 왼쪽)',p:['L..','.D.','.L.']},
   Y:{n:'Y 스윙',c:4,d:'진한 1 + 연한 끝 3. 세 구종을 한 번에',p:['L.L','.D.','.L.']},
   DN:{n:'다운 스윙',c:2,d:'진한 1 + 연한 1 (한 줄 아래, 한 칸 왼쪽)',p:['...','.D.','..L']},
@@ -527,7 +523,7 @@ function covers(k,rep){
   return out;
 }
 const TABLE={4:{F:{hr:1},N:{d:10,t:0},G:{d:6,t:0}},3:{F:{d:10,t:4},N:{d:8,t:3},G:{d:4,t:2}},2:{F:{iff:1},N:{d:4,t:3},G:{d:3,t:2}}};
-const cellTxt=e=>e.hr?'홈런':e.iff?'내야 플라이 (아웃)':`${e.d}거리 ${e.t}틱`;
+const cellTxt=e=>e.hr?'홈런':e.iff?'내야 플라이 (아웃)':`${e.d>=9?'외야 깊숙이':e.d>=6?'외야':'내야'} · ${e.t===0?'빠르게':e.t>=4?'높이 떠서':'적당히'}`;
 // ── 수비 보드: 한 변 6칸 육각 마름모, 축 좌표 (q,r). 홈 (5,0), 좌측선 (-1,0), 중앙 (-1,1), 우측선 (0,1)
 // 한 변 11칸(0~10). 예전 6칸 보드를 2배로 잘게 쪼갬. 베이스 사이 4칸
 // 한 변 12칸(0~11): 외야를 한 칸 넓힘. 홈은 (11,0)
@@ -555,6 +551,8 @@ function defend(d,tk,fly){
     if(who){const caught=fly&&t===tk,pick=fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+pick+wall}}
   }
 }
+// 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
+const BAT_MAX=2;
 const CLOSE_SAFE=.3, MOMENTUM=0, OF_D=8, OF_PICK=3, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=3, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
 // 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
@@ -577,7 +575,7 @@ function runPlay(fd,caught){
   const first=b=>ballTo(src,b,[fd.who]);
   for(const x of rs){
     x.min=!caught&&(x.bat||x.cur===1||(x.cur===2&&occ(1))||(x.cur===3&&occ(1)&&occ(2)))?x.cur+1:x.cur;
-    x.s=x.cur;for(let b=x.cur+1;b<=4;b++){const a=ARR(x,b),bb=first(b).at;if(a<bb)x.s=b;else break}
+    x.s=x.cur;for(let b=x.cur+1;b<=(x.bat?BAT_MAX:4);b++){const a=ARR(x,b),bb=first(b).at;if(a<bb)x.s=b;else break}
   }
   const outs=[],closes=[],throws=[];
   const judge=(x,b,T)=>{const a=ARR(x,b);if(T<a)return true;if(T===a){const safe=rnd()<CLOSE_SAFE;closes.push({x,safe,T:a,base:b});return!safe}return false};
@@ -688,7 +686,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-33';
+const VER='2026.12.09-34';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1198,7 +1196,7 @@ function renderAct(){let mo='';
     <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
-    h=`<div class="row1">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${R.end?'다음 타자':'다음 투구'}</button><button class="infobtn" data-act="info" data-v="res">판정 과정</button></div>`;
+    h=`<div class="row1">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${R.end?'다음 타자':'다음 투구'}</button><button class="infobtn" data-act="info">정보</button></div>`;
   }
   $('act').innerHTML=h;
   const ov=$('misov');ov.innerHTML=mo;ov.hidden=!mo;
@@ -1206,10 +1204,10 @@ function renderAct(){let mo='';
 // ── 정보: 넓은 화면은 좌우에, 좁은 화면은 아래에서 올라오는 창으로
 const UI={sheet:null};
 const resSteps=()=>{const R=G.res;if(!R||G.phase!=='result')return'<p class="muted">판정이 끝나면 과정이 여기에 나와요.</p>';const all=[...R.steps,...(R.def?R.def.ev:[]),...(R.mo||[])];return`<ol class="steps">${all.map(x=>`<li>${x}</li>`).join('')}</ol>`};
-const INFO={pit:['투수 구종',()=>repBox()],deck:['타자 덱',()=>deckBox()],log:['이번 타석',()=>logBox()],res:['판정 과정',resSteps]};
+const INFO={pit:['투수 구종',()=>repBox()],deck:['타자 덱',()=>deckBox()],log:['이번 타석',()=>logBox()]};
 function renderInfo(){
   $('sideL').innerHTML=`<h3>${TEAM[pt()]} 투수 구종</h3>${repBox()}`;
-  $('sideR').innerHTML=`<h3>${TEAM[bt()]} 타자 덱</h3>${deckBox()}<h3>이번 타석 투구</h3>${logBox()}${G.phase==='result'?`<h3>판정 과정</h3>${resSteps()}`:''}`;
+  $('sideR').innerHTML=`<h3>${TEAM[bt()]} 타자 덱</h3>${deckBox()}<h3>이번 타석 투구</h3>${logBox()}`;
   const sh=$('sheet');sh.hidden=!UI.sheet;if(!UI.sheet)return;
   $('sheetTabs').innerHTML=Object.entries(INFO).map(([k,[n]])=>`<button class="${UI.sheet===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join('');
   $('sheetBody').innerHTML=INFO[UI.sheet][1]();
@@ -1246,7 +1244,7 @@ function playField(df,first){
   HUDV=first&&df.o0!=null&&!reduced()?{outs:df.o0,score:df.s0,bases:df.b0,balls:df.k0[0],strikes:df.k0[1]}:null;renderHud();
   const pl=df.pl,TH=pl?pl.throws.map(th=>throwVis(pl,th)):[],end=Math.max(df.fd.t,...TH.map(v=>v.va),...(pl?pl.rs.map(x=>x.arr):[0]))+.6;
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
-  const show=t=>{dyn.innerHTML=sceneDef(df,t);$('tick').textContent=`틱 ${Math.floor(Math.max(0,t))}`};
+  const show=t=>{dyn.innerHTML=sceneDef(df,t)};
   $('resov').hidden=true;
   if(reduced()){$('resov').hidden=false;return show(end)}
   const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=2,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?cl.T:0;let t=t0,last=null,hold=0;
@@ -1300,7 +1298,7 @@ function renderGame(){
   }
   renderHud();renderOverlay();renderAct();
   const def=G.phase==='result'&&G.res.def;
-  $('stage').classList.toggle('def',!!def);$('stage').classList.toggle('bat',G.phase==='bat'&&human(bt()));$('grid').hidden=!!def||G.over;$('tick').hidden=!def;$('sta').hidden=!!def||G.over;$('hand').hidden=!(G.phase==='pitch'||G.phase==='bat');
+  $('stage').classList.toggle('def',!!def);$('stage').classList.toggle('bat',G.phase==='bat'&&human(bt()));$('grid').hidden=!!def||G.over;$('sta').hidden=!!def||G.over;$('hand').hidden=!(G.phase==='pitch'||G.phase==='bat');
   cancelAnimationFrame(animT);playField.stop&&playField.stop();
   const svg=$('fieldsvg');svg.classList.remove('cut');if(!def){svg.classList.remove('closeup');svg.style.transformOrigin=''}
   if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
@@ -1578,7 +1576,7 @@ document.addEventListener('click',e=>{
   if(!G)return setupAct(a,v,e,b);
   if(a==='new'){if(G.mode==='online')netLeave();UI.sheet=null;G=null;SET.step='home';SET.modal=null;SET.t=0;render();scrollTo(0,0);return}
   const redraft=()=>{const d=G.draft;if(!d.pk)return;d.e=effFor(d.pk,curStg(),d.sp);if(d.sr!=null){if(validS(d.sr,d.sc,d.e)){const a=arrOf(d.sr,d.sc,d.e);d.r=a.r;d.c=a.c}else d.r=d.c=d.sr=d.sc=null}};
-  if(a==='info'){UI.sheet=v||(G.phase==='result'?'res':'pit');return renderInfo()}
+  if(a==='info'){UI.sheet=v||'pit';return renderInfo()}
   if(a==='sheetx'){UI.sheet=null;return renderInfo()}
   if(a==='tab'){UI.sheet=v;return renderInfo()}
   if(a==='pk'){const d=G.draft;d.pi=+v;d.pk=G.pc[pt()].hand[+v];d.e=effFor(d.pk,curStg(),d.sp);if(d.sr==null||!validS(d.sr,d.sc,d.e)){d.sr=3;d.sc=3;if(!validS(3,3,d.e)){d.sr=3-d.e.up;d.sc=3-d.e.arm}}redraft()}
