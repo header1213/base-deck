@@ -65,13 +65,13 @@ button:disabled{opacity:.4;cursor:default}
 
 <style>
 .game{height:100vh;height:100dvh;overflow:hidden;display:flex;justify-content:center;gap:16px}
-.center{display:flex;flex-direction:column;height:100%;width:min(100vw,600px,calc((100dvh - 128px)*.6667));flex:none}
+.center{display:flex;flex-direction:column;height:100%;width:min(100vw,600px,calc((100dvh - 200px)*.6667));flex:none}
 .stagewrap{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
 .side{display:none;flex:1;max-width:340px;overflow:auto;padding:14px 0;font-size:13px}
 .side h3{font-size:14px;margin:12px 0 6px;color:var(--acc)}
 @media(min-width:1000px) and (min-aspect-ratio:4/3){.side{display:block}.infobtn{display:none!important}}
 /* 가로로 눕힌 휴대폰: 조작줄을 무대 오른쪽에 */
-@media(orientation:landscape) and (max-height:520px){.center{flex-direction:row;width:100vw}.act{width:min(320px,42vw);min-height:0;height:100%;overflow:auto;justify-content:center;padding:8px 12px}.side{display:none!important}}
+@media(orientation:landscape) and (max-height:520px){.center{display:grid;grid-template-columns:1fr min(320px,42vw);grid-template-rows:auto 1fr;width:100vw}.stagewrap{grid-row:1/3;grid-column:1}.topinfo{grid-column:2;grid-row:1}.act{grid-column:2;grid-row:2}.act{width:min(320px,42vw);min-height:0;height:100%;overflow:auto;justify-content:center;padding:8px 12px}.side{display:none!important}}
 .mistag{position:absolute;left:3%;top:20%;max-width:46%;z-index:5;font-size:min(11px,2.6cqw);line-height:1.35;color:#fff;background:rgba(4,40,92,.55);border:1px solid rgba(255,230,128,.35);padding:3px 8px;border-radius:8px;opacity:.85;pointer-events:none}
 .mistag b{color:#ffe680}.mistag.done{border-color:#ffe680;opacity:1}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,33,58,.4);display:flex;align-items:flex-end;justify-content:center}
@@ -121,8 +121,8 @@ button:disabled{opacity:.4;cursor:default}
 .season small{grid-row:1;grid-column:2;color:#dbe7f8}
 .arena{position:relative;margin-top:12px;border-radius:16px;overflow:hidden}.arena .hero{margin:0;border-radius:0;aspect-ratio:auto;height:min(50vw,30vh,330px);min-height:150px}.arena::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(6,12,24,.85));pointer-events:none}.arenattl{z-index:1}
 .arenattl{position:absolute;left:14px;bottom:10px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}.arenattl h1{margin:0;font-size:clamp(24px,7vw,36px)}.arenattl p{margin:0;font-size:12px;color:#dfe7f3}
-.misbtn{position:absolute;top:10px;right:10px;min-height:0;display:flex;flex-direction:column;align-items:center;padding:8px 14px;border-radius:12px;background:#fff;border:2px solid var(--kia);line-height:1.2;box-shadow:0 4px 10px rgba(0,0,0,.2)}
-.misbtn b{font-size:14px;color:var(--ink)}.misbtn span{font-size:12px;color:var(--kia);font-weight:700}
+.misbtn{position:absolute;top:10px;right:10px;width:min(56%,240px);min-height:0;display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid var(--kia);line-height:1.2;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.misbtn .mk{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--kia)}.misbtn b{grid-column:1/-1;font-size:15px;line-height:1.25;color:var(--ink)}.misbtn .mb{height:7px;border-radius:99px;background:#e6ebf3;overflow:hidden}.misbtn .mb i{display:block;height:100%;background:var(--kia)}.misbtn .mv{font-size:12px;font-weight:700;color:var(--ink)}
 .modesel{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--pan);text-align:left}
 .modesel span{font-size:12px;color:var(--mut)}.modesel b{flex:1}.modesel i{font-style:normal;color:var(--acc)}.modesel b{color:var(--acc)}
 .ballwrap{display:flex;justify-content:center;padding:22px 0 10px}
@@ -295,6 +295,44 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 .curtain{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;z-index:50}
 .curtain.on{display:flex}.curtain h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,7vw,44px);margin:0}
 
+
+/* 경기 상단 정보줄: 무대 밖 위쪽 여백에 점수·볼카운트·체력·타석·미션 */
+.topinfo{flex:none;display:flex;flex-direction:column;gap:5px;padding:6px 8px 6px}
+.topinfo .hud{position:static!important;transform:none!important;width:auto!important;left:auto!important;right:auto!important;display:flex;gap:6px;justify-content:center}
+.topinfo .hud>*{background:rgba(4,40,92,.92)}
+.tirow{display:flex;gap:6px;align-items:center;min-width:0}
+.topinfo .sta{position:static!important;transform:none!important;flex:none;background:rgba(4,40,92,.92)}
+.topinfo .tag{position:static!important;transform:none!important;flex:1;min-width:0;max-width:none!important;text-align:center;background:rgba(4,40,92,.92)}
+.topinfo .mistag{position:static!important;transform:none!important;max-width:none!important;opacity:1;font-size:12px!important;line-height:1.35;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--kia);padding:4px 10px;border-radius:8px}
+.topinfo .mistag b{color:var(--kia)}.topinfo .mistag.done{border-color:#138a3e;border-left-color:#138a3e}
+.stage .help{top:2%!important}.stage .legend{top:9%!important}.stage .tick{top:2%!important}
+
+/* ── 다크 테마(이전 색감) */
+html[data-theme=dark]{color-scheme:dark;--bg:#0c1524;--pan:#15223a;--pan2:#1c2c48;--ink:#eef2f7;--mut:#9fb0c8;--line:#2b3d5c;--acc:#f5c518;--acc2:#ffd23f;--kia:#e23b2e;--ball:#e23b2e;--blue:#7fd3ff}
+:where(html[data-theme=dark]) button{background:var(--pan2);box-shadow:none}
+html[data-theme=dark] .pri,html[data-theme=dark] .slots button.on,html[data-theme=dark] .seg2 .on,html[data-theme=dark] .sheethd .tabs button.on{background:var(--acc);color:#1b1600;border-color:#c9a10c;box-shadow:none}
+html[data-theme=dark] .tile .cnt,html[data-theme=dark] .chip{color:#1b1600}
+html[data-theme=dark] .tile.has{background:var(--pan2)}html[data-theme=dark] .mode.on,html[data-theme=dark] .seg .on{background:var(--pan2)}
+html[data-theme=dark] .warn{background:rgba(245,197,24,.12);border-color:rgba(245,197,24,.45);color:#f3e6b0}
+html[data-theme=dark] .code{background:#0b1524}
+html[data-theme=dark] .topbar{background:linear-gradient(var(--bg) 80%,transparent)}
+html[data-theme=dark] .tabbar{background:#0a1220;box-shadow:none}html[data-theme=dark] .tabbar button{background:none}html[data-theme=dark] .tabbar button.on{background:rgba(245,197,24,.08)}
+html[data-theme=dark] .season{background:linear-gradient(120deg,#1e3a64,#2a1f4a);border:1px solid #3a4f7a;box-shadow:none}html[data-theme=dark] .season .bar{background:#0d1a30}html[data-theme=dark] .season .bar i{background:var(--acc)}
+html[data-theme=dark] .misbtn{background:rgba(12,21,36,.88);border-color:var(--acc)}html[data-theme=dark] .misbtn .mk,html[data-theme=dark] .misbtn .mv{color:var(--acc)}html[data-theme=dark] .misbtn .mb{background:#2b3d5c}html[data-theme=dark] .misbtn .mb i{background:var(--acc)}
+html[data-theme=dark] .modesel b{color:var(--ink)}
+html[data-theme=dark] .playball{color:#1b2333;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(245,197,24,.18)}
+html[data-theme=dark] .dcard{background:#fffaf0;color:#2a2416;border-color:var(--acc)}
+html[data-theme=dark] .tile .cost{background:#7a4bd6}
+html[data-theme=dark] .toast{background:rgba(226,59,46,.15);border-color:rgba(226,59,46,.5);color:#ffb3aa}
+html[data-theme=dark] .okline{color:#6ff09a}
+html[data-theme=dark] .hmodal,html[data-theme=dark] .sheet{background:rgba(4,8,16,.7)}
+html[data-theme=dark] .stage{background:#0b1730}
+html[data-theme=dark] .topinfo .hud>*,html[data-theme=dark] .topinfo .sta,html[data-theme=dark] .topinfo .tag{background:rgba(21,34,58,.95)}
+html[data-theme=dark] .topinfo .mistag{border-left-color:var(--acc)}html[data-theme=dark] .topinfo .mistag b{color:var(--acc)}
+html[data-theme=dark] .misov button{background:#fffaf0;color:#2a2416;border-color:var(--acc)}html[data-theme=dark] .misov button b{color:#2a2416}html[data-theme=dark] .misov button em{color:#8a5a00}
+html[data-theme=dark] .spmini button.on,html[data-theme=dark] .spb.on{background:#3a3214;outline-color:var(--acc)}
+html[data-theme=dark] .curtain{background:#0b1730}
+html[data-theme=dark] .dname{background:none}
 /* 무대 크기에 맞춰 글자·버튼 크기를 함께 줄이고 늘림 (--k = 무대 너비 / 390, JS가 설정) */
 .stage{--k:1}
 .hud{left:50%!important;right:auto!important;width:calc(96% / var(--k));transform:translateX(-50%) scale(var(--k));transform-origin:top center}
@@ -315,12 +353,10 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 <main class="game" id="game" hidden>
   <aside class="side" id="sideL"></aside>
   <div class="center">
+    <div class="topinfo"><div class="hud" id="hud"></div><div class="tirow"><div class="sta" id="sta"></div><div class="tag" id="tag"></div></div><div class="mistag" id="mistag" hidden></div></div>
     <div class="stagewrap">
     <section class="stage" id="stage" aria-label="경기 화면">
       <svg id="fieldsvg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-      <div class="hud" id="hud"></div>
-      <div class="tag" id="tag"></div>
-      <div class="mistag" id="mistag" hidden></div>
       <button class="help" id="helpBtn" aria-expanded="false" aria-controls="legend" aria-label="기호 설명">?</button>
       <div class="legend" id="legend" hidden>
         <p><i style="background:rgba(255,255,255,.4);border-radius:3px"></i>스트라이크 존 (가운데 3×3)</p>
@@ -335,7 +371,6 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
       <div class="resov" id="resov" hidden></div>
       <div class="grid" id="grid" aria-label="투구판"></div>
       <span class="tick" id="tick" hidden></span>
-      <div class="sta" id="sta"></div>
       <div class="hand" id="hand"></div>
       <div class="fx" id="fx" hidden></div>
       <div class="cut" id="cut" hidden></div>
@@ -623,7 +658,10 @@ const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-22';
+// 테마: 라이트(기본) / 다크(이전 색감)
+const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
+try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
+const VER='2026.12.09-23';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -893,8 +931,8 @@ function ump(X,Z,c,call){
 }
 // 경기장: 하늘, 관중석, 펜스, 육각 필드, 베이스
 function stadium(c,id='g'){
-  let s=`<defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8f0"/><stop offset="1" stop-color="#cfe7fb"/></linearGradient>
-  <pattern id="${id}crowd" width="9" height="7" patternUnits="userSpaceOnUse"><rect width="9" height="7" fill="#8b98ad"/><circle cx="2" cy="2" r="1.5" fill="#c94f4f" opacity=".7"/><circle cx="6.5" cy="4.5" r="1.5" fill="#e8d7a8" opacity=".55"/><circle cx="4" cy="6" r="1.2" fill="#5e8bd6" opacity=".6"/></pattern>
+  let s=`<defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME()==='dark'?'#0b1730':'#5aa8f0'}"/><stop offset="1" stop-color="${THEME()==='dark'?'#2d4f73':'#cfe7fb'}"/></linearGradient>
+  <pattern id="${id}crowd" width="9" height="7" patternUnits="userSpaceOnUse"><rect width="9" height="7" fill="${THEME()==='dark'?'#1b2433':'#8b98ad'}"/><circle cx="2" cy="2" r="1.5" fill="#c94f4f" opacity=".7"/><circle cx="6.5" cy="4.5" r="1.5" fill="#e8d7a8" opacity=".55"/><circle cx="4" cy="6" r="1.2" fill="#5e8bd6" opacity=".6"/></pattern>
   <radialGradient id="${id}glow"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs>
   <rect width="400" height="600" fill="url(#${id}sky)"/>`;
   s+=`<rect y="${c.H0-2}" width="400" height="${600-c.H0}" fill="#1c4d2e"/>`;
@@ -905,7 +943,7 @@ function stadium(c,id='g'){
   const wall=[...wl,...wr],WH=c===CAMS.bat?.55:.4;
   const top=wall.map(p=>P3(p[0],p[1],WH,c)),SH=c===CAMS.bat?40:40;
   const crowd=[[-10,top[0][1]-SH*.6],...top.map(p=>[p[0],p[1]-SH]),[410,top[top.length-1][1]-SH*.6],[410,top[top.length-1][1]+2],...top.slice().reverse(),[-10,top[0][1]+2]];
-  s+=`<polygon points="${crowd.map(pp).join(' ')}" fill="url(#${id}crowd)"/><polyline points="${top.map(p=>pp([p[0],p[1]-SH])).join(' ')}" fill="none" stroke="#074CA1" stroke-width="3"/>`;
+  s+=`<polygon points="${crowd.map(pp).join(' ')}" fill="url(#${id}crowd)"/><polyline points="${top.map(p=>pp([p[0],p[1]-SH])).join(' ')}" fill="none" stroke="${THEME()==='dark'?'#2a3a52':'#074CA1'}" stroke-width="3"/>`;
   // 조명탑 (관중석 뒤)
   for(const x of [30,370]){const by=top[x<200?0:top.length-1][1]-SH*.6,ty=Math.max(10,by-80);
     s+=`<rect x="${x-2}" y="${ty}" width="4" height="${by-ty}" fill="#56657a"/><rect x="${x-14}" y="${ty-8}" width="28" height="11" rx="2" fill="#fbf6dc"/><circle cx="${x}" cy="${ty-2}" r="34" fill="url(#${id}glow)" opacity=".5"/>`}
@@ -1243,7 +1281,8 @@ const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}
 const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
 const deckSlots=act=>`<div class="slots">${decks().list.map((d,i)=>`<button class="${decks().cur===i?'on':''}${buildOk(d)?'':' inc'}" data-act="${act}" data-v="${i}" aria-label="${esc(d.name)}${buildOk(d)?'':' (미완성)'}">${i+1}</button>`).join('')}</div>`;
 const cellsOf=k=>{const s=CARDS[k].p.join('');return{d:[...s].filter(x=>x==='D').length,l:[...s].filter(x=>x==='L').length}};
-const OWNED=k=>true; // 아직 모든 카드 보유(해금 구조는 추후)
+const OWNED=k=>true;
+const MIS_DAY={t:'AI 대전에서 1승 하기',v:0,n:1}; // 대표 미션(진행도 저장은 추후) // 아직 모든 카드 보유(해금 구조는 추후)
 function modeLabel(){return SET.mode==='ai'?`AI 대전 · ${SET.side==='home'?'▼ 홈':SET.side==='rand'?'무작위':'▲ 원정'} · ${SET.inn}회`:'실시간 대전 · 방 코드'}
 function renderSetup(){
   const tab=SET.tab||'play';let body='';
@@ -1258,7 +1297,7 @@ function playTab(){
   return`<section class="season"><div><b>시즌 1 · 개막 준비</b><span>시즌 패스와 보상은 준비 중이에요</span></div><div class="bar"><i style="width:0%"></i></div><small>0 / 30</small></section>
   <section class="arena"><svg class="hero" viewBox="0 30 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stadium(c,'h')}${fs}</svg>
     <div class="arenattl"><h1>BaseDeck</h1><p>구종과 코스를 숨기는 투수, 카드로 노려치는 타자</p></div>
-    <button class="misbtn" data-act="mispanel"><b>미션</b><span>0 / 3</span></button></section>
+    <button class="misbtn" data-act="mispanel"><span class="mk">일일 미션</span><b>${MIS_DAY.t}</b><span class="mb"><i style="width:${MIS_DAY.v/MIS_DAY.n*100}%"></i></span><span class="mv">${MIS_DAY.v} / ${MIS_DAY.n}</span></button></section>
   <button class="modesel" data-act="modepanel"><span>게임 모드</span><b>${modeLabel()}</b><i>▾</i></button>
   <div class="ballrow"><button class="side1" data-act="deckpanel"><small>덱 선택</small><b>${esc(my().name)}</b>${ok?'':'<em>미완성</em>'}</button>
     <button class="playball" data-act="playball" aria-label="경기 시작"><span>PLAY<br>BALL</span></button>
@@ -1283,8 +1322,8 @@ function deckTab(){
   list.sort(srt==='cost'?(a,b)=>CARDS[a].c-CARDS[b].c||pw(b)-pw(a):srt==='power'?(a,b)=>pw(b)-pw(a)||CARDS[a].c-CARDS[b].c:(a,b)=>CARDS[a].n.localeCompare(CARDS[b].n,'ko'));
   const inf=SET.info&&CARDS[SET.info];
   return sw+`<section class="mydeck"><div class="mdhd"><b>내 덱 ${n}/${DECK_N}장</b><span class="${cst>DECK_COST?'red':''}">비용 ${cst}/${DECK_COST}</span></div>
-    <div class="dgrid">${Array.from({length:DECK_N},(_,i)=>{const k=inDeck[i];return k?`<button class="dcard${B.deck[k]>1?' stk':''}" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,'min(2.2vw,9px)')}<b>${CARDS[k].n}</b>${B.deck[k]>1?`<small>×${B.deck[k]}</small>`:''}</button>`:'<span class="dslot"></span>'}).join('')}</div>
-    <p class="muted mdtip">덱 카드를 누르면 한 장씩 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
+    <div class="dgrid">${(()=>{const one=inDeck.flatMap(k=>Array(B.deck[k]).fill(k));return Array.from({length:DECK_N},(_,i)=>{const k=one[i];return k?`<button class="dcard" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,'min(2.2vw,9px)')}<b>${CARDS[k].n}</b></button>`:'<span class="dslot"></span>'}).join('')})()}</div>
+    <p class="muted mdtip">덱 카드를 누르면 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
   <div class="fbar"><label>필터 <select data-chg="flt"><option value="all"${flt==='all'?' selected':''}>전체</option><option value="own"${flt==='own'?' selected':''}>보유</option><option value="not"${flt==='not'?' selected':''}>미보유</option></select></label>
     <label>정렬 <select data-chg="srt"><option value="cost"${srt==='cost'?' selected':''}>비용</option><option value="power"${srt==='power'?' selected':''}>파워(진한 칸)</option><option value="name"${srt==='name'?' selected':''}>이름</option></select></label>
     <button class="chip2" data-act="presets">추천 덱</button></div>
@@ -1306,6 +1345,7 @@ function setTab(){
   return`<h2 class="sub">설정</h2>
   <div class="setlist"><button data-act="rules" aria-expanded="${!!SET.rules}"><span>게임 규칙</span><i>${SET.rules?'접기':'보기'}</i></button>
   ${SET.rules?`<div class="rulesbox rules">${$('rulesSrc').innerHTML}</div>`:''}
+  <button data-act="theme"><span>화면 테마</span><i>${THEME()==='dark'?'다크 (이전 색감)':'라이트'}</i></button>
   <button data-act="resetdeck"><span>내 덱 기본값으로</span><i>초기화</i></button></div>
   <p class="ver">버전 ${VER}</p>`;
 }
@@ -1356,6 +1396,7 @@ function setupAct(a,v,ev,el){
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
   else if(a==='resetdeck'){if(confirm('지금 선택된 덱('+my().name+')을 기본값으로 되돌릴까요? 되돌릴 수 없어요.')){Object.assign(my(),blank());saveMy()}}
+  else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}
   else if(a==='slot'){decks().cur=+v;saveMy();SET.info=null;SET.msg=''}
   else if(a==='pickdeck'){decks().cur=+v;saveMy();SET.modal=null}
   else if(a==='deckpanel')SET.modal='deck';
