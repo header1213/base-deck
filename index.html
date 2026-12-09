@@ -275,7 +275,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 <ul>
 <li>투수는 구종 카드를 고르고, 7×7 그리드에서 타자에게 보일 출발 칸을 화면을 밀어 정한 뒤 화면을 탭해 던집니다(키보드는 방향키·Enter). 실제 도착 칸은 출발 칸에 구종의 움직임을 더한 곳입니다. 가운데 3×3이 스트라이크 존, 바깥 두 줄이 볼 존입니다. 도착 칸이 그리드 밖으로 나가는 출발 칸만 막힙니다.</li>
 <li>타자에게는 실제 도착 칸에서 구종만큼 떨어진 칸이 보입니다. 투수 구종은 공개 정보라서 구종별 예상 도착 위치를 점선 원으로 보여줍니다.</li>
-<li>타자는 스윙 덱에서 3장을 들고 시작하고, 매 공마다 1장을 뽑습니다. 카드를 고르면 투구판 가운데에 놓이고, 화면을 밀어 옮긴 뒤 화면을 탭하면 스윙합니다. 카드를 끌어 화면 위쪽으로 던지면 기다리기(그 카드를 버림)이고, 그러면 다음 공에서는 카드를 뽑지 않습니다(손패가 비었으면 뽑습니다). 키보드는 방향키로 옮기고 Enter로 스윙, Delete로 기다리기입니다.</li>
+<li>타자는 스윙 덱에서 3장을 들고 시작하고, 매 공마다 1장을 뽑습니다. 카드를 고르면 투구판 가운데에 놓이고, 화면을 밀어 옮긴 뒤 화면을 탭하면 스윙합니다. 카드를 끌어 화면 위쪽으로 던지면 기다리기(그 카드를 버림)입니다. 실제로 볼이었다면 예측 성공이라 다음 공에서 평소처럼 1장을 뽑아 손패가 그대로 유지되고, 스트라이크였다면 다음 공에서는 카드를 뽑지 않아 손패가 1장 줄어듭니다(손패가 비었으면 뽑습니다). 키보드는 방향키로 옮기고 Enter로 스윙, Delete로 기다리기입니다.</li>
 <li>카드의 칸(진한·연한) 하나라도 스트라이크 존에 걸치면 어디든 놓을 수 있습니다. 그래서 존에서 한 칸 벗어난 공은 진한 칸으로도 칠 수 있고, 아예 못 치게 하려면 두 칸 벗어나게 던져야 합니다.</li>
 <li>타자의 최초 덱 구성과 사용·버린 카드는 공개, 손패와 덱에 남은 카드의 구성은 비공개입니다.</li>
 </ul>
@@ -538,7 +538,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===0;
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-10';
+const VER='2026.12.09-11';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -616,7 +616,7 @@ function resolve(a){
   const ck=b.hand.splice(a.ci,1)[0];b.disc.push(ck);
   const pd=G.pend,R={a,ck,pk:pd.pk,z,steps:[],psp:pd.sp,bsp:pd.eye?'eye':pd.full?'full':null,bspShown:pd.bspShown},firstPitch=!G.log.length;let call;
   if(pd.sp){G.mo[pt()]=0;R.steps.push(`투수 필살기 · ${SP[pd.sp].n}: ${SP[pd.sp].d}`)}
-  if(a.type==='take'){call=z?'S':'B';G.skip=1;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':'볼 존'}에 도착`);if(pd.full)R.steps.push('풀스윙을 준비했지만 기다려서 무효')}
+  if(a.type==='take'){call=z?'S':'B';G.skip=z?1:0;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':'볼 존'}에 도착`);R.steps.push(z?'볼을 노렸지만 스트라이크 · 버린 카드는 채우지 못함 (다음 공에 안 뽑음)':'볼을 골라냄 · 버린 카드만큼 다음 공에 새로 뽑음');if(pd.full)R.steps.push('풀스윙을 준비했지만 기다려서 무효')}
   else{
     const cv=cover(ck,a.r,a.c,r,c), tn=tunnel(G.pend);
     R.steps.push(`위치: ${cv==='D'?'진한 칸 적중 (+3)':cv==='L'?'연한 칸 적중 (+1)':'빗나감'}`);
