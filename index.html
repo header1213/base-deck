@@ -495,13 +495,9 @@ const CARDS={
   I:{n:'I 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 위아래)',p:['.L.','.D.','.L.']},
   Z:{n:'Z 스윙',c:5,d:'진한 2 + 연한 끝 2 (한 줄 아래, 두 칸 오른쪽)',p:['LD.','.DL','...']},
   ZD:{n:'Z 강타',c:3,d:'진한 1 + 연한 2 (왼쪽 위 진한 칸에서 가운데를 지나 오른쪽으로). 한쪽은 정타, 한쪽은 버티기',p:['D..','.LL','...']},
-  S:{n:'S 스윙',c:5,d:'진한 2 + 연한 끝 2 (한 줄 아래, 두 칸 왼쪽)',p:['.DL','LD.','...']},
-  SD:{n:'S 강타',c:3,d:'진한 1 + 연한 2 (오른쪽 위 진한 칸에서 가운데를 지나 왼쪽으로). 한쪽은 정타, 한쪽은 버티기',p:['..D','LL.','...']},
   SEV:{n:'훅 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 아래, 한 칸 왼쪽)',p:['..L','.D.','.L.']},
-  LAM:{n:'슬라이스 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 아래, 한 칸 오른쪽)',p:['L..','.D.','.L.']},
   Y:{n:'Y 스윙',c:4,d:'진한 1 + 연한 끝 3. 세 구종을 한 번에',p:['L.L','.D.','.L.']},
   DN:{n:'다운 스윙',c:2,d:'진한 1 + 연한 1 (한 줄 아래, 한 칸 왼쪽)',p:['...','.D.','L..']},
-  UP:{n:'올려치기',c:2,d:'진한 1 + 연한 1 (한 줄 아래, 한 칸 오른쪽)',p:['...','.D.','..L']},
   CK:{n:'끊어치기',c:2,d:'진한 1 + 연한 1 (바로 오른쪽)',p:['...','.DL','...']},
   DR:{n:'찍어치기',c:2,d:'진한 1 + 연한 1 (바로 아래)',p:['...','.D.','.L.']},
   CUT:{n:'커트',c:3,d:'연한 칸 6개. 2스트라이크 버티기',p:['LLL','LLL','...']},
@@ -509,10 +505,14 @@ const CARDS={
   // 덱에 넣을 수 없음: 타석 중 덱이 바닥나면 이 카드만 받는다
   DOT:{n:'안간힘',c:0,tmp:1,d:'타석 중 덱이 바닥나면 대신 받는 카드. 진한 칸 1개뿐',p:['...','.D.','...']}};
 const BUILD_CARDS=Object.keys(CARDS).filter(k=>!CARDS[k].tmp);
+// 좌우 대칭 카드 통합(예전 카드 → 남은 카드). 카드 모양은 좌타자 기준이고, 우타자는 좌우가 뒤집혀 쓰인다
+const MERGE={S:'Z',SD:'ZD',LAM:'SEV',UP:'DN'};
+const mergeDeck=d=>{const o={};for(const[k0,n]of Object.entries(d||{})){const k=MERGE[k0]||k0;if(CARDS[k])o[k]=Math.min(3,(o[k]||0)+n)}return o};
 const BATTERS={
   slug:{n:'거포',d:{PW:3,ZD:1,SD:1,Z:1,S:1,CT:1,DN:1,CK:1}},
   con:{n:'교타자',d:{CT:2,I:1,SEV:1,LAM:1,Y:1,Z:2,ZD:1,SD:1}},
   bal:{n:'밸런스',d:{PW:1,Z:1,S:1,CT:2,I:1,SEV:1,LAM:1,DR:1,FCUT:1}}};
+for(const b of Object.values(BATTERS))b.d=mergeDeck(b.d);
 const DECK_N=10, DECK_COST=36, MAX_COPY=3;
 const deckN=d=>Object.values(d).reduce((a,b)=>a+b,0), deckC=d=>Object.entries(d).reduce((a,[k,n])=>a+CARDS[k].c*n,0);
 // 카드의 연한 칸 두 곳에 동시에 걸칠 수 있는 구종 쌍
@@ -603,14 +603,17 @@ const N=7;
 const $=id=>document.getElementById(id);
 const inZ=(r,c)=>r>=2&&r<=4&&c>=2&&c<=4, inG=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
 // 스윙 위치: 중심은 그리드 안 어디든, 카드의 칸(진한·연한) 하나라도 존에 걸치면 됨
-const swOk=(k,r,c)=>inG(r,c)&&CARDS[k].p.some((row,y)=>[...row].some((ch,x)=>ch!=='.'&&inZ(r+y-1,c+x-1)));
+const swOk=(k,r,c)=>inG(r,c)&&pat(k).some((row,y)=>[...row].some((ch,x)=>ch!=='.'&&inZ(r+y-1,c+x-1)));
 // ── 체력: 경기 시작 때 STA_MAX, 다시 마운드에 오를 때마다 REST 회복. 7 이상 정상, 3~6 지침, 0~2 한계
 const STA_MAX=12, REST=4;
 // 마운드 방문: 구종 덱 전체를 다시 섞고 손패 4장을 새로 뽑음
 function doVisit(t){G.visit[t]=0;initP(t);pDraw(t);G.prev=null;G.msg=`${TEAM[t]} 마운드 방문 · 구종 덱을 다시 섞음`}
 const stgOf=s=>s>=7?0:s>=3?1:2, STG=['정상','지침','한계'];
 const shrink=v=>Math.abs(v)===2?Math.sign(v):v;
-const effMv=(k,stg)=>{const P=PITCHES[k];return stg>=1?{up:shrink(P.up),arm:shrink(P.arm)}:{up:P.up,arm:P.arm}};
+// 좌투는 옆 무브먼트 방향이 반대
+const curPH=()=>G&&G.phand?G.phand[pt()]:'R';
+const baseMv=(k,hd)=>{const P=PITCHES[k];return{up:P.up,arm:(hd||curPH())==='L'?-P.arm:P.arm}};
+const effMv=(k,stg,hd)=>{const P=baseMv(k,hd);return stg>=1?{up:shrink(P.up),arm:shrink(P.arm)}:P};
 const curStg=()=>G?stgOf(G.sta[pt()]):0;
 const mvOf=k=>effMv(k,curStg());
 const shownOf=p=>{const e=p.e||mvOf(p.pk);return{r:p.r-e.up,c:p.c-e.arm}};
@@ -654,8 +657,11 @@ const mv=P=>(P.up?'↓'+P.up:'')+(P.arm>0?' →'+P.arm:P.arm<0?' ←'+(-P.arm):'
 const height=r=>r<=2?'높은':r===3?'가운데':'낮은';
 const near=(a,b)=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c))<=1;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function cover(k,sr,sc,ar,ac){const p=CARDS[k].p,y=ar-sr+1,x=ac-sc+1;if(y<0||y>2||x<0||x>2)return null;const ch=p[y][x];return ch==='.'?null:ch}
-function mini(k,s=12){const p=CARDS[k].p,u=typeof s==='number'?s+'px':s;return`<span class="mini" style="grid-template-columns:repeat(3,${u})">${p.join('').split('').map((ch,i)=>`<i class="${ch==='.'?'e':ch}${i===4?' ctr':''}" style="width:${u};height:${u}"></i>`).join('')}</span>`}
+// 지금 타석의 타자가 우타면 카드 모양을 좌우 반전
+const rhb=()=>{if(!G||!G.lu)return false;const k=G.lu[bt()][G.li[bt()]%9];return!!(PLAYERS[k]&&PLAYERS[k].bat==='우')};
+const pat=k=>rhb()?CARDS[k].p.map(s=>[...s].reverse().join('')):CARDS[k].p;
+function cover(k,sr,sc,ar,ac){const p=pat(k),y=ar-sr+1,x=ac-sc+1;if(y<0||y>2||x<0||x>2)return null;const ch=p[y][x];return ch==='.'?null:ch}
+function mini(k,s=12,canon){const p=canon?CARDS[k].p:pat(k),u=typeof s==='number'?s+'px':s;return`<span class="mini" style="grid-template-columns:repeat(3,${u})">${p.join('').split('').map((ch,i)=>`<i class="${ch==='.'?'e':ch}${i===4?' ctr':''}" style="width:${u};height:${u}"></i>`).join('')}</span>`}
 // 터널링: 이전 공 대비 이번 공의 타격 보정
 function tunnel(pend){
   if(!G.prev)return{m:0,t:'타석 첫 공 · 보정 없음 (0)'};
@@ -678,14 +684,14 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-26';
+const VER='2026.12.09-27';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
 function newGame(mode,inn,B,seed){
   let me=0;if(mode==='ai'){me=SET.side==='home'?1:SET.side==='rand'?(Math.random()<.5?0:1):0;if(me)B=[B[1],B[0]]}
   rnd=mode==='online'?seeded(seed):Math.random;
-  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
+  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],phand:[B[0].hand==='L'?'L':'R',B[1].hand==='L'?'L':'R'],lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
   initP(pt());startAB();
 }
 function startAB(){
@@ -992,7 +998,23 @@ function sceneBat(){
   for(const k in FIELD){if(k==='C')continue;const[X,Z]=wp(FIELD[k][2]);figs.push([Z,fig(X,Z,c,TCOL[pt()],'')])}
   G.bases.forEach((o,i)=>{if(o){const[X,Z]=wp(BASES[i+1]);figs.push([Z,fig(X+.12,Z-.12,c,TCOL[bt()],'')])}});
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
-  return s;
+  return s+batterFig();
+}
+// 타석의 타자(포수 뒤 시점): 우타는 화면 왼쪽, 좌타는 오른쪽 타석
+function batterFig(){
+  if(!G)return'';const R=rhb(),[u,d]=TCOL[bt()];
+  const g=`<g opacity=".96">
+    <ellipse cx="46" cy="566" rx="34" ry="7" fill="rgba(0,0,0,.25)"/>
+    <path d="M30 470 L24 562 L38 562 L44 500 L50 562 L64 562 L60 470 Z" fill="#e9edf3" stroke="#9aa6b8" stroke-width="1"/>
+    <path d="M24 404 Q46 392 68 404 L64 474 L28 474 Z" fill="${u}"/>
+    <rect x="28" y="466" width="36" height="7" fill="#1d2433"/>
+    <circle cx="47" cy="388" r="15" fill="${d}"/><path d="M33 390 Q47 372 62 388 L66 392 L33 392 Z" fill="${d}"/>
+    <path d="M64 410 Q80 404 82 392" stroke="${u}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M30 412 Q60 412 80 394" stroke="${u}" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="81" cy="392" r="5" fill="#f1c9a5"/>
+    <line x1="80" y1="394" x2="58" y2="312" stroke="#b07a3c" stroke-width="7" stroke-linecap="round"/>
+    <line x1="80" y1="394" x2="74" y2="372" stroke="#1d2433" stroke-width="7" stroke-linecap="round"/></g>`;
+  return R?g:`<g transform="translate(400 0) scale(-1 1)">${g}</g>`;
 }
 // 수비 장면 (높은 시점) — 틱 t의 위치
 const PRE=1.6; // 0틱 타구가 홈에서 낙구 지점까지 날아가는 연출 시간(틱 이전)
@@ -1097,7 +1119,7 @@ function moveSvg(P,sz=46){
   let g='';for(let r=0;r<5;r++)for(let c=0;c<5;c++)g+=`<rect x="${c*u+.5}" y="${r*u+.5}" width="${u-1}" height="${u-1}" fill="${r>=1&&r<=3&&c>=1&&c<=3?'#d9e4d0':'#eef2ea'}"/>`;
   return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${g}<line x1="${cx(sc)}" y1="${cy(sr)}" x2="${cx(ac)}" y2="${cy(ar)}" stroke="#555" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="${cx(sc)}" cy="${cy(sr)}" r="${u*.36}" fill="none" stroke="#333" stroke-width="1.6"/><circle cx="${cx(ac)}" cy="${cy(ar)}" r="${u*.3}" fill="#e23b2e"/></svg>`;
 }
-const pitchCard=(k,e)=>{const P=PITCHES[k],m=e||P,ch=e&&(e.up!==P.up||e.arm!==P.arm);return`<b>${P.n}</b>${moveSvg(m)}<small${ch?' class="tired"':''}>${SPD[P.t]} · ${mv(m)}</small>`};
+const pitchCard=(k,e,hd)=>{const P=PITCHES[k],b=baseMv(k,hd),m=e||b,ch=e&&(e.up!==b.up||e.arm!==b.arm);return`<b>${P.n}</b>${moveSvg(m)}<small${ch?' class="tired"':''}>${SPD[P.t]} · ${mv(m)}</small>`};
 const swingCard=k=>`${mini(k,'calc(15px * var(--k))')}<b>${CARDS[k].n}</b>`;
 function renderHand(){
   let cards=[];
@@ -1295,7 +1317,7 @@ const POS=['C','1B','2B','3B','SS','LF','CF','RF','DH'],POSN={C:'포수','1B':'1
 const DEF_POS=['CF','SS','RF','1B','3B','LF','DH','C','2B'];
 const posOf=b=>Array.isArray(b&&b.pos)&&b.pos.length===9&&new Set(b.pos).size===9&&b.pos.every(p=>POS.includes(p))?b.pos:DEF_POS;
 const lineupOf=b=>Array.isArray(b&&b.lineup)&&b.lineup.length===9&&b.lineup.every(k=>!k||PLAYERS[k])?b.lineup:DEF_LINEUP;
-const blank=()=>({pit:[...PITCHERS[0].p],pdeck:presetPD(PITCHERS[0]),deck:{...BATTERS.bal.d},lineup:[...DEF_LINEUP],pos:[...DEF_POS]});
+const blank=()=>({hand:'R',pit:[...PITCHERS[0].p],pdeck:presetPD(PITCHERS[0]),deck:{...BATTERS.bal.d},lineup:[...DEF_LINEUP],pos:[...DEF_POS]});
 function loadB(t){try{const s=JSON.parse(localStorage.getItem('sbb-build-'+t));if(s&&s.pit&&s.deck&&s.pit.length>=NMIN&&s.pit.length<=NPIT&&s.pit.every(k=>PITCHES[k])&&Object.keys(s.deck).every(k=>CARDS[k])&&deckN(s.deck)===DECK_N&&deckC(s.deck)<=DECK_COST){if(!pdOk(s.pit,s.pdeck))s.pdeck=evenPD(s.pit);return s}}catch(e){}return blank()}
 function saveB(t){try{localStorage.setItem('sbb-build-'+t,JSON.stringify({pit:SET.b[t].pit,pdeck:SET.b[t].pdeck,deck:SET.b[t].deck}))}catch(e){}}
 function randB(){const P=PITCHERS[Math.random()*PITCHERS.length|0],K=Object.keys(BATTERS),D=BATTERS[K[Math.random()*K.length|0]];return{pit:[...P.p],pdeck:presetPD(P),deck:{...D.d},name:`${P.n} · ${D.n}`}}
@@ -1313,7 +1335,7 @@ const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const NDECK=5;
 function loadDecks(){try{const s=JSON.parse(localStorage.getItem('sbb-decks'));if(s&&Array.isArray(s.list)&&s.list.length===NDECK){s.list=s.list.map((d,i)=>{const ok=d&&d.pit&&d.deck&&d.pdeck;return ok?d:{...blank(),name:`덱 ${i+1}`}});s.cur=Math.max(0,Math.min(NDECK-1,s.cur|0));return s}}catch(e){}
   const first=loadB(0);return{cur:0,list:Array.from({length:NDECK},(_,i)=>i?{...blank(),name:`덱 ${i+1}`}:{name:'덱 1',pit:first.pit,pdeck:first.pdeck,deck:first.deck})}}
-const decks=()=>SET.decks||(SET.decks=loadDecks());
+const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.list.forEach(d=>{d.deck=mergeDeck(d.deck);if(d.hand!=='L')d.hand='R'});return s})());
 const my=()=>decks().list[decks().cur];
 const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}catch(e){}};
 const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
@@ -1346,11 +1368,12 @@ function deckTab(){
   const sw=`<div class="seg2"><button class="${dk==='bat'?'on':''}" data-act="dk" data-v="bat">타자 덱</button><button class="${dk==='pit'?'on':''}" data-act="dk" data-v="pit">투수 덱</button></div>
   <div class="dkrow">${deckSlots('slot')}<button class="dname" data-act="rename" aria-label="덱 이름 바꾸기"><span>${esc(B.name)}</span>${PEN}</button></div>`;
   if(dk==='pit'){
-    return sw+`<h2 class="sub">구종 ${B.pit.length}/${NPIT} · 구종 덱 ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2>
+    return sw+`<div class="seg3"><button class="${B.hand!=='L'?'on':''}" data-act="phand" data-v="R">우투</button><button class="${B.hand==='L'?'on':''}" data-act="phand" data-v="L">좌투</button></div>
+    <h2 class="sub">구종 ${B.pit.length}/${NPIT} · 구종 덱 ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2>
     <p class="muted">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 노리기 쉬워요.</p>
     <div class="row">${PITCHERS.map((p,i)=>`<button class="chip2" data-act="bpp" data-v="${i}">${p.n}</button>`).join('')}</div>
     ${B.pit.length?`<div class="pcnt">${B.pit.map(k=>`<div><span>${PITCHES[k].n}</span><button data-act="pm" data-v="${k}"${B.pdeck[k]<=PMIN?' disabled':''} aria-label="${PITCHES[k].n} 한 장 빼기">−</button><b>${B.pdeck[k]}</b><button data-act="pp" data-v="${k}"${B.pdeck[k]>=PMAX||B.pit.reduce((a,x)=>a+B.pdeck[x],0)>=PDECK_N?' disabled':''} aria-label="${PITCHES[k].n} 한 장 넣기">+</button></div>`).join('')}</div>`:''}
-    <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k)}</button>`}).join('')}</div>
+    <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k,null,B.hand)}</button>`}).join('')}</div>
     ${pdOk(B.pit,B.pdeck)?'<p class="okline">투수 구종 덱 완성</p>':'<p class="warn">구종 3~4개, 덱 10장을 맞춰 주세요.</p>'}`;
   }
   const bv=SET.bv||'cards',sub=`<div class="seg3"><button class="${bv==='cards'?'on':''}" data-act="bv" data-v="cards">스윙 카드</button><button class="${bv==='order'?'on':''}" data-act="bv" data-v="order">타순 1~9번</button></div>`;
@@ -1370,7 +1393,7 @@ function deckTab(){
   const inf=SET.info&&CARDS[SET.info];
   return sw+sub+`<section class="mydeck"><div class="mdhd"><b>내 덱 ${n}/${DECK_N}장</b><span class="${cst>DECK_COST?'red':''}">비용 ${cst}/${DECK_COST}</span></div>
     <div class="dgrid">${(()=>{const one=inDeck.flatMap(k=>Array(B.deck[k]).fill(k));return Array.from({length:DECK_N},(_,i)=>{const k=one[i];return k?`<button class="dcard" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,'min(2.2vw,9px)')}<b>${CARDS[k].n}</b></button>`:'<span class="dslot"></span>'}).join('')})()}</div>
-    <p class="muted mdtip">덱 카드를 누르면 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
+    <p class="muted mdtip">카드 모양은 좌타자 기준이에요. 우타자는 좌우가 뒤집혀요. 덱 카드를 누르면 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
   <div class="fbar"><label>필터 <select data-chg="flt"><option value="all"${flt==='all'?' selected':''}>전체</option><option value="own"${flt==='own'?' selected':''}>보유</option><option value="not"${flt==='not'?' selected':''}>미보유</option></select></label>
     <label>정렬 <select data-chg="srt"><option value="cost"${srt==='cost'?' selected':''}>비용</option><option value="power"${srt==='power'?' selected':''}>파워(진한 칸)</option><option value="name"${srt==='name'?' selected':''}>이름</option></select></label>
     <button class="chip2" data-act="presets">추천 덱</button></div>
@@ -1442,6 +1465,7 @@ function setupAct(a,v,ev,el){
   else if(a==='side')SET.side=v;
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
+  else if(a==='phand'){B.hand=v;saveMy()}
   else if(a==='bv'){SET.bv=v;SET.lsel=null}
   else if(a==='lsel')SET.lsel=SET.lsel===+v?null:+v;
   else if(a==='lput'&&SET.lsel!=null){const lu=[...lineupOf(B)],j=lu.indexOf(v),i=SET.lsel;if(j>=0)lu[j]=lu[i];lu[i]=v;B.lineup=lu;saveMy();SET.lsel=i}
@@ -1523,7 +1547,7 @@ function netCheck(){
   if(NET.started||!NET.ready||!P||!P.ready||!buildOk(P.build))return;
   const host=NET.me===0?{seed:NET.seed,inn:NET.inn}:{seed:P.seed,inn:P.inn};
   if(!host.seed||![1,3,5,9].includes(host.inn))return;
-  NET.started=true;const B=[];B[NET.me]=NET.build;B[1-NET.me]={pit:[...P.build.pit],pdeck:{...P.build.pdeck},deck:{...P.build.deck},lineup:Array.isArray(P.build.lineup)?[...P.build.lineup]:null,pos:Array.isArray(P.build.pos)?[...P.build.pos]:null};
+  NET.started=true;const B=[];B[NET.me]=NET.build;B[1-NET.me]={pit:[...P.build.pit],pdeck:{...P.build.pdeck},deck:{...P.build.deck},hand:P.build.hand==='L'?'L':'R',lineup:Array.isArray(P.build.lineup)?[...P.build.lineup]:null,pos:Array.isArray(P.build.pos)?[...P.build.pos]:null};
   newGame('online',host.inn,B,host.seed);scrollTo(0,0);
 }
 function netLeave(){try{NET.room&&NET.room.leave()}catch(e){}Object.assign(NET,{room:null,peer:null,mine:[],ready:false,started:false,status:''})}
