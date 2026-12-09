@@ -297,7 +297,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 </ul>
 <h3>투수 덱과 미션</h3>
 <ul>
-<li>투수는 고른 4구종으로 10장짜리 구종 덱을 만듭니다(구종당 1~4장). 반 이닝마다 10장을 모두 섞어 3장을 들고 시작하고, 매 투구 직전에 1장을 뽑아 손에 든 4장 중 하나를 던집니다. 이닝 도중 덱이 바닥나면 던진 카드를 다시 섞습니다.</li>
+<li>투수는 고른 3구종으로 10장짜리 구종 덱을 만듭니다(구종당 1~4장). 반 이닝마다 10장을 모두 섞어 3장을 들고 시작하고, 매 투구 직전에 1장을 뽑아 손에 든 4장 중 하나를 던집니다. 이닝 도중 덱이 바닥나면 던진 카드를 다시 섞습니다.</li>
 <li>구종별 최초 장수와 사용한 장수는 공개됩니다. 다 쓴 구종은 덱이 다시 섞일 때까지 던질 수 없어서 타자 화면의 후보에서도 빠집니다.</li>
 <li>타석마다 미션 2장 중 1장을 고르고, 고른 미션은 타자에게 공개됩니다. 타자는 그 볼배합을 노리거나 피할 수 있습니다. 완급 조절(빠른 공 다음 느린 공 → 그 공 구위 +1), 하이-로우(높은 공 다음 낮은 공 → 체력 +2), 같은 터널(같은 칸에서 보이는 다른 구종 3연속 → 기세 +3), 초구 스트라이크(→ 체력 +2), 빠른 승부(4구 안에 삼진 → 체력 +2, 기세 +2). </li>
 </ul>
@@ -309,7 +309,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 </ul>
 <h3>덱 빌딩</h3>
 <ul>
-<li>투수는 구종 12개 중 4개를 고릅니다.</li>
+<li>투수는 구종 12개 중 3개를 고릅니다.</li>
 <li>타자는 팀 공용 스윙 덱 10장을 만듭니다. 같은 카드는 3장까지, 비용 합계는 36 이하입니다. 진한 칸이 많을수록 비쌉니다.</li>
 <li>AI 대전에서는 AI가 프리셋 중 무작위로 팀을 꾸리고, 그 투수 구종을 미리 보여줍니다. 실시간 대전은 방장이 원정, 코드로 들어온 사람이 홈이고, 서로의 팀 구성은 경기가 시작되면 공개됩니다.</li>
 </ul>
@@ -342,11 +342,12 @@ const PITCHES={
   KC:{n:'너클커브',ab:'너클',t:3,up:2,arm:0}, SV:{n:'슬러브',ab:'슬러',t:3,up:1,arm:2},
   SC:{n:'스크루볼',ab:'스크',t:3,up:1,arm:-2}, CC:{n:'서클체인지업',ab:'서클',t:2,up:1,arm:-2}};
 const SPD=['','빠름','중간','느림'];
-const PITCHERS=[{n:'파이어볼러',p:['FF','FC','SL','FS'],c:[4,2,2,2]},{n:'기교파',p:['SI','CH','CU','SW'],c:[3,3,2,2]},{n:'싱커볼러',p:['SI','CC','SV','KC'],c:[4,2,2,2]},{n:'느림의 미학',p:['FF','CH','CU','SC'],c:[2,3,3,2]}];
-// 투수 구종 덱: 고른 4구종으로 10장, 구종당 1~4장
+const PITCHERS=[{n:'파이어볼러',p:['FF','SL','FS'],c:[4,3,3]},{n:'기교파',p:['SI','CH','SW'],c:[3,4,3]},{n:'싱커볼러',p:['SI','CC','KC'],c:[4,3,3]},{n:'느림의 미학',p:['FF','CH','CU'],c:[3,4,3]}];
+const NPIT=3;
+// 투수 구종 덱: 고른 3구종으로 10장, 구종당 1~4장
 const PDECK_N=10,PMIN=1,PMAX=4;
 const presetPD=P=>Object.fromEntries(P.p.map((k,i)=>[k,P.c[i]]));
-const pdOk=(pit,pd)=>pd&&pit.length===4&&pit.every(k=>pd[k]>=PMIN&&pd[k]<=PMAX)&&Object.keys(pd).every(k=>pit.includes(k))&&pit.reduce((a,k)=>a+pd[k],0)===PDECK_N;
+const pdOk=(pit,pd)=>pd&&pit.length===NPIT&&pit.every(k=>pd[k]>=PMIN&&pd[k]<=PMAX)&&Object.keys(pd).every(k=>pit.includes(k))&&pit.reduce((a,k)=>a+pd[k],0)===PDECK_N;
 // 볼배합 미션: 타석마다 2장 중 1장을 공개적으로 고름. 달성하면 보상
 const MISSIONS={
   slow:{n:'완급 조절',d:'빠른 공 바로 다음에 느린 공',rw:'그 느린 공 구위 +1'},
@@ -537,16 +538,18 @@ let G=null;
 let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
-const human=t=>G.mode==='online'?t===NET.me:t===0;
+const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-13';
+const VER='2026.12.09-14';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
+// AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
 function newGame(mode,inn,B,seed){
+  let me=0;if(mode==='ai'){me=SET.side==='home'?1:SET.side==='rand'?(Math.random()<.5?0:1):0;if(me)B=[B[1],B[0]]}
   rnd=mode==='online'?seeded(seed):Math.random;
-  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:''};
+  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
   initP(pt());startAB();
 }
 function startAB(){
@@ -1124,9 +1127,9 @@ function renderGame(){
 }
 
 // ───────── 설정 화면 ─────────
-let SET={mode:'ai',inn:3,step:'mode',t:0,b:[null,null],info:null,msg:''};
+let SET={mode:'ai',side:'away',inn:3,step:'mode',t:0,b:[null,null],info:null,msg:''};
 const blank=()=>({pit:[...PITCHERS[0].p],pdeck:presetPD(PITCHERS[0]),deck:{...BATTERS.bal.d}});
-function loadB(t){try{const s=JSON.parse(localStorage.getItem('sbb-build-'+t));if(s&&s.pit&&s.deck&&s.pit.length===4&&s.pit.every(k=>PITCHES[k])&&Object.keys(s.deck).every(k=>CARDS[k])&&deckN(s.deck)===DECK_N&&deckC(s.deck)<=DECK_COST){if(!pdOk(s.pit,s.pdeck))s.pdeck=Object.fromEntries(s.pit.map((k,i)=>[k,[3,3,2,2][i]]));return s}}catch(e){}return blank()}
+function loadB(t){try{const s=JSON.parse(localStorage.getItem('sbb-build-'+t));if(s&&s.pit&&s.deck&&s.pit.length===NPIT&&s.pit.every(k=>PITCHES[k])&&Object.keys(s.deck).every(k=>CARDS[k])&&deckN(s.deck)===DECK_N&&deckC(s.deck)<=DECK_COST){if(!pdOk(s.pit,s.pdeck))s.pdeck=Object.fromEntries(s.pit.map((k,i)=>[k,[4,3,3][i]]));return s}}catch(e){}return blank()}
 function saveB(t){try{localStorage.setItem('sbb-build-'+t,JSON.stringify({pit:SET.b[t].pit,pdeck:SET.b[t].pdeck,deck:SET.b[t].deck}))}catch(e){}}
 function randB(){const P=PITCHERS[Math.random()*PITCHERS.length|0],K=Object.keys(BATTERS),D=BATTERS[K[Math.random()*K.length|0]];return{pit:[...P.p],pdeck:presetPD(P),deck:{...D.d},name:`${P.n} · ${D.n}`}}
 function stepsInd(){
@@ -1138,8 +1141,9 @@ function renderSetup(){
   if(SET.step==='mode'){
     const c=CAMS.bat,fs=Object.keys(FIELD).filter(k=>k!=='C').map(k=>wp(FIELD[k][2])).sort((a,b)=>b[1]-a[1]).map(([X,Z])=>fig(X,Z,c,TCOL[1],'')).join('');
     h+=`<svg class="hero" viewBox="0 30 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stadium(c,'h')}${fs}</svg><h1>수싸움 야구</h1><p class="lead">구종과 코스를 숨기는 투수, 카드로 노려치는 타자.</p>
-    <div class="modes">${[['ai','AI 대전','나는 원정팀. 초에 타격, 말에 투구'],['online','실시간 대전','각자 폰으로. 방 코드로 연결해요']].map(([v,n,d])=>`<button class="mode${SET.mode===v?' on':''}" data-act="mode" data-v="${v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
-    ${SET.mode==='ai'?`<p class="lbl">이닝</p><div class="seg">${[1,3,5,9].map(n=>`<button class="${SET.inn===n?'on':''}" data-act="inn" data-v="${n}">${n}회</button>`).join('')}</div>
+    <div class="modes">${[['ai','AI 대전','AI와 한 경기. 공격 순서를 고를 수 있어요'],['online','실시간 대전','각자 폰으로. 방 코드로 연결해요']].map(([v,n,d])=>`<button class="mode${SET.mode===v?' on':''}" data-act="mode" data-v="${v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+    ${SET.mode==='ai'?`<p class="lbl">내 팀</p><div class="seg">${[['away','▲ 원정'],['rand','무작위'],['home','▼ 홈']].map(([v,n])=>`<button class="${SET.side===v?'on':''}" data-act="side" data-v="${v}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:4px">원정은 초에 먼저 공격, 홈은 말에 공격해요.</p>
+    <p class="lbl">이닝</p><div class="seg">${[1,3,5,9].map(n=>`<button class="${SET.inn===n?'on':''}" data-act="inn" data-v="${n}">${n}회</button>`).join('')}</div>
     <div class="btns"><button data-act="quick">바로 시작</button><button class="pri" data-act="go">팀 구성하기</button></div>
     <p class="muted">바로 시작은 마지막으로 만든 팀(없으면 기본 팀)으로 시작해요.</p>`:`
     <div class="lobby"><div><h2 class="sub">방 만들기</h2><p class="muted">방장은 원정팀이에요. 이닝도 방장이 정해요.</p>
@@ -1161,16 +1165,16 @@ function renderSetup(){
     <div class="btns"><button data-act="leave">나가기</button></div>`;
   }else if(SET.step==='pit'){
     const B=SET.b[SET.t];
-    h+=`<h1>${TEAM[SET.t]} 투수 · 구종 ${B.pit.length}/4</h1><p class="lead">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요.</p>
+    h+=`<h1>${SET.mode==='ai'?'내':TEAM[SET.t]} 투수 · 구종 ${B.pit.length}/${NPIT}</h1><p class="lead">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요.</p>
     <div class="row">${PITCHERS.map((p,i)=>`<button class="chip2" data-act="bpp" data-v="${i}">${p.n}</button>`).join('')}</div>
-    <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=4?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k)}</button>`}).join('')}</div>
+    <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k)}</button>`}).join('')}</div>
     ${B.pit.length?`<h2 class="sub">구종 덱 · ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2><p class="lead">경기에서는 매 투구마다 이 덱에서 뽑은 4장 중 하나를 던져요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 그만큼 노리기 쉬워요.</p>
     <div class="pcnt">${B.pit.map(k=>`<div><span>${PITCHES[k].n}</span><button data-act="pm" data-v="${k}"${B.pdeck[k]<=PMIN?' disabled':''} aria-label="${PITCHES[k].n} 한 장 빼기">−</button><b>${B.pdeck[k]}</b><button data-act="pp" data-v="${k}"${B.pdeck[k]>=PMAX||B.pit.reduce((a,x)=>a+B.pdeck[x],0)>=PDECK_N?' disabled':''} aria-label="${PITCHES[k].n} 한 장 넣기">+</button></div>`).join('')}</div>`:''}
     <div class="btns"><button data-act="back">뒤로</button><button class="pri" data-act="go"${pdOk(B.pit,B.pdeck)?'':' disabled'}>다음 · 타자 덱</button></div>`;
   }else{
     const B=SET.b[SET.t],n=deckN(B.deck),c=deckC(B.deck),ok=n===DECK_N&&c<=DECK_COST,inf=SET.info&&CARDS[SET.info];
     const opp=SET.mode==='ai'?SET.b[1].pit:null;
-    h+=`<h1>${TEAM[SET.t]} 타자 덱 · ${n}/${DECK_N}장 · 비용 <span class="${c>DECK_COST?'red':''}">${c}/${DECK_COST}</span></h1>
+    h+=`<h1>${SET.mode==='ai'?'내':TEAM[SET.t]} 타자 덱 · ${n}/${DECK_N}장 · 비용 <span class="${c>DECK_COST?'red':''}">${c}/${DECK_COST}</span></h1>
     <p class="lead">${opp?`상대 투수: ${opp.map(k=>PITCHES[k].n).join(' · ')}. 파란 숫자는 그 카드의 연한 칸 두 곳으로 동시에 덮을 수 있는 상대 구종 쌍의 수예요.`:'같은 카드는 3장까지. 진한 칸이 많을수록 비싸요.'}</p>
     <div class="row">${Object.entries(BATTERS).map(([k,b])=>`<button class="chip2" data-act="bdp" data-v="${k}">${b.n}</button>`).join('')}<button class="chip2" data-act="bdc">비우기</button></div>
     <div class="tiles">${BUILD_CARDS.map(k=>{const C=CARDS[k],m=B.deck[k]||0,cv=opp?covers(k,opp).length:0;return`<button class="tile${m?' has':''}${SET.info===k?' sel':''}" data-act="dpl" data-v="${k}">${m?`<span class="cnt">${m}</span>`:''}${cv?`<span class="cov">${cv}</span>`:''}${mini(k,11)}<b>${C.n}</b><small>비용 ${C.c}</small></button>`}).join('')}</div>
@@ -1185,6 +1189,7 @@ function setupAct(a,v){
   if(a==='mode'){SET.mode=v;SET.msg=''}
   else if(a==='rules')SET.rules=!SET.rules;
   else if(a==='inn')SET.inn=+v;
+  else if(a==='side')SET.side=v;
   else if(a==='quick'){SET.b=[loadB(0),SET.mode==='ai'?randB():loadB(1)];newGame(SET.mode,SET.inn,SET.b);return}
   else if(a==='go'){
     if(SET.step==='mode'){SET.b=[loadB(0),SET.mode==='ai'?randB():loadB(1)];SET.t=0;SET.step='pit'}
@@ -1198,7 +1203,7 @@ function setupAct(a,v){
   else if(a==='leave'){netLeave();SET.step='mode'}
   else if(a==='host'){SET.msg='';netEnter(Array.from({length:4},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),0);return}
   else if(a==='join'){SET.msg='';const c=(($('code')||{}).value||'').trim().toLowerCase();SET.code=c;if(!/^[a-z0-9]{4}$/.test(c)){SET.msg='코드는 영문 소문자·숫자 4글자예요.';render();return}netEnter(c,1);return}
-  else if(a==='bp'){if(B.pit.includes(v)){B.pit=B.pit.filter(x=>x!==v);delete B.pdeck[v]}else if(B.pit.length<4){B.pit=[...B.pit,v];B.pdeck[v]=Math.max(PMIN,Math.min(PMAX,PDECK_N-B.pit.slice(0,-1).reduce((a,k)=>a+B.pdeck[k],0)-(4-B.pit.length)))}}
+  else if(a==='bp'){if(B.pit.includes(v)){B.pit=B.pit.filter(x=>x!==v);delete B.pdeck[v]}else if(B.pit.length<NPIT){B.pit=[...B.pit,v];B.pdeck[v]=Math.max(PMIN,Math.min(PMAX,PDECK_N-B.pit.slice(0,-1).reduce((a,k)=>a+B.pdeck[k],0)-(NPIT-B.pit.length)))}}
   else if(a==='bpp'){B.pit=[...PITCHERS[+v].p];B.pdeck=presetPD(PITCHERS[+v])}
   else if(a==='pm'&&B.pdeck[v]>PMIN)B.pdeck[v]--;
   else if(a==='pp'&&B.pdeck[v]<PMAX)B.pdeck[v]++;
@@ -1253,7 +1258,7 @@ function onNetPeers(ch){
   if(!G){if(SET.step==='wait'){render();netCheck()}return}
   if(G.mode==='online'){if(!!was!==!!NET.peer)renderAct();netPump()}
 }
-const buildOk=b=>b&&Array.isArray(b.pit)&&b.pit.length===4&&b.pit.every(k=>PITCHES[k])&&pdOk(b.pit,b.pdeck)&&b.deck&&Object.keys(b.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&b.deck[k]>=1&&b.deck[k]<=MAX_COPY)&&deckN(b.deck)===DECK_N&&deckC(b.deck)<=DECK_COST;
+const buildOk=b=>b&&Array.isArray(b.pit)&&b.pit.length===NPIT&&b.pit.every(k=>PITCHES[k])&&pdOk(b.pit,b.pdeck)&&b.deck&&Object.keys(b.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&b.deck[k]>=1&&b.deck[k]<=MAX_COPY)&&deckN(b.deck)===DECK_N&&deckC(b.deck)<=DECK_COST;
 function netCheck(){
   const P=NET.peer&&NET.peer.presence;
   if(NET.started||!NET.ready||!P||!P.ready||!buildOk(P.build))return;
