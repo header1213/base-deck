@@ -688,7 +688,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-39';
+const VER='2026.12.09-40';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -939,14 +939,14 @@ const f1=n=>n.toFixed(1), pp=a=>f1(a[0])+','+f1(a[1]);
 function poly(pts,c,attr){return`<polygon points="${pts.map(p=>pp(P3(p[0],p[1],p[2]||0,c))).join(' ')}" ${attr}/>`}
 
 // 사람 모양 선수
-function fig(X,Z,c,col,lab,extra='',run=null){
+function fig(X,Z,c,col,lab,extra='',run=null,wind=null){
   const[x,y,s]=P3(X,Z,0,c),k=s*.55;
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*10)} ${f1(x)} ${f1(y)})"`;
   return`<g${extra}><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".35"/>
   <rect x="${f1(x-k*.12)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" rx="${f1(k*.04)}" fill="#e8ebef"/>
   <rect x="${f1(x+k*.02)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" rx="${f1(k*.04)}" fill="#d5d9de"/>
   <rect x="${f1(x-k*.24)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.3)}" rx="${f1(k*.04)}" fill="${col[0]}"/>
-  <rect x="${f1(x+k*.16)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.3)}" rx="${f1(k*.04)}" fill="${col[0]}"/>
+  ${wind==null?`<rect x="${f1(x+k*.16)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.3)}" rx="${f1(k*.04)}" fill="${col[0]}"/>`:`<g transform="rotate(${f1(-40-130*wind)} ${f1(x+k*.2)} ${f1(y-k*.76)})"><rect x="${f1(x+k*.16)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.34)}" rx="${f1(k*.04)}" fill="${col[0]}"/><circle cx="${f1(x+k*.2)}" cy="${f1(y-k*.42)}" r="${f1(k*.07)}" fill="#fff" stroke="#c33" stroke-width="${f1(k*.015)}"/></g>`}
   <rect x="${f1(x-k*.17)}" y="${f1(y-k*.82)}" width="${f1(k*.34)}" height="${f1(k*.42)}" rx="${f1(k*.09)}" fill="${col[0]}"/>
   <circle cx="${f1(x)}" cy="${f1(y-k*.94)}" r="${f1(k*.11)}" fill="#e3b98f"/>
   <path d="M${f1(x-k*.12)},${f1(y-k*.95)}a${f1(k*.12)},${f1(k*.12)} 0 0 1 ${f1(k*.24)},0h${f1(k*.06)}z" fill="${col[1]}"/>
@@ -1047,12 +1047,16 @@ function sceneDef(df,t){
   // 연출용 출발: 판정상 반응(REACT) 뒤 도착 시각은 그대로 두고, 공이 뜨는 순간부터 천천히 움직이기 시작
   const S0=fd.tk?.3:-PRE*.6,vf=n=>n?Math.min(1,Math.max(0,(t-S0)/(REACT+n-S0))):1;
   for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]),run=null;const st=FIELD[k][2];
-    if(k===fd.who){const n=hd(st,fd.pos),f=vf(n);p=lerp(wp(st),wp(fd.pos),f);if(n&&f>0&&f<1)run=t*Math.PI*1.5}
+    let wind=null;
+    if(k===fd.who){const n=hd(st,fd.pos),f=vf(n);p=lerp(wp(st),wp(fd.pos),f);if(n&&f>0&&f<1)run=t*Math.PI*1.5;
+      // 송구 준비 동작: 공을 잡은 뒤 던지기 전까지 던질 쪽으로 한두 걸음 내딛으며 팔을 뒤로 뺌(판정 시각은 그대로)
+      const w0=fd.t,w1=fd.caught?fd.t+TAG_HOLD:fd.tt,th=TH.find(x=>x.who===k&&!x.self);
+      if(th&&w1-w0>.2&&t>=w0&&t<w1+.15){const g=Math.min(1,(t-w0)/(w1-w0));p=lerp(wp(fd.pos),wp(BASES[th.b%4]),.07*g);wind=g;if(g<1)run=t*Math.PI*2}}
     // 커버하러 가는 수비수
     for(const th of TH)if(th.cov&&th.cov.k===k){const n=hd(st,BASES[th.b%4]);if(n){const f=vf(n);p=lerp(wp(st),near(BASES[th.b%4]),f);if(f>0&&f<1)run=t*Math.PI*1.5+2}}
     // 공을 들고 직접 뛰는 수비수
     for(const th of TH)if(th.self&&th.who===k&&t>th.ts){const f=(t-th.ts)/Math.max(.1,th.va-th.ts);p=mv(th.from,BASES[th.b%4],f);if(f<1)run=t*Math.PI*1.5}
-    figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],FIELD[k][1],k===fd.who?' class="chase"':'',run)])}
+    figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],FIELD[k][1],k===fd.who?' class="chase"':'',run,wind)])}
   if(pl)for(const x of pl.rs){
     const tot=BG*RUN*(x.fin-x.cur),dd=Math.max(0,Math.min(tot,t-x.st))/RUN,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;
     const p=lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f),arr=x.st+tot,out=x.out&&t>=Math.max(arr,x.outT-.45);
