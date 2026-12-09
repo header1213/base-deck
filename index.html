@@ -548,7 +548,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-18';
+const VER='2026.12.09-19';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -682,7 +682,7 @@ function applyCall(call,R){
     else{
       const fd=defend(e.d,e.t,R.tr!=='G'), F=FIELD[fd.who][0], dn=zoneOf(fd.land);
       const ev=[`t0 · ${e.d}칸, ${e.t}틱 ${TRJ[R.tr]} → ${dn} (${fd.land.join(',')})에 낙구`];
-      R.def={fd,b0:[...G.bases],tr:R.tr};
+      R.def={fd,b0:[...G.bases],tr:R.tr,o0:G.outs,s0:[...G.score],k0:[G.balls,G.strikes]};
       if(fd.caught){G.outs++;end=`${F} ${R.tr==='N'?'직선타':'플라이'} 아웃`;ev.push(`t${fd.t} · ${F}가 떨어지기 전에 잡아 아웃`)}
       else{
         ev.push(e.t?`t${e.t} · 바로 잡을 수 있는 수비수 없음`:'t0 · 곧바로 땅에 닿아 굴러감');
@@ -980,14 +980,17 @@ function renderHand(){
 }
 
 // ── HUD
+// 수비 연출이 처음 재생되는 동안 HUD는 플레이 전 상태를 보여주고, 아웃은 도장이 찍힐 때마다 하나씩 늘린다
+let HUDV=null;
 function renderHud(){
+  const V=HUDV||{outs:G.outs,score:G.score,bases:G.bases,balls:G.balls,strikes:G.strikes};
   const dots=(n,m,cl)=>Array.from({length:m},(_,i)=>`<i class="${cl}${i<n?' on':''}"></i>`).join('');
   const base=(x,y,on)=>`<polygon points="${x},${y-6} ${x+6},${y} ${x},${y+6} ${x-6},${y}" fill="${on?'#f5c518':'none'}" stroke="${on?'#f5c518':'#8a97a8'}" stroke-width="1.6"/>`;
   const pips=t=>`<span class="mo${G.mo[t]>=MO_MAX?' full':''}" role="img" aria-label="기세 ${G.mo[t]}/${MO_MAX}"><i style="width:${(G.mo[t]/MO_MAX*100).toFixed(0)}%"></i></span>`;
-  $('hud').innerHTML=`<div class="sc"><span><i style="background:${TCOL[0][0]}"></i>원정</span><b>${G.score[0]}</b>${pips(0)}<span><i style="background:${TCOL[1][0]}"></i>홈</span><b>${G.score[1]}</b>${pips(1)}</div>
+  $('hud').innerHTML=`<div class="sc"><span><i style="background:${TCOL[0][0]}"></i>원정</span><b>${V.score[0]}</b>${pips(0)}<span><i style="background:${TCOL[1][0]}"></i>홈</span><b>${V.score[1]}</b>${pips(1)}</div>
   <div class="inn"><b>${G.inning}</b><span class="tb" aria-label="${G.half?'말':'초'}">${G.half?'▼':'▲'}</span></div>
-  <div class="cnt"><div><em>B</em>${dots(G.balls,3,'b')}</div><div><em>S</em>${dots(G.strikes,2,'s')}</div><div><em>O</em>${dots(G.outs,2,'o')}</div></div>
-  <svg class="dia" viewBox="0 0 40 30" role="img" aria-label="주자 상황">${base(20,7,G.bases[1])}${base(8,18,G.bases[2])}${base(32,18,G.bases[0])}</svg>`;
+  <div class="cnt"><div><em>B</em>${dots(V.balls,3,'b')}</div><div><em>S</em>${dots(V.strikes,2,'s')}</div><div><em>O</em>${dots(Math.min(2,V.outs),2,'o')}</div></div>
+  <svg class="dia" viewBox="0 0 40 30" role="img" aria-label="주자 상황">${base(20,7,V.bases[1])}${base(8,18,V.bases[2])}${base(32,18,V.bases[0])}</svg>`;
   const sv=seenSta(),sg=stgOf(sv);
   $('sta').innerHTML=`<span>${TEAM[pt()]} 투수</span><i><b style="width:${sv/STA_MAX*100}%" class="s${sg}"></b></i><span class="s${sg}t">${sv} · ${STG[sg]}</span>`;
   const act=G.over?'경기 종료':G.phase==='pitch'?`${TEAM[pt()]} 투구`:G.phase==='bat'?`${TEAM[bt()]} 타격`:'판정';
@@ -1072,8 +1075,9 @@ function outStamp(sub,three,big='아웃!'){const el=$('outst');if(reduced())retu
   const st=$('stage');st.classList.remove('punch','shake');void st.offsetWidth;st.classList.add('punch');
   clearTimeout(outT_);outT_=setTimeout(()=>{el.classList.add('bye');outT_=setTimeout(()=>{el.hidden=true;el.innerHTML=''},300)},1050)}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function playField(df){
+function playField(df,first){
   cancelAnimationFrame(animT);playField.stop&&playField.stop();const svg=$('fieldsvg');
+  HUDV=first&&df.o0!=null&&!reduced()?{outs:df.o0,score:df.s0,bases:df.b0,balls:df.k0[0],strikes:df.k0[1]}:null;renderHud();
   const pl=df.pl,TH=pl?pl.throws.map(th=>throwVis(pl,th)):[],end=Math.max(df.fd.t,...TH.map(v=>v.va),...(pl?pl.rs.map(x=>x.arr):[0]))+.6;
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
   const show=t=>{dyn.innerHTML=sceneDef(df,t);$('tick').textContent=`틱 ${Math.floor(Math.max(0,t))}`};
@@ -1088,12 +1092,12 @@ function playField(df){
   if(df.fd.caught)stamps.push({T:tf,big:'아웃!',sub:`${F} ${df.tr==='N'?'직선타':'플라이'} 아웃`});
   if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:Math.max(x.arr,o.T)+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
   if(stamps.length)stamps[stamps.length-1].three=df.three?(df.fin?'경기 종료':'3아웃 · 공수 교대'):'';
-  let si=0;const stampDue=tt=>{while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big)}};
+  let si=0;const stampDue=tt=>{while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
-    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false};
+    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false;HUDV=null;renderHud()};
   // rAF가 멈추는 환경(백그라운드·저전력 등)에서도 결과가 반드시 나오게 하는 안전장치
-  const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{done=true;clearTimeout(wd);svg.classList.remove('closeup');svg.style.transformOrigin=''};
+  const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{done=true;clearTimeout(wd);if(HUDV){HUDV=null;try{renderHud()}catch(e){}}svg.classList.remove('closeup');svg.style.transformOrigin=''};
   const step0=now=>{try{step(now)}catch(e){console.error(e);finish()}};
   const step=now=>{
     if(done)return;
@@ -1133,7 +1137,7 @@ function renderGame(){
   $('stage').classList.toggle('def',!!def);$('stage').classList.toggle('bat',G.phase==='bat'&&human(bt()));$('grid').hidden=!!def||G.over;$('tick').hidden=!def;$('sta').hidden=!!def||G.over;$('hand').hidden=!(G.phase==='pitch'||G.phase==='bat');
   cancelAnimationFrame(animT);playField.stop&&playField.stop();
   const svg=$('fieldsvg');svg.classList.remove('cut');if(!def){svg.classList.remove('closeup');svg.style.transformOrigin=''}
-  if(def){playField(G.res.def);if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
+  if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
   if(!G.over)renderGrid();renderHand();
   renderMis();renderInfo();
 }
