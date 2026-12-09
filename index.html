@@ -688,7 +688,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-38';
+const VER='2026.12.09-39';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1249,7 +1249,7 @@ function playField(df,first){
   const show=t=>{dyn.innerHTML=sceneDef(df,t)};
   $('resov').hidden=true;
   if(reduced()){$('resov').hidden=false;return show(end)}
-  const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=2,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?cl.T:0;let t=t0,last=null,hold=0;
+  const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=1,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?cl.T:0;let t=t0,last=null,hold=0;
   const end2=cl?Math.max(end,T+1.2):end;
   if(cl){const bp=P3(...wp(cg?df.fd.pos:BASES[cl.base%4]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`}
   // 아웃이 확정되는 순간에 큰 '아웃!' 도장
