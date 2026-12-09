@@ -65,13 +65,13 @@ button:disabled{opacity:.4;cursor:default}
 
 <style>
 .game{height:100vh;height:100dvh;overflow:hidden;display:flex;justify-content:center;gap:16px}
-.center{display:flex;flex-direction:column;height:100%;width:min(100vw,600px,calc((100dvh - 200px)*.6667));flex:none}
+.center{display:flex;flex-direction:column;height:100%;width:min(100vw,600px,calc((100dvh - 120px)*.5714));flex:none}
 .stagewrap{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
 .side{display:none;flex:1;max-width:340px;overflow:auto;padding:14px 0;font-size:13px}
 .side h3{font-size:14px;margin:12px 0 6px;color:var(--acc)}
 @media(min-width:1000px) and (min-aspect-ratio:4/3){.side{display:block}.infobtn{display:none!important}}
 /* 가로로 눕힌 휴대폰: 조작줄을 무대 오른쪽에 */
-@media(orientation:landscape) and (max-height:520px){.center{display:grid;grid-template-columns:1fr min(320px,42vw);grid-template-rows:auto 1fr;width:100vw}.stagewrap{grid-row:1/3;grid-column:1}.topinfo{grid-column:2;grid-row:1}.act{grid-column:2;grid-row:2}.act{width:min(320px,42vw);min-height:0;height:100%;overflow:auto;justify-content:center;padding:8px 12px}.side{display:none!important}}
+@media(orientation:landscape) and (max-height:520px){.center{flex-direction:row;width:100vw}.act{width:min(320px,42vw);min-height:0;height:100%;overflow:auto;justify-content:center;padding:8px 12px}.side{display:none!important}}
 .mistag{position:absolute;left:3%;top:20%;max-width:46%;z-index:5;font-size:min(11px,2.6cqw);line-height:1.35;color:#fff;background:rgba(4,40,92,.55);border:1px solid rgba(255,230,128,.35);padding:3px 8px;border-radius:8px;opacity:.85;pointer-events:none}
 .mistag b{color:#ffe680}.mistag.done{border-color:#ffe680;opacity:1}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,33,58,.4);display:flex;align-items:flex-end;justify-content:center}
@@ -81,7 +81,7 @@ button:disabled{opacity:.4;cursor:default}
 .x{min-height:36px;width:36px;padding:0;border-radius:50%}
 .sheetbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 14px 16px;font-size:13px}
 .rulesbox{background:var(--pan);border-radius:14px;padding:4px 16px 12px;margin-top:14px;font-size:14px}
-.stage{position:relative;width:min(100cqw,66.667cqh);height:min(100cqh,150cqw);overflow:hidden;overflow:clip;background:#9fcff5;user-select:none;-webkit-user-select:none}
+.stage{position:relative;width:min(100cqw,57.143cqh);height:min(100cqh,175cqw);overflow:hidden;overflow:clip;background:#9fcff5;user-select:none;-webkit-user-select:none}
 @media(min-width:481px){.stage{border-radius:14px}}
 .stage{isolation:isolate}.stage>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}.hud,.tag{z-index:5}
 .hud{position:absolute;left:2%;right:2%;top:1.2%;display:flex;gap:6px;align-items:stretch;justify-content:center}
@@ -99,7 +99,7 @@ button:disabled{opacity:.4;cursor:default}
 .legend{position:absolute;right:2.5%;top:19%;z-index:12;width:min(78%,300px);background:rgba(4,40,92,.94);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
 .legend p{margin:0 0 4px;display:flex;gap:8px;align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none}
-.grid{position:absolute;left:18%;width:64%;top:36%;aspect-ratio:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:2px;touch-action:manipulation}
+.grid{position:absolute;left:18%;width:64%;top:45.1%;aspect-ratio:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:2px;touch-action:manipulation}
 .c{position:relative;overflow:hidden;border-radius:4px;background:rgba(10,18,32,.28);border:1px solid rgba(255,255,255,.12);cursor:pointer}
 .c.z{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55)}
 .c.no{opacity:.2;cursor:not-allowed}
@@ -194,7 +194,7 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 @keyframes pulse{50%{box-shadow:0 0 2px 1px var(--blue)}}
 .tg,.ar{z-index:4;inset:18%;background:var(--ball);box-shadow:0 0 0 2px #fff}.ar{animation:pop .35s ease-out}
 @keyframes pop{from{transform:scale(2.4);opacity:0}}
-.resov{position:absolute;left:5%;right:5%;top:17%;z-index:11;text-align:center;pointer-events:none}
+.resov{position:absolute;left:5%;right:5%;top:29%;z-index:11;text-align:center;pointer-events:none}
 .resov b{display:block;font-size:clamp(34px,10vw,52px);color:#fff;text-shadow:0 3px 0 #0b1730,0 0 18px rgba(0,0,0,.6)}
 .resov span{font-size:14px;color:#dfe7f2;text-shadow:0 1px 3px #000}
 .stage.def .resov{top:auto;bottom:3%}.stage.def .resov b{font-size:clamp(28px,8vw,40px)}
@@ -262,7 +262,7 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 @keyframes cutin{0%{transform:translateX(-120%) skewY(-7deg)}18%{transform:translateX(0) skewY(-7deg)}82%{transform:translateX(0) skewY(-7deg);opacity:1}100%{transform:translateX(120%) skewY(-7deg);opacity:0}}
 .cut.go{animation:cutbg 1.15s both}@keyframes cutbg{0%,100%{opacity:0}12%,85%{opacity:1}}
 .tick{position:absolute;left:3%;top:11.2%;font-size:13px;color:#dfe7f2;background:rgba(4,40,92,.75);padding:2px 8px;border-radius:8px}
-.hand{position:absolute;left:0;right:0;bottom:0;height:24%;z-index:10}
+.hand{position:absolute;left:0;right:0;bottom:0;height:20.6%;z-index:10}
 .hc{position:absolute;left:50%;bottom:-7%;width:21%;margin-left:-10.5%;aspect-ratio:5/7;padding:6px 3px;border-radius:10px;border:1px solid #cbbf9a;background:linear-gradient(#fbf8ef,#ece3cc);color:#1b1600;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:12px;line-height:1.2;box-shadow:0 6px 14px rgba(0,0,0,.45);transform:translateX(var(--x)) translateY(var(--y)) rotate(var(--r));transform-origin:50% 130%;transition:transform .15s}
 .hc .sb{position:absolute;left:4%;right:4%;top:-1.35em;white-space:nowrap;overflow:hidden;font-style:normal;font-size:.78em;font-weight:700;line-height:1.2;padding:2px 3px;border-radius:6px;color:#fff;text-align:center}.hc .sb.bad{background:#c8352b}.hc .sb.good{background:#2f9e55}
 .hc small{font-size:10px;color:#5a5340}
@@ -283,7 +283,7 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 .spmini{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.spmini>span{font-size:12px;color:var(--kia);font-weight:700}.spmini button{min-height:36px;padding:4px 10px;font-size:13px}.spmini button.on{outline:3px solid var(--kia);outline-offset:-1px;background:#ffe9ed}
 .hc.drag{transition:none;z-index:20!important;opacity:.92}
 .hand.drop .hc.drag{outline:3px solid var(--ball)}
-.droptip{position:absolute;left:50%;top:34%;transform:translateX(-50%);z-index:9;background:rgba(179,18,31,.85);color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none}
+.droptip{position:absolute;left:50%;top:43.4%;transform:translateX(-50%);z-index:9;background:rgba(179,18,31,.85);color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none}
 .act p{margin:0;font-size:15px}.act .big{font-size:26px}
 .steps{margin:0;padding-left:20px;font-size:14px;color:var(--ink)}
 details{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:0 14px}
@@ -297,15 +297,15 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 
 
 /* 경기 상단 정보줄: 무대 밖 위쪽 여백에 점수·볼카운트·체력·타석·미션 */
-.topinfo{flex:none;display:flex;flex-direction:column;gap:5px;padding:6px 8px 6px}
+.topinfo{position:absolute;left:50%;top:0;z-index:7;width:calc(100% / var(--k));transform:translateX(-50%) scale(var(--k));transform-origin:top center;display:flex;flex-direction:column;gap:5px;padding:8px 8px 0;pointer-events:none}.topinfo>*{pointer-events:auto}
 .topinfo .hud{position:static!important;transform:none!important;width:auto!important;left:auto!important;right:auto!important;display:flex;gap:6px;justify-content:center}
 .topinfo .hud>*{background:rgba(4,40,92,.92)}
 .tirow{display:flex;gap:6px;align-items:center;min-width:0}
 .topinfo .sta{position:static!important;transform:none!important;flex:none;background:rgba(4,40,92,.92)}
 .topinfo .tag{position:static!important;transform:none!important;flex:1;min-width:0;max-width:none!important;text-align:center;background:rgba(4,40,92,.92)}
-.topinfo .mistag{position:static!important;transform:none!important;max-width:none!important;opacity:1;font-size:12px!important;line-height:1.35;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--kia);padding:4px 10px;border-radius:8px}
+.topinfo .mistag{position:static!important;transform:none!important;max-width:none!important;opacity:1;font-size:12px!important;line-height:1.35;color:var(--ink);background:rgba(255,255,255,.9);border:1px solid var(--line);border-left:4px solid var(--kia);padding:4px 10px;border-radius:8px}
 .topinfo .mistag b{color:var(--kia)}.topinfo .mistag.done{border-color:#138a3e;border-left-color:#138a3e}
-.stage .help{top:2%!important}.stage .legend{top:9%!important}.stage .tick{top:2%!important}
+.stage .help{top:auto!important;bottom:22%}.stage .legend{top:auto!important;bottom:29%;transform-origin:bottom right!important}.stage .tick{top:auto!important;bottom:22%;transform-origin:bottom left!important}
 
 /* ── 다크 테마(이전 색감) */
 html[data-theme=dark]{color-scheme:dark;--bg:#0c1524;--pan:#15223a;--pan2:#1c2c48;--ink:#eef2f7;--mut:#9fb0c8;--line:#2b3d5c;--acc:#f5c518;--acc2:#ffd23f;--kia:#e23b2e;--ball:#e23b2e;--blue:#7fd3ff}
@@ -328,7 +328,7 @@ html[data-theme=dark] .okline{color:#6ff09a}
 html[data-theme=dark] .hmodal,html[data-theme=dark] .sheet{background:rgba(4,8,16,.7)}
 html[data-theme=dark] .stage{background:#0b1730}
 html[data-theme=dark] .topinfo .hud>*,html[data-theme=dark] .topinfo .sta,html[data-theme=dark] .topinfo .tag{background:rgba(21,34,58,.95)}
-html[data-theme=dark] .topinfo .mistag{border-left-color:var(--acc)}html[data-theme=dark] .topinfo .mistag b{color:var(--acc)}
+html[data-theme=dark] .topinfo .mistag{border-left-color:var(--acc);background:rgba(21,34,58,.92)}html[data-theme=dark] .topinfo .mistag b{color:var(--acc)}
 html[data-theme=dark] .misov button{background:#fffaf0;color:#2a2416;border-color:var(--acc)}html[data-theme=dark] .misov button b{color:#2a2416}html[data-theme=dark] .misov button em{color:#8a5a00}
 html[data-theme=dark] .spmini button.on,html[data-theme=dark] .spb.on{background:#3a3214;outline-color:var(--acc)}
 html[data-theme=dark] .curtain{background:#0b1730}
@@ -353,10 +353,10 @@ html[data-theme=dark] .dname{background:none}
 <main class="game" id="game" hidden>
   <aside class="side" id="sideL"></aside>
   <div class="center">
-    <div class="topinfo"><div class="hud" id="hud"></div><div class="tirow"><div class="sta" id="sta"></div><div class="tag" id="tag"></div></div><div class="mistag" id="mistag" hidden></div></div>
     <div class="stagewrap">
     <section class="stage" id="stage" aria-label="경기 화면">
-      <svg id="fieldsvg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <svg id="fieldsvg" viewBox="0 -100 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="topinfo"><div class="hud" id="hud"></div><div class="tirow"><div class="sta" id="sta"></div><div class="tag" id="tag"></div></div><div class="mistag" id="mistag" hidden></div></div>
       <button class="help" id="helpBtn" aria-expanded="false" aria-controls="legend" aria-label="기호 설명">?</button>
       <div class="legend" id="legend" hidden>
         <p><i style="background:rgba(255,255,255,.4);border-radius:3px"></i>스트라이크 존 (가운데 3×3)</p>
@@ -661,7 +661,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-23';
+const VER='2026.12.09-24';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -934,7 +934,7 @@ function stadium(c,id='g'){
   let s=`<defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME()==='dark'?'#0b1730':'#5aa8f0'}"/><stop offset="1" stop-color="${THEME()==='dark'?'#2d4f73':'#cfe7fb'}"/></linearGradient>
   <pattern id="${id}crowd" width="9" height="7" patternUnits="userSpaceOnUse"><rect width="9" height="7" fill="${THEME()==='dark'?'#1b2433':'#8b98ad'}"/><circle cx="2" cy="2" r="1.5" fill="#c94f4f" opacity=".7"/><circle cx="6.5" cy="4.5" r="1.5" fill="#e8d7a8" opacity=".55"/><circle cx="4" cy="6" r="1.2" fill="#5e8bd6" opacity=".6"/></pattern>
   <radialGradient id="${id}glow"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs>
-  <rect width="400" height="600" fill="url(#${id}sky)"/>`;
+  <rect y="-100" width="400" height="700" fill="url(#${id}sky)"/>`;
   s+=`<rect y="${c.H0-2}" width="400" height="${600-c.H0}" fill="#1c4d2e"/>`;
   // 펜스 선 (바깥 두 변을 0.5칸 밖으로)
   const wl=[],wr=[];
@@ -1198,7 +1198,7 @@ function playField(df,first){
   if(reduced()){$('resov').hidden=false;return show(end)}
   const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=2,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?cl.T:0;let t=t0,last=null,hold=0;
   const end2=cl?Math.max(end,T+1.2):end;
-  if(cl){const bp=P3(...wp(cg?df.fd.pos:BASES[cl.base%4]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${(bp[1]/6).toFixed(1)}%`}
+  if(cl){const bp=P3(...wp(cg?df.fd.pos:BASES[cl.base%4]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`}
   // 아웃이 확정되는 순간에 큰 '아웃!' 도장
   // 아웃마다 도장: 잡힌 뜬공 → 태그업 아웃(더블 플레이), 포스 아웃 → 병살
   const F=FIELD[df.fd.who][0],stamps=[];
