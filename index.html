@@ -303,9 +303,9 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 .tirow{display:flex;gap:6px;align-items:center;min-width:0}
 .topinfo .sta{position:static!important;transform:none!important;flex:none;background:rgba(4,40,92,.92)}
 .topinfo .tag{position:static!important;transform:none!important;flex:1;min-width:0;max-width:none!important;text-align:center;background:rgba(4,40,92,.92)}
-.topinfo .mistag{position:static!important;transform:none!important;max-width:80%!important;align-self:center;opacity:1;font-size:12px!important;line-height:1.35;color:var(--ink);background:rgba(255,255,255,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 0 6px rgba(255,255,255,.8);border:1px solid var(--line);border-left:4px solid var(--kia);padding:4px 10px;border-radius:8px}
+.topinfo .mistag{position:static!important;transform:none!important;max-width:calc(100% - 52px)!important;align-self:flex-start;opacity:1;font-size:12px!important;line-height:1.35;color:var(--ink);background:rgba(255,255,255,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 0 6px rgba(255,255,255,.8);border:1px solid var(--line);border-left:4px solid var(--kia);padding:4px 10px;border-radius:8px}
 .topinfo .mistag b{color:var(--kia)}.topinfo .mistag.done{border-color:#138a3e;border-left-color:#138a3e}
-.stage .help{top:calc(10px * var(--k))!important;bottom:auto}.stage .legend{top:calc(56px * var(--k))!important;bottom:auto;transform-origin:top right!important}.stage .tick{top:auto!important;bottom:22%;transform-origin:bottom left!important}
+.stage .help{top:calc(106px * var(--k))!important;bottom:auto;right:2.5%!important}.stage .legend{top:calc(150px * var(--k))!important;bottom:auto;transform-origin:top right!important}.stage .tick{top:auto!important;bottom:22%;transform-origin:bottom left!important}
 
 /* ── 다크 테마(이전 색감) */
 html[data-theme=dark]{color-scheme:dark;--bg:#0c1524;--pan:#15223a;--pan2:#1c2c48;--ink:#eef2f7;--mut:#9fb0c8;--line:#2b3d5c;--acc:#f5c518;--acc2:#ffd23f;--kia:#e23b2e;--ball:#e23b2e;--blue:#7fd3ff}
@@ -685,7 +685,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-28';
+const VER='2026.12.09-29';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1015,7 +1015,7 @@ function batterFig(){
     <circle cx="81" cy="392" r="5" fill="#f1c9a5"/>
     <line x1="80" y1="394" x2="58" y2="312" stroke="#b07a3c" stroke-width="7" stroke-linecap="round"/>
     <line x1="80" y1="394" x2="74" y2="372" stroke="#1d2433" stroke-width="7" stroke-linecap="round"/></g>`;
-  const big=`<g transform="translate(-79 -649) scale(2.15)">${g}</g>`;
+  const big=`<g transform="translate(-79 -580) scale(2.15)">${g}</g>`;
   return R?big:`<g transform="translate(400 0) scale(-1 1)">${big}</g>`;
 }
 // 수비 장면 (높은 시점) — 틱 t의 위치
