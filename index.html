@@ -88,7 +88,7 @@ button:disabled{opacity:.4;cursor:default}
 .hud>*{background:rgba(8,14,26,.82);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px 8px;display:flex;align-items:center}
 .sc{display:grid!important;grid-template-columns:auto auto;gap:0 8px;font-size:12px;color:var(--mut)}.sc b{color:var(--gold);font-size:18px;text-align:right}
 .sc i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-.inn{gap:2px}.inn b{font-size:24px;color:var(--gold)}.inn span{font-size:13px;color:var(--mut)}
+.inn{gap:2px}.inn b{font-size:24px;color:var(--gold)}.inn span{font-size:13px;color:var(--mut)}.inn .tb{font-size:12px;color:var(--gold);line-height:1}
 .cnt{flex-direction:column;align-items:flex-start!important;gap:1px;font-size:11px}
 .cnt div{display:flex;align-items:center;gap:3px}.cnt em{font-style:normal;width:10px;color:var(--mut)}
 .cnt i{width:10px;height:10px;border-radius:50%;border:1.5px solid #59677c}
@@ -105,7 +105,8 @@ button:disabled{opacity:.4;cursor:default}
 .c.no{opacity:.2;cursor:not-allowed}
 .stage.bat{touch-action:none;cursor:grab}.grid.dragging{cursor:grabbing}
 .c.L::after,.c.D::after{content:"";position:absolute;inset:0;background:var(--gold);opacity:.42;pointer-events:none}.c.D::after{opacity:.9}
-.c span i{font-style:normal;padding:0 2px;border-radius:3px}.c span i.up{background:#2f9e55;color:#fff}.c span i.dn{background:#c8352b;color:#fff}
+.c span i{font-style:normal;padding:0 2px;border-radius:3px}.c span i.up{box-shadow:inset 0 0 0 1.5px #3fcf74}.c span i.dn{box-shadow:inset 0 0 0 1.5px #ff6253}
+.c.tu span,.c.td span{z-index:1}.c.tu::after,.c.td::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}.c.tu::after{background:rgba(10,60,32,.42);box-shadow:inset 0 0 0 2px #3fcf74}.c.td::after{background:rgba(70,14,12,.42);box-shadow:inset 0 0 0 2px #ff6253}
 .c span{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;line-height:1;font-size:10px;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000}
 .pv{z-index:1;inset:10%;border:2px dashed var(--blue)}
 .g{z-index:2;inset:6%;border:1.5px dashed #fff;background:rgba(0,0,0,.45)}
@@ -250,8 +251,8 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
         <p><i style="border:2px dashed var(--blue)"></i>이전 공이 보인 위치 (겹치면 파랗게)</p>
         <p><i style="background:var(--ball)"></i>목표 · 실제 도착</p>
         <p><i style="background:var(--gold);border-radius:3px"></i>스윙 카드의 진한 칸 / 연한 칸</p>
-        <p><i style="background:#2f9e55;border-radius:3px"></i>이전 공과 같은 칸 · 같은 구속: 타자 +1</p>
-        <p><i style="background:#c8352b;border-radius:3px"></i>이전 공과 같은 칸 · 구속 2단계 차이: 맞혀도 파울</p>
+        <p><i style="background:rgba(18,70,40,.55);box-shadow:inset 0 0 0 2px #3fcf74;border-radius:3px"></i>이전 공과 같은 칸 · 같은 구속: 타자 +1</p>
+        <p><i style="background:rgba(80,20,18,.55);box-shadow:inset 0 0 0 2px #ff6253;border-radius:3px"></i>이전 공과 같은 칸 · 구속 2단계 차이: 맞혀도 파울</p>
       </div>
       <div class="resov" id="resov" hidden></div>
       <div class="grid" id="grid" aria-label="투구판"></div>
@@ -532,7 +533,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.09-5';
+const VER='2026.12.09-7';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -922,7 +923,10 @@ function renderGrid(){
     let cl='c'+(inZ(r,c)?' z':''),inner='';
     if(ph==='pitch'&&G.draft.pk&&!validS(r,c,G.draft.e))cl+=' no';
     if(card){const v=cover(card.k,card.r,card.c,r,c);if(v)cl+=' '+v}
-    const lab=(gh[r+','+c]||[]).join('·'),same=at(pv,r,c)&&at(sh,r,c);
+    const gl=gh[r+','+c]||[],ups=gl.filter(x=>x.includes('class="up"')).length,dns=gl.filter(x=>x.includes('class="dn"')).length;
+    // 칸 전체가 같은 득실이면 칸 배경/테두리로, 섞여 있으면 글자마다 테두리로
+    let lab=gl.join('·');const same=at(pv,r,c)&&at(sh,r,c);
+    if(gl.length&&(ups===gl.length||dns===gl.length)){cl+=ups?' tu':' td';lab=lab.replace(/<i class="(up|dn)">|<\/i>/g,'')}
     if(same)cl+=' same';
     if(at(pv,r,c)&&!same)inner+='<span class="pv"></span>';
     if(lab&&!at(sh,r,c))inner+=`<span class="g">${lab}</span>`;
@@ -945,7 +949,7 @@ function renderHand(){
   let cards=[];
   if(G.phase==='pitch'&&human(pt())){const pv=G.prev&&PITCHES[G.prev.pk].t;
     cards=G.pc[pt()].hand.map((k,i)=>{const dt=G.prev?Math.abs(PITCHES[k].t-pv):1;
-      return{a:'pk',v:i,on:G.draft.pi===i,h:pitchCard(k,mvOf(k))+(dt===0?'<em class="sb bad">같은 칸: 타자+1</em>':dt===2?'<em class="sb good">같은 칸: 파울</em>':'')}})}
+      return{a:'pk',v:i,on:G.draft.pi===i,h:pitchCard(k,mvOf(k))+(dt===0?'<em class="sb bad">같은 구속</em>':dt===2?'<em class="sb good">터널링</em>':'')}})}
   else if(G.phase==='bat'&&human(bt()))cards=G.bs.hand.map((k,i)=>({a:'card',v:i,on:G.sel.ci===i,h:swingCard(k)}));
   const n=cards.length;
   $('hand').innerHTML=cards.map((x,i)=>{const o=i-(n-1)/2;return`<button class="hc${x.on?' on':''}" data-act="${x.a}" data-v="${x.v}" style="--x:${(o*64).toFixed(0)}%;--y:${(o*o*5).toFixed(0)}px;--r:${(o*6).toFixed(1)}deg;z-index:${x.on?9:i+1}">${x.h}</button>`}).join('');
@@ -957,7 +961,7 @@ function renderHud(){
   const base=(x,y,on)=>`<polygon points="${x},${y-6} ${x+6},${y} ${x},${y+6} ${x-6},${y}" fill="${on?'#f5c518':'none'}" stroke="${on?'#f5c518':'#8a97a8'}" stroke-width="1.6"/>`;
   const pips=t=>`<span class="mo${G.mo[t]>=MO_MAX?' full':''}" role="img" aria-label="기세 ${G.mo[t]}/${MO_MAX}"><i style="width:${(G.mo[t]/MO_MAX*100).toFixed(0)}%"></i></span>`;
   $('hud').innerHTML=`<div class="sc"><span><i style="background:${TCOL[0][0]}"></i>원정</span><b>${G.score[0]}</b>${pips(0)}<span><i style="background:${TCOL[1][0]}"></i>홈</span><b>${G.score[1]}</b>${pips(1)}</div>
-  <div class="inn"><b>${G.inning}</b><span>${G.half?'말':'초'}</span></div>
+  <div class="inn"><b>${G.inning}</b><span class="tb" aria-label="${G.half?'말':'초'}">${G.half?'▼':'▲'}</span></div>
   <div class="cnt"><div><em>B</em>${dots(G.balls,3,'b')}</div><div><em>S</em>${dots(G.strikes,2,'s')}</div><div><em>O</em>${dots(G.outs,2,'o')}</div></div>
   <svg class="dia" viewBox="0 0 40 30" role="img" aria-label="주자 상황">${base(20,7,G.bases[1])}${base(8,18,G.bases[2])}${base(32,18,G.bases[0])}</svg>`;
   const sv=G.sta[pt()],sg=stgOf(sv);
@@ -987,7 +991,7 @@ function renderAct(){let mo='';
     if(!M.pick){mo=`<div class="mbox"><p class="mt">이번 타석 투수 미션</p><p class="ms">하나를 고르세요 · 타자에게도 공개돼요</p>${M.offer.map(k=>`<button data-act="mis" data-v="${k}"><b>${MISSIONS[k].n}</b><span>${MISSIONS[k].d}</span><em>→ ${MISSIONS[k].rw}</em></button>`).join('')}</div>`;
       h=`<p class="hint"><b>화면 가운데에서 미션을 고르세요</b></p><div class="row1"><span style="flex:1"></span>${infoBtn}</div>`}
     else{
-      const tip=!d.pk?'구종 카드를 고르세요':`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${G.prev?'<br><small>카드 위 표시: 직전 공과 같은 칸에 보일 때 (파울은 체력 −2)</small>':''}`;
+      const tip=!d.pk?'구종 카드를 고르세요':`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b style="color:#3fcf74">터널링</b>은 맞혀도 파울 (체력 −2)</small>':''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
       ${G.mo[pt()]>=MO_MAX?`<div class="spmini"><span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}</div>`:''}
       <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<span style="flex:1"></span>${infoBtn}</div>`;
