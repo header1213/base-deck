@@ -528,9 +528,10 @@ const TABLE={4:{F:{hr:1},N:{d:10,t:0},G:{d:6,t:0}},3:{F:{d:10,t:4},N:{d:8,t:3},G
 const cellTxt=e=>e.hr?'홈런':e.iff?'내야 플라이 (아웃)':`${e.d}거리 ${e.t}틱`;
 // ── 수비 보드: 한 변 6칸 육각 마름모, 축 좌표 (q,r). 홈 (5,0), 좌측선 (-1,0), 중앙 (-1,1), 우측선 (0,1)
 // 한 변 11칸(0~10). 예전 6칸 보드를 2배로 잘게 쪼갬. 베이스 사이 4칸
-const FS=10,BG=4,REACT=2,BAT_DELAY=1.75;
-const FIELD={P:['투수','투',[8,2]],'1B':['1루수','1',[10,4]],'2B':['2루수','2',[8,4]],'3B':['3루수','3',[6,0]],SS:['유격수','유',[6,2]],LF:['좌익수','좌',[2,2]],CF:['중견수','중',[2,8]],RF:['우익수','우',[8,8]],C:['포수','포',[10,0]]};
-const BASES=[[10,0],[10,4],[6,4],[6,0]], BN=['홈','1루','2루','3루'];
+// 한 변 12칸(0~11): 외야를 한 칸 넓힘. 홈은 (11,0)
+const FS=11,BG=4,REACT=2,BAT_DELAY=1.75;
+const FIELD={P:['투수','투',[9,2]],'1B':['1루수','1',[11,4]],'2B':['2루수','2',[9,4]],'3B':['3루수','3',[7,0]],SS:['유격수','유',[7,2]],LF:['좌익수','좌',[3,2]],CF:['중견수','중',[3,8]],RF:['우익수','우',[9,8]],C:['포수','포',[11,0]]};
+const BASES=[[11,0],[11,4],[7,4],[7,0]], BN=['홈','1루','2루','3루'];
 const DIR={L:{v:[-1,0],n:'좌측'},C:{v:[-1,1],n:'중앙'},R:{v:[0,1],n:'우측'}};
 const hd=(a,b)=>{const q=b[0]-a[0],s=b[1]-a[1];return(Math.abs(q)+Math.abs(s)+Math.abs(q+s))/2};
 const onB=p=>p[0]>=0&&p[0]<=FS&&p[1]>=0&&p[1]<=FS;
@@ -549,10 +550,10 @@ function defend(d,tk,fly){
   for(let t=tk;t<40;t++){
     const pos=at(t);let who=null,bd=99;
     for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT&&dd<bd){bd=dd;who=k}}
-    if(who){const caught=fly&&t===tk,pick=fly&&!caught&&d>=OF_D?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;return{d,tk,path,land,t,pos,who,fly,caught,at,pick,tt:t+pick}}
+    if(who){const caught=fly&&t===tk,pick=fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+pick+wall}}
   }
 }
-const CLOSE_SAFE=.3, MOMENTUM=0, OF_D=8, OF_PICK=3, RUN=1, THROW=4, RELAY=.75, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
+const CLOSE_SAFE=.3, MOMENTUM=0, OF_D=8, OF_PICK=3, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=3, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
 // 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
 function coverOf(b,excl){
@@ -585,7 +586,7 @@ function runPlay(fd,caught){
     if(judge(tgt,b1,th.at)){outs.push({x:tgt,base:b1,T:th.at});tgt.out=1;tgt.fin=b1;tgt.outT=th.at}
     // 병살: 첫 포스 아웃을 잡은 수비수가 이어서 다른 포스 주자에게 송구
     if(!caught&&tgt.out&&outsBefore+1<3){
-      const recv=th.self?fd.who:th.cov.k,src2={pos:BASES[b1%4],t:th.at+RELAY,who:recv};let best=null;
+      const recv=th.self?fd.who:th.cov.k,src2={pos:BASES[b1%4],t:th.at+RELAY+rnd()*RELAY_VAR,who:recv};let best=null;
       for(const y of rs){if(y===tgt||y.min<=y.cur||y.min===b1)continue;const h2=ballTo(src2,y.min,[fd.who,recv]),m=ARR(y,y.min)-h2.at;if(m>=0&&(!best||m>best.m))best={y,h2,m}}
       if(best){throws.push(best.h2);if(judge(best.y,best.y.min,best.h2.at)){outs.push({x:best.y,base:best.y.min,T:best.h2.at});best.y.out=1;best.y.fin=best.y.min;best.y.outT=best.h2.at}}
     }
@@ -685,7 +686,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-30';
+const VER='2026.12.09-31';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -824,7 +825,7 @@ function applyCall(call,R){
       else{
         ev.push(e.t?`t${e.t} · 바로 잡을 수 있는 수비수 없음`:'t0 · 곧바로 땅에 닿아 굴러감');
         if(fd.t>e.t)ev.push(`t${fd.t} · ${F}가 (${fd.pos.join(',')})까지 따라가 포구`);else ev.push(`t${fd.t} · ${F}가 바로 포구`);
-        if(fd.pick)ev.push(`t${fd.t}~t${fd.tt} · 펜스 앞에서 튄 공을 주워 송구 준비 (+${fd.pick}틱)`);
+        if(fd.pick||fd.wall)ev.push(`t${fd.t}~t${fd.tt} · ${fd.wall?'펜스에 맞고 튄 공을 쫓아가 잡음':'굴러가는 공을 주워'} 송구 준비 (+${fd.pick+fd.wall}틱)`);
       }
       if(!fd.caught||(G.outs<3&&G.bases.some(Boolean))){
         const pl=runPlay(fd,fd.caught);R.def.pl=pl;
@@ -921,7 +922,7 @@ function curtain(t,s){const el=$('curtain');el.innerHTML=`<h2>${t}</h2><p>${s}</
 // ───────── 화면 ─────────
 const TCOL=[['#074CA1','#04306a'],['#EA0029','#8a0018']]; // 원정 파랑, 홈 빨강 (상의, 모자)
 const CAMS={bat:{H0:61,f:136,h:1.33,d:.3},def:{H0:60,f:185,h:3.6,d:2}};
-const wp=p=>{const q=p[0]/2,r=p[1]/2;return[0.866*(q+r)-4.33,2.5-0.5*(q-r)]}; // 화면 좌표는 예전 6칸 보드 크기 그대로
+const wp=p=>{const q=(p[0]-(FS-10))/2,r=p[1]/2;return[0.866*(q+r)-4.33,2.5-0.5*(q-r)]}; // 화면 좌표는 예전 6칸 보드 크기 그대로
 const lerp=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
 function P3(X,Z,Y,c){const z=Math.max(.15,Z+c.d);return[200+c.f*X/z,c.H0+c.f*(c.h-Y)/z,c.f/z]}
 const f1=n=>n.toFixed(1), pp=a=>f1(a[0])+','+f1(a[1]);
@@ -988,7 +989,7 @@ function stadium(c,id='g'){
   const H=wp(BASES[0]);
   for(const e of [[0,0],[FS,FS]]){const E=wp(e);s+=`<line x1="${f1(P3(H[0],H[1],0,c)[0])}" y1="${f1(P3(H[0],H[1],0,c)[1])}" x2="${f1(P3(E[0]+(E[0]<0?-.4:.4),E[1]+.23,0,c)[0])}" y2="${f1(P3(E[0]+(E[0]<0?-.4:.4),E[1]+.23,0,c)[1])}" stroke="#f4f7f0" stroke-width="1.6" opacity=".85"/>`}
   s+=`<polyline points="${[0,1,2,3,0].map(i=>pp(P3(...wp(BASES[i]),0,c))).join(' ')}" fill="none" stroke="#f4f7f0" stroke-opacity=".35" stroke-width="1.2"/>`;
-  const M=wp([8,2]),m=P3(M[0],M[1],0,c);s+=`<ellipse cx="${f1(m[0])}" cy="${f1(m[1])}" rx="${f1(m[2]*.32)}" ry="${f1(m[2]*.1)}" fill="#d6a573"/>`;
+  const M=wp(FIELD.P[2]),m=P3(M[0],M[1],0,c);s+=`<ellipse cx="${f1(m[0])}" cy="${f1(m[1])}" rx="${f1(m[2]*.32)}" ry="${f1(m[2]*.1)}" fill="#d6a573"/>`;
   BASES.forEach((b,i)=>{if(!i&&c===CAMS.bat)return;const[X,Z]=wp(b),d=.13;s+=poly(i?[[X,Z+d],[X+d,Z],[X,Z-d],[X-d,Z]]:[[X-d,Z+.06],[X+d,Z+.06],[X+d,Z-.04],[X,Z-.12],[X-d,Z-.04]],c,`fill="#fbfbf7" stroke="#9aa" stroke-width=".6"`)});
   return s;
 }
