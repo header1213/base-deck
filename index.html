@@ -103,6 +103,9 @@ button:disabled{opacity:.4;cursor:default}
 .c{position:relative;overflow:hidden;border-radius:4px;background:rgba(10,18,32,.28);border:1px solid rgba(255,255,255,.12);cursor:pointer}
 .c.z{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55)}
 .c.no{opacity:.2;cursor:not-allowed}
+/* 경기 중에는 페이지 스크롤·당겨서 새로고침을 막는다(정보 시트 안쪽만 스크롤) */
+html.ingame,html.ingame body{overflow:hidden;overscroll-behavior:none;height:100%;position:fixed;inset:0;width:100%}
+html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{touch-action:pan-y}
 .stage.bat{touch-action:none;cursor:grab}.grid.dragging{cursor:grabbing}
 .c.L::after,.c.D::after{content:"";position:absolute;inset:0;background:var(--gold);opacity:.42;pointer-events:none}.c.D::after{opacity:.9}
 .c span i{font-style:normal;font-weight:800}.c span i.up{color:#6ff09a}.c span i.dn{color:#ff8a7d}.c span u{text-decoration:none;display:block;font-size:.82em;line-height:1.05}.c span:has(u){flex-direction:column}
@@ -545,7 +548,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-17';
+const VER='2026.12.09-18';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1278,8 +1281,10 @@ function netCheck(){
 }
 function netLeave(){try{NET.room&&NET.room.leave()}catch(e){}Object.assign(NET,{room:null,peer:null,mine:[],ready:false,started:false,status:''})}
 
+// iOS Safari 등 touch-action을 무시하는 경우 대비: 경기 중 스크롤 영역 밖 터치 이동은 막음
+document.addEventListener('touchmove',e=>{if(G&&!e.target.closest('.sheetbody,.side'))e.preventDefault()},{passive:false});
 function render(){
-  $('setup').hidden=!!G;$('game').hidden=!G;
+  $('setup').hidden=!!G;$('game').hidden=!G;document.documentElement.classList.toggle('ingame',!!G);if(G)scrollTo(0,0);
   if(G){$('setup').innerHTML='';renderGame()}else{cancelAnimationFrame(animT);playField.stop&&playField.stop();clearTimeout(fxT);renderSetup()}
 }
 document.addEventListener('click',e=>{
