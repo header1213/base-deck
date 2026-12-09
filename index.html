@@ -495,7 +495,7 @@ const CARDS={
   I:{n:'I 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 위아래)',p:['.L.','.D.','.L.']},
   Z:{n:'S 스윙',c:5,d:'진한 2 + 연한 끝 2 (한 줄 아래, 두 칸 오른쪽)',p:['.DL','LD.','...']},
   ZD:{n:'S 강타',c:3,d:'진한 1 + 연한 2 (왼쪽 위 진한 칸에서 가운데를 지나 오른쪽으로). 한쪽은 정타, 한쪽은 버티기',p:['..D','LL.','...']},
-  SEV:{n:'슬라이스 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 아래, 한 칸 왼쪽)',p:['L..','.D.','.L.']},
+  SEV:{n:'훅 스윙',c:3,d:'진한 1 + 연한 끝 2 (두 줄 아래, 한 칸 왼쪽)',p:['L..','.D.','.L.']},
   Y:{n:'Y 스윙',c:4,d:'진한 1 + 연한 끝 3. 세 구종을 한 번에',p:['L.L','.D.','.L.']},
   DN:{n:'다운 스윙',c:2,d:'진한 1 + 연한 1 (한 줄 아래, 한 칸 왼쪽)',p:['...','.D.','..L']},
   CK:{n:'끊어치기',c:2,d:'진한 1 + 연한 1 (바로 오른쪽)',p:['...','LD.','...']},
@@ -685,7 +685,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-29';
+const VER='2026.12.09-30';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
