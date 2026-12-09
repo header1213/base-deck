@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>수싸움 야구</title>
+<title>BaseDeck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +126,7 @@ button:disabled{opacity:.4;cursor:default}
 .modesel{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--pan);text-align:left}
 .modesel span{font-size:12px;color:var(--mut)}.modesel b{flex:1}.modesel i{font-style:normal;color:var(--gold)}
 .ballwrap{display:flex;justify-content:center;padding:22px 0 10px}
-.playball{width:clamp(130px,min(52vw,28vh),210px);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#fff,#efe9dc 55%,#cfc6b2);color:#1b2333;font-family:'Black Han Sans',sans-serif;font-size:clamp(26px,8vw,36px);line-height:1;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(245,197,24,.18);overflow:hidden}
+.playball{width:clamp(120px,min(42vw,26vh),200px);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#fff,#efe9dc 55%,#cfc6b2);color:#1b2333;font-family:'Black Han Sans',sans-serif;font-size:clamp(26px,8vw,36px);line-height:1;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(245,197,24,.18);overflow:hidden}
 .playball::before,.playball::after{content:'';position:absolute;top:-10%;bottom:-10%;width:60%;border:3px dashed #d2382b;border-radius:50%}
 .playball::before{left:-40%}.playball::after{right:-40%}
 .playball span{position:relative;z-index:1}.playball:active{transform:scale(.96)}
@@ -156,6 +156,28 @@ button:disabled{opacity:.4;cursor:default}
 .hbox{width:min(100%,520px);max-height:88vh;max-height:88dvh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;animation:mpop .2s ease-out}
 .hbox h2{margin:0 0 10px;font-family:'Black Han Sans',sans-serif;font-weight:400}.hbox .sub{margin:0}
 .mislist{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}.mislist li{display:flex;justify-content:space-between;background:var(--pan);border-radius:12px;padding:12px}.mislist b{color:var(--gold)}
+
+.toast{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:rgba(226,59,46,.15);border:1px solid rgba(226,59,46,.5);color:#ffb3aa;font-size:13px}
+.dkrow{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.slots{display:flex;gap:6px}.slots button{width:40px;min-height:40px;padding:0;border-radius:10px;font-weight:700;position:relative}
+.slots button.on{background:var(--gold);color:#1b1600;border-color:#c9a10c}
+.slots button.inc::after{content:'';position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--ball)}
+.dname{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:40px;background:none;border:0;padding:0 4px;justify-content:flex-end;color:var(--ink)}
+.dname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.dname svg,.side1 svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;padding:4px 2px 8px}
+.dgrid .dcard{width:auto;min-width:0;padding:6px 2px 8px;font-size:11px}.dgrid .dcard b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dgrid .dcard.stk{box-shadow:3px -3px 0 -1px #e8dcc0,3px -3px 0 1px var(--gold)}
+.dslot{border:2px dashed var(--line);border-radius:10px;min-height:64px}
+.t-play{display:flex;flex-direction:column;height:calc(100dvh - 58px - 74px - env(safe-area-inset-bottom));min-height:480px}.t-play>*{flex:0 0 auto}
+.t-play .arena{flex:1 1 auto;display:flex;min-height:120px;max-height:360px}.t-play .arena .hero{height:auto;flex:1;min-height:0}
+.modesel{padding:16px 16px;margin-top:14px}
+.ballrow{display:grid;grid-template-columns:minmax(0,150px) auto minmax(0,150px);justify-content:center;align-items:center;gap:10px;padding:16px 0 12px}
+.side1{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:8px 6px;background:var(--pan);text-align:center;line-height:1.25}
+.side1 small{font-size:11px;color:var(--mut)}.side1 b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.side1 em{font-style:normal;font-size:11px;color:var(--ball)}
+.dpick{display:grid;gap:8px}.dpick button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--pan)}
+.dpick button.on{outline:3px solid var(--gold);outline-offset:-1px}.dpick .no{width:30px;height:30px;border-radius:8px;background:var(--pan2);display:grid;place-items:center;font-weight:700}
+.dpick .nm{flex:1;display:flex;flex-direction:column;min-width:0}.dpick small{color:var(--mut);font-size:12px}.dpick em{font-style:normal;font-size:12px;color:var(--ball)}
 /* 경기 중에는 페이지 스크롤·당겨서 새로고침을 막는다(정보 시트 안쪽만 스크롤) */
 html.ingame,html.ingame body{overflow:hidden;overscroll-behavior:none;height:100%;position:fixed;inset:0;width:100%}
 html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{touch-action:pan-y}
@@ -601,7 +623,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-20';
+const VER='2026.12.09-21';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1211,8 +1233,15 @@ const ICON={
   set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};
 const TABS=[['shop','상점'],['deck','덱'],['play','플레이'],['soc','친구·기록'],['set','설정']];
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
-const my=()=>SET.my||(SET.my=loadB(0));
-const saveMy=()=>{try{localStorage.setItem('sbb-build-0',JSON.stringify({pit:my().pit,pdeck:my().pdeck,deck:my().deck}))}catch(e){}};
+// 덱 슬롯 여러 개: {cur, list:[{name,pit,pdeck,deck}]}
+const NDECK=5;
+function loadDecks(){try{const s=JSON.parse(localStorage.getItem('sbb-decks'));if(s&&Array.isArray(s.list)&&s.list.length===NDECK){s.list=s.list.map((d,i)=>{const ok=d&&d.pit&&d.deck&&d.pdeck;return ok?d:{...blank(),name:`덱 ${i+1}`}});s.cur=Math.max(0,Math.min(NDECK-1,s.cur|0));return s}}catch(e){}
+  const first=loadB(0);return{cur:0,list:Array.from({length:NDECK},(_,i)=>i?{...blank(),name:`덱 ${i+1}`}:{name:'덱 1',pit:first.pit,pdeck:first.pdeck,deck:first.deck})}}
+const decks=()=>SET.decks||(SET.decks=loadDecks());
+const my=()=>decks().list[decks().cur];
+const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}catch(e){}};
+const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
+const deckSlots=act=>`<div class="slots">${decks().list.map((d,i)=>`<button class="${decks().cur===i?'on':''}${buildOk(d)?'':' inc'}" data-act="${act}" data-v="${i}" aria-label="${esc(d.name)}${buildOk(d)?'':' (미완성)'}">${i+1}</button>`).join('')}</div>`;
 const cellsOf=k=>{const s=CARDS[k].p.join('');return{d:[...s].filter(x=>x==='D').length,l:[...s].filter(x=>x==='L').length}};
 const OWNED=k=>true; // 아직 모든 카드 보유(해금 구조는 추후)
 function modeLabel(){return SET.mode==='ai'?`AI 대전 · ${SET.side==='home'?'▼ 홈':SET.side==='rand'?'무작위':'▲ 원정'} · ${SET.inn}회`:'실시간 대전 · 방 코드'}
@@ -1221,22 +1250,24 @@ function renderSetup(){
   if(tab==='play')body=playTab();else if(tab==='deck')body=deckTab();else if(tab==='shop')body=shopTab();else if(tab==='soc')body=socTab();else body=setTab();
   const top=`<header class="topbar"><span class="res"><i class="cg"></i>골드 <b>${PROF.gold.toLocaleString()}</b></span><span class="res"><i class="cd"></i>다이아 <b>${PROF.dia}</b></span><span class="res lv">레벨 <b>${PROF.lv}</b></span></header>`;
   const nav=`<nav class="tabbar" aria-label="메뉴">${TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}" aria-current="${tab===k?'page':'false'}">${ico(k)}<span>${n}</span></button>`).join('')}</nav>`;
-  $('setup').innerHTML=top+`<div class="tabbody">${body}</div>`+nav+modalHtml();
+  $('setup').innerHTML=top+`<div class="tabbody t-${tab}">${body}</div>`+nav+modalHtml();
 }
 function playTab(){
   const c=CAMS.bat,fs=Object.keys(FIELD).filter(k=>k!=='C').map(k=>wp(FIELD[k][2])).sort((a,b)=>b[1]-a[1]).map(([X,Z])=>fig(X,Z,c,TCOL[1],'')).join('');
   const ok=buildOk(my());
   return`<section class="season"><div><b>시즌 1 · 개막 준비</b><span>시즌 패스와 보상은 준비 중이에요</span></div><div class="bar"><i style="width:0%"></i></div><small>0 / 30</small></section>
   <section class="arena"><svg class="hero" viewBox="0 30 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stadium(c,'h')}${fs}</svg>
-    <div class="arenattl"><h1>수싸움 야구</h1><p>구종과 코스를 숨기는 투수, 카드로 노려치는 타자</p></div>
+    <div class="arenattl"><h1>BaseDeck</h1><p>구종과 코스를 숨기는 투수, 카드로 노려치는 타자</p></div>
     <button class="misbtn" data-act="mispanel"><b>미션</b><span>0 / 3</span></button></section>
   <button class="modesel" data-act="modepanel"><span>게임 모드</span><b>${modeLabel()}</b><i>▾</i></button>
-  <div class="ballwrap"><button class="playball" data-act="playball" aria-label="경기 시작"><span>PLAY<br>BALL</span></button></div>
-  ${ok?'':'<p class="warn center">덱이 완성되지 않았어요. 덱 탭에서 투수와 타자 덱을 채워 주세요.</p>'}`;
+  <div class="ballrow"><button class="side1" data-act="deckpanel"><small>덱 선택</small><b>${esc(my().name)}</b>${ok?'':'<em>미완성</em>'}</button>
+    <button class="playball" data-act="playball" aria-label="경기 시작"><span>PLAY<br>BALL</span></button>
+    <button class="side1" data-act="editdeck"><small>덱 편집</small>${PEN}</button></div>`;
 }
 function deckTab(){
   const dk=SET.dk||'bat',B=my();
-  const sw=`<div class="seg2"><button class="${dk==='bat'?'on':''}" data-act="dk" data-v="bat">타자 스윙 덱</button><button class="${dk==='pit'?'on':''}" data-act="dk" data-v="pit">투수 구종</button></div>`;
+  const sw=`<div class="seg2"><button class="${dk==='bat'?'on':''}" data-act="dk" data-v="bat">타자 스윙 덱</button><button class="${dk==='pit'?'on':''}" data-act="dk" data-v="pit">투수 구종</button></div>
+  <div class="dkrow">${deckSlots('slot')}<button class="dname" data-act="rename" aria-label="덱 이름 바꾸기"><span>${esc(B.name)}</span>${PEN}</button></div>`;
   if(dk==='pit'){
     return sw+`<h2 class="sub">구종 ${B.pit.length}/${NPIT} · 구종 덱 ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2>
     <p class="muted">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 노리기 쉬워요.</p>
@@ -1252,13 +1283,13 @@ function deckTab(){
   list.sort(srt==='cost'?(a,b)=>CARDS[a].c-CARDS[b].c||pw(b)-pw(a):srt==='power'?(a,b)=>pw(b)-pw(a)||CARDS[a].c-CARDS[b].c:(a,b)=>CARDS[a].n.localeCompare(CARDS[b].n,'ko'));
   const inf=SET.info&&CARDS[SET.info];
   return sw+`<section class="mydeck"><div class="mdhd"><b>내 덱 ${n}/${DECK_N}장</b><span class="${cst>DECK_COST?'red':''}">비용 ${cst}/${DECK_COST}</span></div>
-    <div class="strip">${inDeck.length?inDeck.map(k=>`<button class="dcard${B.deck[k]>1?' stk':''}" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,9)}<b>${CARDS[k].n}</b><small>×${B.deck[k]}</small></button>`).join(''):'<p class="muted">아래 카드를 눌러 덱에 넣으세요.</p>'}</div>
+    <div class="dgrid">${Array.from({length:DECK_N},(_,i)=>{const k=inDeck[i];return k?`<button class="dcard${B.deck[k]>1?' stk':''}" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,'min(2.2vw,9px)')}<b>${CARDS[k].n}</b>${B.deck[k]>1?`<small>×${B.deck[k]}</small>`:''}</button>`:'<span class="dslot"></span>'}).join('')}</div>
     <p class="muted mdtip">덱 카드를 누르면 한 장씩 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
   <div class="fbar"><label>필터 <select data-chg="flt"><option value="all"${flt==='all'?' selected':''}>전체</option><option value="own"${flt==='own'?' selected':''}>보유</option><option value="not"${flt==='not'?' selected':''}>미보유</option></select></label>
     <label>정렬 <select data-chg="srt"><option value="cost"${srt==='cost'?' selected':''}>비용</option><option value="power"${srt==='power'?' selected':''}>파워(진한 칸)</option><option value="name"${srt==='name'?' selected':''}>이름</option></select></label>
     <button class="chip2" data-act="presets">추천 덱</button></div>
   ${SET.pre?`<div class="row">${Object.entries(BATTERS).map(([k,b])=>`<button class="chip2" data-act="bdp" data-v="${k}">${b.n}</button>`).join('')}<button class="chip2" data-act="bdc">비우기</button></div>`:''}
-  <div class="info">${inf?`<b>${inf.n}</b> · 비용 ${inf.c} · ${inf.d}${SET.msg?`<br><span class="red">${SET.msg}</span>`:''}`:'카드를 누르면 덱에 한 장 담기고, 설명이 여기에 나와요.'}</div>
+  ${SET.msg?`<p class="toast">${SET.msg}</p>`:''}
   <div class="tiles coll">${list.length?list.map(k=>{const C=CARDS[k],m=B.deck[k]||0;return`<button class="tile${m?' has':''}${m>=MAX_COPY?' full':''}${SET.info===k?' sel':''}" data-act="dpl" data-v="${k}"><span class="cost">${C.c}</span>${m?`<span class="cnt">${m}</span>`:''}${mini(k,11)}<b>${C.n}</b></button>`}).join(''):'<p class="muted">미보유 카드가 없어요. 지금은 모든 카드를 쓸 수 있어요.</p>'}</div>`;
 }
 function shopTab(){
@@ -1287,6 +1318,7 @@ function modalHtml(){
     <p class="wait"><span class="dot"></span>${!P?'상대를 기다리는 중…':rd?'곧 시작해요…':'상대가 준비되면 바로 시작해요'}</p>
     <p class="muted">연결 상태: ${NET.room&&NET.room.connected&&NET.room.connected()?'연결됨':'연결 중'} · 이 방에 열린 화면 ${NET.n||1}개</p>
     <div class="btns"><button data-act="leave">나가기</button></div></div></div>`}
+  if(SET.modal==='deck')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>덱 선택</h2><div class="dpick">${decks().list.map((d,i)=>`<button class="${decks().cur===i?'on':''}" data-act="pickdeck" data-v="${i}"><span class="no">${i+1}</span><span class="nm"><b>${esc(d.name)}</b><small>${d.pit.map(k=>PITCHES[k].n).join(' · ')||'구종 없음'}</small></span>${buildOk(d)?'':'<em>미완성</em>'}</button>`).join('')}</div><div class="btns"><button data-act="editdeck">덱 편집</button><button class="pri" data-act="close">확인</button></div></div></div>`;
   if(SET.modal==='mis')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>미션</h2>
     <ul class="mislist">${[['AI 대전 1승','0 / 1'],['안타 5개','0 / 5'],['삼진 3개 잡기','0 / 3']].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>
     <p class="muted">미션 진행과 보상은 준비 중이에요.</p><div class="btns"><button data-act="close">닫기</button></div></div></div>`;
@@ -1323,7 +1355,12 @@ function setupAct(a,v,ev,el){
   else if(a==='side')SET.side=v;
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
-  else if(a==='resetdeck'){if(confirm('내 투수·타자 덱을 기본값으로 되돌릴까요? 되돌릴 수 없어요.')){SET.my=blank();saveMy()}}
+  else if(a==='resetdeck'){if(confirm('지금 선택된 덱('+my().name+')을 기본값으로 되돌릴까요? 되돌릴 수 없어요.')){Object.assign(my(),blank());saveMy()}}
+  else if(a==='slot'){decks().cur=+v;saveMy();SET.info=null;SET.msg=''}
+  else if(a==='pickdeck'){decks().cur=+v;saveMy();SET.modal=null}
+  else if(a==='deckpanel')SET.modal='deck';
+  else if(a==='editdeck'){SET.tab='deck';SET.modal=null}
+  else if(a==='rename'){const n=prompt('덱 이름',my().name);if(n!=null&&n.trim()){my().name=n.trim().slice(0,12);saveMy()}}
   else if(a==='playball'){
     if(!buildOk(B)){SET.tab='deck';SET.dk=pdOk(B.pit,B.pdeck)?'bat':'pit';render();return}
     if(SET.mode==='online'){SET.modal='mode'}
@@ -1482,7 +1519,7 @@ $('stage').addEventListener('scroll',e=>{e.currentTarget.scrollTop=0;e.currentTa
 const help=$('helpBtn'),leg=$('legend');
 help.addEventListener('click',()=>{leg.hidden=!leg.hidden;help.setAttribute('aria-expanded',String(!leg.hidden))});
 $('pTab').innerHTML=`<table><thead><tr><th>구종</th><th>구속</th><th>보이는 위치 → 실제 도착</th></tr></thead><tbody>${Object.values(PITCHES).map(P=>`<tr><td>${P.n}</td><td>${SPD[P.t]}</td><td>${mv(P)}</td></tr>`).join('')}</tbody></table>`;
-$('cTab').innerHTML=`<table><thead><tr><th>카드</th><th>모양</th><th class="n">비용</th><th>노림</th></tr></thead><tbody>${Object.keys(CARDS).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,10)}</td><td class="n">${CARDS[k].c}</td><td>${CARDS[k].d}</td></tr>`).join('')}</tbody></table>`;
+$('cTab').innerHTML=`<table><thead><tr><th>카드</th><th>모양</th><th class="n">비용</th></tr></thead><tbody>${Object.keys(CARDS).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,10)}</td><td class="n">${CARDS[k].c}</td></tr>`).join('')}</tbody></table>`;
 $('rTab').innerHTML=`<table><thead><tr><th>타구 질</th><th>뜬공</th><th>라인드라이브</th><th>땅볼</th></tr></thead><tbody>${[[4,'완벽'],[3,'정타'],[2,'약한 타구']].map(([q,n])=>`<tr><td>${n}</td><td>${cellTxt(TABLE[q].F)}</td><td>${cellTxt(TABLE[q].N)}</td><td>${cellTxt(TABLE[q].G)}</td></tr>`).join('')}</tbody></table>`;
 render();
 
