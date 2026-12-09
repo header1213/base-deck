@@ -545,7 +545,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-15';
+const VER='2026.12.09-16';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1168,7 +1168,7 @@ function renderSetup(){
     <div class="btns"><button data-act="leave">나가기</button></div>`;
   }else if(SET.step==='pit'){
     const B=SET.b[SET.t];
-    h+=`<h1>${SET.mode==='ai'?'내':TEAM[SET.t]} 투수 · 구종 ${B.pit.length}개 <small class="muted">(3~4개)</small></h1><p class="lead">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요.</p>
+    h+=`<h1>${SET.mode==='ai'?'내':TEAM[SET.t]} 투수 · 구종 ${B.pit.length}/${NPIT}</h1><p class="lead">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요.</p>
     <div class="row">${PITCHERS.map((p,i)=>`<button class="chip2" data-act="bpp" data-v="${i}">${p.n}</button>`).join('')}</div>
     <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k)}</button>`}).join('')}</div>
     ${B.pit.length?`<h2 class="sub">구종 덱 · ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2><p class="lead">경기에서는 매 투구마다 이 덱에서 뽑은 4장 중 하나를 던져요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 그만큼 노리기 쉬워요.</p>
