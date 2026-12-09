@@ -290,7 +290,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 </ul>
 <h3>투수 체력</h3>
 <ul>
-<li>투수는 경기 시작 때 체력 12로 시작하고, 자기 팀 수비 차례가 다시 돌아올 때마다(공수 교대 후) 체력을 6 회복합니다(최대 12). 투구마다 1, 이전 공과 구속이 2단계 다르면 1을 더 씁니다.</li>
+<li>투수는 경기 시작 때 체력 12로 시작하고, 자기 팀 수비 차례가 다시 돌아올 때마다(공수 교대 후) 체력을 4 회복합니다(최대 12). 투구마다 1, 이전 공과 구속이 2단계 다르면 1을 더 씁니다.</li>
 <li>7 이상 정상, 3~6 지침, 0~2 한계입니다. 지침이면 움직임이 2칸인 값만 1칸으로 줄어듭니다(1칸은 그대로). 한계면 여기에 더해, 타자에게 이번에 던지지 않은 구종 하나가 예상 도착 후보에서 빠져서 보입니다.</li>
 <li>타석이 끝날 때마다(안타·아웃·볼넷 무관) 체력이 2 회복됩니다(최대 12).</li>
 <li>마운드 방문: 경기당 한 번. 투수 구종 덱 10장을 모두 다시 섞어 손패 4장을 새로 뽑습니다(다 쓴 구종도 되살아남). 그 타석의 이전 공 기록도 초기화되어 구속 보정이 처음부터 시작합니다.</li>
@@ -468,7 +468,7 @@ const inZ=(r,c)=>r>=2&&r<=4&&c>=2&&c<=4, inG=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
 // 스윙 위치: 중심은 그리드 안 어디든, 카드의 칸(진한·연한) 하나라도 존에 걸치면 됨
 const swOk=(k,r,c)=>inG(r,c)&&CARDS[k].p.some((row,y)=>[...row].some((ch,x)=>ch!=='.'&&inZ(r+y-1,c+x-1)));
 // ── 체력: 경기 시작 때 STA_MAX, 다시 마운드에 오를 때마다 REST 회복. 7 이상 정상, 3~6 지침, 0~2 한계
-const STA_MAX=12, REST=6;
+const STA_MAX=12, REST=4;
 // 마운드 방문: 구종 덱 전체를 다시 섞고 손패 4장을 새로 뽑음
 function doVisit(t){G.visit[t]=0;initP(t);pDraw(t);G.prev=null;G.msg=`${TEAM[t]} 마운드 방문 · 구종 덱을 다시 섞음`}
 const stgOf=s=>s>=7?0:s>=3?1:2, STG=['정상','지침','한계'];
@@ -538,7 +538,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===0;
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.09-11';
+const VER='2026.12.09-12';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
