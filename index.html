@@ -688,7 +688,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-40';
+const VER='2026.12.09-41';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1051,7 +1051,7 @@ function sceneDef(df,t){
     if(k===fd.who){const n=hd(st,fd.pos),f=vf(n);p=lerp(wp(st),wp(fd.pos),f);if(n&&f>0&&f<1)run=t*Math.PI*1.5;
       // 송구 준비 동작: 공을 잡은 뒤 던지기 전까지 던질 쪽으로 한두 걸음 내딛으며 팔을 뒤로 뺌(판정 시각은 그대로)
       const w0=fd.t,w1=fd.caught?fd.t+TAG_HOLD:fd.tt,th=TH.find(x=>x.who===k&&!x.self);
-      if(th&&w1-w0>.2&&t>=w0&&t<w1+.15){const g=Math.min(1,(t-w0)/(w1-w0));p=lerp(wp(fd.pos),wp(BASES[th.b%4]),.07*g);wind=g;if(g<1)run=t*Math.PI*2}}
+      if(th&&w1-w0>.2&&t>=w0&&t<w1+.15){const g=Math.min(1,(t-w0)/(w1-w0));p=lerp(wp(fd.pos),wp(BASES[th.b%4]),.07*g);wind=g;run=null}}
     // 커버하러 가는 수비수
     for(const th of TH)if(th.cov&&th.cov.k===k){const n=hd(st,BASES[th.b%4]);if(n){const f=vf(n);p=lerp(wp(st),near(BASES[th.b%4]),f);if(f>0&&f<1)run=t*Math.PI*1.5+2}}
     // 공을 들고 직접 뛰는 수비수
