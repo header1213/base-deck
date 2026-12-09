@@ -105,6 +105,7 @@ button:disabled{opacity:.4;cursor:default}
 .c.no{opacity:.2;cursor:not-allowed}
 .stage.bat{touch-action:none;cursor:grab}.grid.dragging{cursor:grabbing}
 .c.L::after,.c.D::after{content:"";position:absolute;inset:0;background:var(--gold);opacity:.42;pointer-events:none}.c.D::after{opacity:.9}
+.c span i{font-style:normal;padding:0 2px;border-radius:3px}.c span i.up{background:#2f9e55;color:#fff}.c span i.dn{background:#c8352b;color:#fff}
 .c span{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;line-height:1;font-size:10px;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000}
 .pv{z-index:1;inset:10%;border:2px dashed var(--blue)}
 .g{z-index:2;inset:6%;border:1.5px dashed #fff;background:rgba(0,0,0,.45)}
@@ -184,6 +185,7 @@ button:disabled{opacity:.4;cursor:default}
 .tick{position:absolute;left:3%;top:11.2%;font-size:13px;color:#dfe7f2;background:rgba(8,14,26,.75);padding:2px 8px;border-radius:8px}
 .hand{position:absolute;left:0;right:0;bottom:0;height:24%;z-index:10}
 .hc{position:absolute;left:50%;bottom:-7%;width:21%;margin-left:-10.5%;aspect-ratio:5/7;padding:6px 3px;border-radius:10px;border:1px solid #cbbf9a;background:linear-gradient(#fbf8ef,#ece3cc);color:#1b1600;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:12px;line-height:1.2;box-shadow:0 6px 14px rgba(0,0,0,.45);transform:translateX(var(--x)) translateY(var(--y)) rotate(var(--r));transform-origin:50% 130%;transition:transform .15s}
+.hc .sb{position:absolute;left:4%;right:4%;top:-1.35em;white-space:nowrap;overflow:hidden;font-style:normal;font-size:.78em;font-weight:700;line-height:1.2;padding:2px 3px;border-radius:6px;color:#fff;text-align:center}.hc .sb.bad{background:#c8352b}.hc .sb.good{background:#2f9e55}
 .hc small{font-size:10px;color:#5a5340}
 .hc .mini{background:#1c2c48}
 .hc.on{transform:translateX(var(--x)) translateY(calc(var(--y) - 26px)) rotate(var(--r));outline:3px solid var(--gold);outline-offset:1px}
@@ -240,6 +242,8 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
         <p><i style="border:2px dashed var(--blue)"></i>이전 공이 보인 위치 (겹치면 파랗게)</p>
         <p><i style="background:var(--ball)"></i>목표 · 실제 도착</p>
         <p><i style="background:var(--gold);border-radius:3px"></i>스윙 카드의 진한 칸 / 연한 칸</p>
+        <p><i style="background:#2f9e55;border-radius:3px"></i>이전 공과 같은 칸 · 같은 구속: 타자 +1</p>
+        <p><i style="background:#c8352b;border-radius:3px"></i>이전 공과 같은 칸 · 구속 2단계 차이: 맞혀도 파울</p>
       </div>
       <div class="resov" id="resov" hidden></div>
       <div class="grid" id="grid" aria-label="투구판"></div>
@@ -259,7 +263,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 <div id="rulesSrc" hidden>
 <h3>한 타석의 흐름</h3>
 <ul>
-<li>투수는 구종 하나와 7×7 그리드에서 타자에게 보일 출발 칸을 고릅니다. 실제 도착 칸은 출발 칸에 구종의 움직임을 더한 곳입니다. 가운데 3×3이 스트라이크 존, 바깥 두 줄이 볼 존입니다. 도착 칸이 그리드 밖으로 나가는 출발 칸만 막힙니다.</li>
+<li>투수는 구종 카드를 고르고, 7×7 그리드에서 타자에게 보일 출발 칸을 화면을 밀어 정한 뒤 화면을 탭해 던집니다(키보드는 방향키·Enter). 실제 도착 칸은 출발 칸에 구종의 움직임을 더한 곳입니다. 가운데 3×3이 스트라이크 존, 바깥 두 줄이 볼 존입니다. 도착 칸이 그리드 밖으로 나가는 출발 칸만 막힙니다.</li>
 <li>타자에게는 실제 도착 칸에서 구종만큼 떨어진 칸이 보입니다. 투수 구종은 공개 정보라서 구종별 예상 도착 위치를 점선 원으로 보여줍니다.</li>
 <li>타자는 스윙 덱에서 3장을 들고 시작하고, 매 공마다 1장을 뽑습니다. 카드를 고르면 투구판 가운데에 놓이고, 화면을 밀어 옮긴 뒤 화면을 탭하면 스윙합니다. 카드를 끌어 화면 위쪽으로 던지면 기다리기(그 카드를 버림)이고, 그러면 다음 공에서는 카드를 뽑지 않습니다(손패가 비었으면 뽑습니다). 키보드는 방향키로 옮기고 Enter로 스윙, Delete로 기다리기입니다.</li>
 <li>카드의 칸(진한·연한) 하나라도 스트라이크 존에 걸치면 어디든 놓을 수 있습니다. 그래서 존에서 한 칸 벗어난 공은 진한 칸으로도 칠 수 있고, 아예 못 치게 하려면 두 칸 벗어나게 던져야 합니다.</li>
@@ -519,7 +523,7 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.09-2';
+const VER='2026.12.09-4';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -684,7 +688,7 @@ function applyCall(call,R){
           else{const c=cl(b);end=c&&c.safe&&b.fin===1?'내야 안타':`${dn} ${[,'안타','2루타','3루타','그라운드 홈런'][b.fin]}`}
         }
       }
-      R.def.ev=ev;R.def.three=G.outs>=3;
+      R.def.ev=ev;R.def.three=G.outs>=3;R.def.fin=R.def.three&&G.inning>=G.inn&&(G.half===1||G.score[1]>G.score[0]);
     }
   }
   R.end=end;
@@ -813,7 +817,7 @@ function stadium(c,id='g'){
   }
   // 파울 라인과 베이스 경로
   const H=wp(BASES[0]);
-  for(const e of [[0,0],[5,5]]){const E=wp(e);s+=`<line x1="${f1(P3(H[0],H[1],0,c)[0])}" y1="${f1(P3(H[0],H[1],0,c)[1])}" x2="${f1(P3(E[0]+(E[0]<0?-.4:.4),E[1]+.23,0,c)[0])}" y2="${f1(P3(E[0]+(E[0]<0?-.4:.4),E[1]+.23,0,c)[1])}" stroke="#f4f7f0" stroke-width="1.6" opacity=".85"/>`}
+  for(const e of [[0,0],[FS,FS]]){const E=wp(e);s+=`<line x1="${f1(P3(H[0],H[1],0,c)[0])}" y1="${f1(P3(H[0],H[1],0,c)[1])}" x2="${f1(P3(E[0]+(E[0]<0?-.4:.4),E[1]+.23,0,c)[0])}" y2="${f1(P3(E[0]+(E[0]<0?-.4:.4),E[1]+.23,0,c)[1])}" stroke="#f4f7f0" stroke-width="1.6" opacity=".85"/>`}
   s+=`<polyline points="${[0,1,2,3,0].map(i=>pp(P3(...wp(BASES[i]),0,c))).join(' ')}" fill="none" stroke="#f4f7f0" stroke-opacity=".35" stroke-width="1.2"/>`;
   const M=wp([8,2]),m=P3(M[0],M[1],0,c);s+=`<ellipse cx="${f1(m[0])}" cy="${f1(m[1])}" rx="${f1(m[2]*.32)}" ry="${f1(m[2]*.1)}" fill="#d6a573"/>`;
   BASES.forEach((b,i)=>{if(!i&&c===CAMS.bat)return;const[X,Z]=wp(b),d=.13;s+=poly(i?[[X,Z+d],[X+d,Z],[X,Z-d],[X-d,Z]]:[[X-d,Z+.06],[X+d,Z+.06],[X+d,Z-.04],[X,Z-.12],[X-d,Z-.04]],c,`fill="#fbfbf7" stroke="#9aa" stroke-width=".6"`)});
@@ -897,7 +901,10 @@ function renderGrid(){
   if(ph==='pitch'&&G.draft.pk&&G.draft.r!=null){tgt=G.draft;sh=shownOf(G.draft)}
   if(ph==='bat'){
     sh=shownOf(G.pend);if(G.mode==='online'&&human(pt()))tgt=G.pend; // 내가 던진 공은 내 화면에만 도착 칸 표시
-    for(const o of ghostsOf(G.pend))if(inG(o.r,o.c))(gh[o.r+','+o.c]=gh[o.r+','+o.c]||[]).push(PITCHES[o.k].ab);
+    // 이전 공과 같은 칸에서 보이면 구속 차이로 득실: 같은 구속 → 타자 +1(초록), 2단계 차이 → 맞혀도 파울(빨강)
+    const ps=G.prev&&G.prev.s,samePos=ps&&ps.r===sh.r&&ps.c===sh.c,pt0=G.prev&&PITCHES[G.prev.pk].t;
+    for(const o of ghostsOf(G.pend))if(inG(o.r,o.c)){const dt=samePos?Math.abs(PITCHES[o.k].t-pt0):1;
+      (gh[o.r+','+o.c]=gh[o.r+','+o.c]||[]).push(dt===0?`<i class="up">${PITCHES[o.k].ab}</i>`:dt===2?`<i class="dn">${PITCHES[o.k].ab}</i>`:PITCHES[o.k].ab)}
     if(G.sel.ci!=null&&G.sel.r!=null)card={k:G.bs.hand[G.sel.ci],r:G.sel.r,c:G.sel.c};
   }
   if(ph==='result'){sh=shownOf(G.pend);arr=G.pend;if(G.res.a.type==='swing')card={k:G.res.ck,r:G.res.a.r,c:G.res.a.c}}
@@ -927,7 +934,9 @@ const pitchCard=(k,e)=>{const P=PITCHES[k],m=e||P,ch=e&&(e.up!==P.up||e.arm!==P.
 const swingCard=k=>`${mini(k,'calc(15px * var(--k))')}<b>${CARDS[k].n}</b>`;
 function renderHand(){
   let cards=[];
-  if(G.phase==='pitch'&&human(pt()))cards=G.pc[pt()].hand.map((k,i)=>({a:'pk',v:i,on:G.draft.pi===i,h:pitchCard(k,mvOf(k))}));
+  if(G.phase==='pitch'&&human(pt())){const pv=G.prev&&PITCHES[G.prev.pk].t;
+    cards=G.pc[pt()].hand.map((k,i)=>{const dt=G.prev?Math.abs(PITCHES[k].t-pv):1;
+      return{a:'pk',v:i,on:G.draft.pi===i,h:pitchCard(k,mvOf(k))+(dt===0?'<em class="sb bad">같은 칸: 타자+1</em>':dt===2?'<em class="sb good">같은 칸: 파울</em>':'')}})}
   else if(G.phase==='bat'&&human(bt()))cards=G.bs.hand.map((k,i)=>({a:'card',v:i,on:G.sel.ci===i,h:swingCard(k)}));
   const n=cards.length;
   $('hand').innerHTML=cards.map((x,i)=>{const o=i-(n-1)/2;return`<button class="hc${x.on?' on':''}" data-act="${x.a}" data-v="${x.v}" style="--x:${(o*64).toFixed(0)}%;--y:${(o*o*5).toFixed(0)}px;--r:${(o*6).toFixed(1)}deg;z-index:${x.on?9:i+1}">${x.h}</button>`}).join('');
@@ -968,10 +977,10 @@ function renderAct(){
     const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk):0;
     if(!M.pick){h=`<p class="hint"><b>이번 타석 미션을 고르세요</b> (타자에게 공개)</p><div class="mchoice">${M.offer.map(k=>`<button data-act="mis" data-v="${k}"><b>${MISSIONS[k].n}</b>${MISSIONS[k].d} → ${MISSIONS[k].rw}</button>`).join('')}</div>`}
     else{
-      const tip=!d.pk?'구종 카드를 고르세요':d.r==null?'타자에게 보일 출발 칸을 누르세요':tunnel(d).t;
+      const tip=!d.pk?'구종 카드를 고르세요':`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${G.prev?'<br><small>카드 위 표시: 직전 공과 같은 칸에 보일 때 (파울은 체력 −2)</small>':''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
       ${G.mo[pt()]>=MO_MAX?`<div class="spmini"><span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}</div>`:''}
-      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<button class="pri" data-act="throw"${d.pk&&d.r!=null?'':' disabled'}>투구</button>${infoBtn}</div>`;
+      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<span style="flex:1"></span>${infoBtn}</div>`;
     }
   }else if(G.phase==='bat'){
     const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c,pd=G.pend;
@@ -1020,7 +1029,7 @@ function cutin(t,name,desc,done){const el=$('cut');if(reduced()){done&&done();re
   clearTimeout(cutT);cutT=setTimeout(()=>{el.hidden=true;done&&done()},1150)}const TICK_MS=325;
 let outT_=null;
 function outStamp(sub,three,big='아웃!'){const el=$('outst');if(reduced())return;
-  el.innerHTML=`<div class="fl"></div><div class="rg"></div><b class="${big.length>4?'lg':''}">${big}</b>${sub?`<span>${sub}</span>`:''}${three?'<em>3아웃 · 공수 교대</em>':''}`;el.classList.toggle('three',!!three);el.hidden=false;el.classList.remove('bye');
+  el.innerHTML=`<div class="fl"></div><div class="rg"></div><b class="${big.length>4?'lg':''}">${big}</b>${sub?`<span>${sub}</span>`:''}${three?`<em>${three}</em>`:''}`;el.classList.toggle('three',!!three);el.hidden=false;el.classList.remove('bye');
   const st=$('stage');st.classList.remove('punch','shake');void st.offsetWidth;st.classList.add('punch');
   clearTimeout(outT_);outT_=setTimeout(()=>{el.classList.add('bye');outT_=setTimeout(()=>{el.hidden=true;el.innerHTML=''},300)},1050)}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1039,7 +1048,7 @@ function playField(df){
   const F=FIELD[df.fd.who][0],stamps=[];
   if(df.fd.caught)stamps.push({T:tf,big:'아웃!',sub:`${F} ${df.tr==='N'?'직선타':'플라이'} 아웃`});
   if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:Math.max(x.arr,o.T)+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
-  if(stamps.length)stamps[stamps.length-1].three=df.three;
+  if(stamps.length)stamps[stamps.length-1].three=df.three?(df.fin?'경기 종료':'3아웃 · 공수 교대'):'';
   let si=0;const stampDue=tt=>{while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big)}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
@@ -1244,7 +1253,7 @@ document.addEventListener('click',e=>{
   if(a==='info'){UI.sheet=v||(G.phase==='result'?'res':'pit');return renderInfo()}
   if(a==='sheetx'){UI.sheet=null;return renderInfo()}
   if(a==='tab'){UI.sheet=v;return renderInfo()}
-  if(a==='pk'){G.draft.pi=+v;G.draft.pk=G.pc[pt()].hand[+v];redraft()}
+  if(a==='pk'){const d=G.draft;d.pi=+v;d.pk=G.pc[pt()].hand[+v];d.e=effFor(d.pk,curStg(),d.sp);if(d.sr==null||!validS(d.sr,d.sc,d.e)){d.sr=3;d.sc=3;if(!validS(3,3,d.e)){d.sr=3-d.e.up;d.sc=3-d.e.arm}}redraft()}
   else if(a==='mis')return act({t:'mis',v})
   else if(a==='psp'){G.draft.sp=G.draft.sp===v?null:v;redraft()}
   else if(a==='bsp')return act({t:'bsp',v})
@@ -1261,25 +1270,30 @@ document.addEventListener('click',e=>{
 $('grid').addEventListener('click',e=>{
   const el=e.target.closest('.c[data-r]');if(!el||!G)return;
   const r=+el.dataset.r,c=+el.dataset.c;
-  if(G.phase==='pitch'&&human(pt())&&G.draft.pk&&validS(r,c,G.draft.e)){const d=G.draft,a=arrOf(r,c,d.e);d.sr=r;d.sc=c;d.r=a.r;d.c=a.c;render()}
 });
 // 스윙 카드 위치는 밀어서(스와이프) 옮김: 드래그한 거리만큼 칸 단위로 이동
 {let drag=null;const gridEl=$('grid');
- const canDrag=()=>G&&G.phase==='bat'&&human(bt())&&G.sel.ci!=null&&G.sel.r!=null;
- const moveTo=(r,c)=>{const k=G.bs.hand[G.sel.ci];r=Math.max(0,Math.min(N-1,r));c=Math.max(0,Math.min(N-1,c));
+ const pitching=()=>G&&G.phase==='pitch'&&human(pt())&&G.mis&&G.mis.pick&&G.draft.pk&&G.draft.sr!=null;
+ const canDrag=()=>pitching()||G&&G.phase==='bat'&&human(bt())&&G.sel.ci!=null&&G.sel.r!=null;
+ const cur=()=>G.phase==='pitch'?[G.draft.sr,G.draft.sc]:[G.sel.r,G.sel.c];
+ const fire=()=>{if(G.phase==='pitch'){const d=G.draft;if(d.pk&&d.r!=null)act({t:'pitch',pk:d.pk,r:d.r,c:d.c,sp:d.sp||null})}else act({t:'swing',ci:G.sel.ci,r:G.sel.r,c:G.sel.c})};
+ const moveTo=(r,c)=>{r=Math.max(0,Math.min(N-1,r));c=Math.max(0,Math.min(N-1,c));
+   if(G.phase==='pitch'){const d=G.draft;if(!validS(r,c,d.e)){if(validS(r,d.sc,d.e))c=d.sc;else if(validS(d.sr,c,d.e))r=d.sr;else return}
+     if(r!==d.sr||c!==d.sc){const a=arrOf(r,c,d.e);d.sr=r;d.sc=c;d.r=a.r;d.c=a.c;renderGrid();renderAct()}return}
+   const k=G.bs.hand[G.sel.ci];
    if(!swOk(k,r,c)){// 한 축만이라도 맞춰서 벽에 붙듯 멈추기
      if(swOk(k,r,G.sel.c))c=G.sel.c;else if(swOk(k,G.sel.r,c))r=G.sel.r;else return}
    if(r!==G.sel.r||c!==G.sel.c){G.sel.r=r;G.sel.c=c;renderGrid();renderAct()}};
  const stageEl=$('stage');
  stageEl.addEventListener('pointerdown',e=>{if(!canDrag()||e.target.closest('button,.hand,.hud,.legend'))return;
-   const cell=gridEl.firstElementChild.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,r:G.sel.r,c:G.sel.c,w:cell.width+2,id:e.pointerId};
+   const cell=gridEl.firstElementChild.getBoundingClientRect();const[r0,c0]=cur();drag={x:e.clientX,y:e.clientY,r:r0,c:c0,w:cell.width+2,id:e.pointerId};
    drag.t0=performance.now();drag.moved=false;stageEl.setPointerCapture(e.pointerId);gridEl.classList.add('dragging')});
  stageEl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;
    moveTo(drag.r+Math.round((e.clientY-drag.y)/drag.w),drag.c+Math.round((e.clientX-drag.x)/drag.w))});
  // 밀지 않고 짧게 탭하면 스윙
  const up=e=>{if(drag&&e.pointerId===drag.id){const tap=!drag.moved&&performance.now()-drag.t0<500&&e.type==='pointerup';drag=null;gridEl.classList.remove('dragging');
-   if(tap&&canDrag())act({t:'swing',ci:G.sel.ci,r:G.sel.r,c:G.sel.c})}};
+   if(tap&&canDrag())fire()}};
  stageEl.addEventListener('pointerup',up);stageEl.addEventListener('pointercancel',up);
  // 카드를 끌어 화면 위쪽으로 던지면 기다리기(그 카드 버림)
  let cd=null,eatClick=false;const handEl=$('hand');
@@ -1293,11 +1307,11 @@ $('grid').addEventListener('click',e=>{
    if(e.type==='pointerup'&&dy<-c.thr&&G&&G.phase==='bat')act({t:'take',ci:c.ci});else{c.b.classList.remove('drag');c.b.style.translate=''}};
  handEl.addEventListener('pointerup',cup);handEl.addEventListener('pointercancel',cup);
  document.addEventListener('click',e=>{if(eatClick){e.stopPropagation();e.preventDefault();eatClick=false}},true);
- document.addEventListener('keydown',e=>{if(!G||G.phase!=='bat'||!human(bt()))return;
-   if(e.key==='Enter'&&canDrag()){e.preventDefault();return act({t:'swing',ci:G.sel.ci,r:G.sel.r,c:G.sel.c})}
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&canDrag()){e.preventDefault();return fire()}
+   if(!G||G.phase!=='bat'||!human(bt()))return;
    if((e.key==='Backspace'||e.key==='Delete')&&G.sel.ci!=null){e.preventDefault();return act({t:'take',ci:G.sel.ci})}});
  $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){UI.sheet=null;renderInfo()}});
- document.addEventListener('keydown',e=>{if(!canDrag())return;const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!d)return;e.preventDefault();moveTo(G.sel.r+d[0],G.sel.c+d[1])});
+ document.addEventListener('keydown',e=>{if(!canDrag())return;const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!d)return;e.preventDefault();const[r0,c0]=cur();moveTo(r0+d[0],c0+d[1])});
 }
 // 무대 크기 비율(--k)
 {const st=$('stage'),fit=()=>{const w=st.clientWidth;if(w)st.style.setProperty('--k',Math.max(.5,Math.min(1.35,w/390)).toFixed(3))};new ResizeObserver(fit).observe(st);fit()}
