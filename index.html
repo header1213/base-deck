@@ -500,6 +500,8 @@ function misHit(key,pk,r,c,e){
 }
 function commitPitch(pk,r,c,sp){
   const t=pt(),stg=curStg(),poss=possible(t),un=poss.filter(k=>k!==pk),e=effFor(pk,stg,sp);
+  // 타자가 스윙하기 전까지 보여줄 '던지기 전' 투수 상태
+  G.pv={sta:G.sta[t],disc:G.pc[t].disc.slice(),hand:G.pc[t].hand.length,done:!!(G.mis&&G.mis.done)};
   G.pend={pk,r,c,e,stg,poss,hide:stg>=2&&un.length?un[rnd()*un.length|0]:null,cost:pitchCost(pk),sp:sp||null,pow:sp==='win'?2:0};
   const hd_=G.pc[t].hand,i=hd_.indexOf(pk);if(i>=0)G.pc[t].disc.push(hd_.splice(i,1)[0]);
   G.sta[t]=Math.max(0,G.sta[t]-G.pend.cost);
@@ -533,7 +535,10 @@ let rnd=Math.random;
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const bt=()=>G.half, pt=()=>1-G.half;
 const human=t=>G.mode==='online'?t===NET.me:t===0;
-const VER='2026.12.09-9';
+// 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
+const hideP=()=>G&&G.phase==='bat'&&G.pv&&!human(pt());
+const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
+const VER='2026.12.09-10';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 function newGame(mode,inn,B,seed){
@@ -964,7 +969,7 @@ function renderHud(){
   <div class="inn"><b>${G.inning}</b><span class="tb" aria-label="${G.half?'말':'초'}">${G.half?'▼':'▲'}</span></div>
   <div class="cnt"><div><em>B</em>${dots(G.balls,3,'b')}</div><div><em>S</em>${dots(G.strikes,2,'s')}</div><div><em>O</em>${dots(G.outs,2,'o')}</div></div>
   <svg class="dia" viewBox="0 0 40 30" role="img" aria-label="주자 상황">${base(20,7,G.bases[1])}${base(8,18,G.bases[2])}${base(32,18,G.bases[0])}</svg>`;
-  const sv=G.sta[pt()],sg=stgOf(sv);
+  const sv=seenSta(),sg=stgOf(sv);
   $('sta').innerHTML=`<span>${TEAM[pt()]} 투수</span><i><b style="width:${sv/STA_MAX*100}%" class="s${sg}"></b></i><span class="s${sg}t">${sv} · ${STG[sg]}</span>`;
   const act=G.over?'경기 종료':G.phase==='pitch'?`${TEAM[pt()]} 투구`:G.phase==='bat'?`${TEAM[bt()]} 타격`:'판정';
   $('tag').innerHTML=`<b>${act}</b> · ${TEAM[bt()]} ${(G.li[bt()]%9)+1}번 타자${G.msg?` · ${G.msg}`:''}`;
@@ -974,8 +979,8 @@ function renderHud(){
 function renderMis(){
   const el=$('mistag'),M=G.mis;
   if(G.over||!M||!M.pick){el.hidden=true;return}
-  const X=MISSIONS[M.pick];el.hidden=false;el.classList.toggle('done',!!M.done);
-  el.innerHTML=`<b>${M.done?'미션 달성':'투수 미션'}</b> · ${X.n}<br>${X.d} → ${X.rw}`;
+  const X=MISSIONS[M.pick],dn=hideP()?G.pv.done:!!M.done;el.hidden=false;el.classList.toggle('done',dn);
+  el.innerHTML=`<b>${dn?'미션 달성':'투수 미션'}</b> · ${X.n}<br>${X.d} → ${X.rw}`;
 }
 // ── 아래 조작줄: 꼭 필요한 말만
 const infoBtn='<button class="infobtn" data-act="info">정보</button>';
@@ -1034,7 +1039,7 @@ function deckBox(){
   const b=G.bs,cnt=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{}),x=cnt(b.disc),all=G.deck[bt()];
   return`<table><thead><tr><th>카드</th><th>모양</th><th class="n">최초</th><th class="n">사용·버림</th></tr></thead><tbody>${Object.keys(all).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,8)}</td><td class="n">${all[k]}</td><td class="n">${x[k]||0}</td></tr>`).join('')}</tbody></table><p class="muted">덱 ${b.draw.length}장 · 손패 ${b.hand.length}장. 남은 카드 구성은 비공개.</p>`;
 }
-const repBox=()=>{const t=pt(),stg=G.phase==='pitch'?curStg():G.pend?G.pend.stg:curStg(),pc=G.pc[t],used=k=>pc.disc.filter(x=>x===k).length;return`<p class="muted">체력 ${G.sta[t]}/${STA_MAX} · ${STG[curStg()]} · 마운드 방문 ${G.visit[t]?'남음':'사용함'} · 투수 덱 ${pc.draw.length}장, 손패 ${pc.hand.length}장</p><table><thead><tr><th>구종</th><th>구속</th><th>움직임</th><th class="n">최초</th><th class="n">사용</th></tr></thead><tbody>${G.pit[t].map(k=>{const e=effMv(k,stg),P=PITCHES[k],ch=e.up!==P.up||e.arm!==P.arm,u=used(k),out=u>=G.pdeck[t][k];return`<tr${out?' class="gone"':''}><td>${P.n}${out?' <span class="muted">(소진)</span>':''}</td><td>${SPD[P.t]}</td><td>${mv(e)}${ch?` <span class="muted">(원래 ${mv(P)})</span>`:''}</td><td class="n">${G.pdeck[t][k]}</td><td class="n">${u}</td></tr>`}).join('')}</tbody></table><p class="muted">소진된 구종은 다시 섞일 때까지 던질 수 없어서 후보 칸에서도 빠져요.</p>`};
+const repBox=()=>{const t=pt(),hp=hideP(),sta=seenSta(),stg=G.phase==='pitch'?curStg():G.pend?G.pend.stg:curStg(),pc=G.pc[t],dsc=hp?G.pv.disc:pc.disc,used=k=>dsc.filter(x=>x===k).length;return`<p class="muted">체력 ${sta}/${STA_MAX} · ${STG[stgOf(sta)]} · 마운드 방문 ${G.visit[t]?'남음':'사용함'} · 투수 덱 ${pc.draw.length}장, 손패 ${hp?G.pv.hand:pc.hand.length}장</p><table><thead><tr><th>구종</th><th>구속</th><th>움직임</th><th class="n">최초</th><th class="n">사용</th></tr></thead><tbody>${G.pit[t].map(k=>{const e=effMv(k,stg),P=PITCHES[k],ch=e.up!==P.up||e.arm!==P.arm,u=used(k),out=u>=G.pdeck[t][k];return`<tr${out?' class="gone"':''}><td>${P.n}${out?' <span class="muted">(소진)</span>':''}</td><td>${SPD[P.t]}</td><td>${mv(e)}${ch?` <span class="muted">(원래 ${mv(P)})</span>`:''}</td><td class="n">${G.pdeck[t][k]}</td><td class="n">${u}</td></tr>`}).join('')}</tbody></table><p class="muted">소진된 구종은 다시 섞일 때까지 던질 수 없어서 후보 칸에서도 빠져요.</p>`};
 const logBox=()=>G.log.length?`<table><tbody>${G.log.map((l,i)=>`<tr><td>${i+1}구</td><td>${PITCHES[l.pk].n}</td><td>${height(l.r)} ${inZ(l.r,l.c)?'존':'볼'}</td><td>${l.txt}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 없어요.</p>';
 
 let animT=null,fxT=null,cutT=null;
