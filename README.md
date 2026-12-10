@@ -32,6 +32,7 @@ js/                 순서대로 불러오는 일반 스크립트(전역 스코�
   net.js            실시간 대전 연결(Claude 안: room, 밖: PeerJS)
   main.js           render() 진입점, 전역 이벤트·제스처, 초기화
 fonts/              이사만루(GongGothic), G마켓 산스 woff
+assets/             로고(logo.png)·앱 아이콘(icon-1024.png)과 그 원본 SVG(logo-src.html)
 tools/
   smoke.py          AI와 한 경기 자동 진행 스모크 테스트(playwright)
   sim/outcomes.js   타구 종류별 아웃/단타/2루타/병살 확률 계산(node)
