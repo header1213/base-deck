@@ -36,13 +36,14 @@ svg{display:block}
 </defs></svg>
 
 <!-- 1) 대표 로고: 심볼 + 아래가 넓은 사다리꼴(원근) 글자 -->
-<div id="logo" style="display:flex;align-items:center;gap:10px;width:1560px;height:600px;padding:0 30px;box-sizing:border-box">
-  <svg width="390" height="440" viewBox="0 0 300 340"><use href="#sym"/></svg>
-  <svg id="word" width="1080" height="540" viewBox="0 0 1080 540" style="transform:perspective(1500px) rotateX(26deg) scale(1.08);transform-origin:50% 100%">
+<div id="logo" style="display:flex;align-items:center;gap:10px;padding:40px;width:max-content">
+  <svg id="symL" width="390" height="440" viewBox="0 0 300 340"><use href="#sym"/></svg>
+  <svg id="word" width="1100" height="560" viewBox="0 0 1100 560" style="transform:perspective(2200px) rotateX(20deg);transform-origin:50% 100%">
     <defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="0" flood-color="#04306a" flood-opacity=".9"/></filter></defs>
-    <g font-family="Isamanru" font-weight="700" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" filter="url(#sh)">
-      <text x="540" y="225" font-size="200" fill="#074CA1" stroke="#ffffff" stroke-width="22" letter-spacing="8">BASE</text>
-      <text x="540" y="490" font-size="270" fill="#EA0029" stroke="#ffffff" stroke-width="24" letter-spacing="6">DECK</text>
+    <!-- 두 줄을 같은 폭으로 맞춰 한 덩어리 직사각형 → 원근으로 좌우 변이 매끄러운 사다리꼴 -->
+    <g font-family="Isamanru" font-weight="700" paint-order="stroke" stroke-linejoin="round" filter="url(#sh)">
+      <text x="50" y="235" font-size="215" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="#074CA1" stroke="#ffffff" stroke-width="22">BASE</text>
+      <text x="50" y="505" font-size="270" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="#EA0029" stroke="#ffffff" stroke-width="24">DECK</text>
     </g>
   </svg>
 </div>
