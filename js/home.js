@@ -155,11 +155,11 @@ function setupAct(a,v,ev,el){
   else if(a==='tab'){SET.tab=v;SET.modal=null;SET.info=null;SET.msg='';scrollTo(0,0)}
   else if(a==='mispanel')SET.modal='mis';
   else if(a==='modepanel')SET.modal='mode';
-  else if(a==='online'){SET.mode='online';SET.modal='mode'}
-  else if(a==='mode'){SET.mode=v;SET.msg=''}
+  else if(a==='online'){SET.mode='online';SET.modal='mode';saveSet()}
+  else if(a==='mode'){SET.mode=v;SET.msg='';saveSet()}
   else if(a==='rules')SET.rules=!SET.rules;
-  else if(a==='inn')SET.inn=+v;
-  else if(a==='side')SET.side=v;
+  else if(a==='inn'){SET.inn=+v;saveSet()}
+  else if(a==='side'){SET.side=v;saveSet()}
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
   else if(a==='phand'){P.hand=v;saveMy()}

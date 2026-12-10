@@ -5,15 +5,15 @@
 <link rel="icon" href="assets/icon-1024.png"><link rel="apple-touch-icon" href="assets/icon-1024.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/fonts.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/base.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/ui.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/layout.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/home.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/effects.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/game.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.10-13">
-<link rel="stylesheet" href="css/scale.css?v=2026.12.10-13">
+<link rel="stylesheet" href="css/fonts.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/base.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/ui.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/layout.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/home.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/effects.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/game.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.10-14">
+<link rel="stylesheet" href="css/scale.css?v=2026.12.10-14">
 </head><body>
 
 <main class="setup" id="setup"></main>
@@ -73,7 +73,7 @@
 <ul>
 <li>투수는 경기 시작 때 체력 12로 시작하고, 자기 팀 수비 차례가 다시 돌아올 때마다(공수 교대 후) 체력을 4 회복합니다(최대 12). 투구마다 1, 이전 공과 구속이 2단계 다르면 1을 더 씁니다.</li>
 <li>7 이상 정상, 3~6 지침, 0~2 한계입니다. 지침이면 움직임이 2칸인 값만 1칸으로 줄어듭니다(1칸은 그대로). 한계면 여기에 더해, 타자에게 이번에 던지지 않은 구종 하나가 예상 도착 후보에서 빠져서 보입니다.</li>
-<li>타석이 끝날 때마다(안타·아웃·볼넷 무관) 체력이 2 회복됩니다(최대 12).</li>
+<li>타석이 타자 아웃으로 끝나면 체력이 3 회복되고, 병살이면 5 회복됩니다(최대 12). 안타·볼넷 등으로 출루하면 회복하지 않아요. 견제사는 회복에 들어가지 않습니다.</li>
 <li>마운드 방문: 경기당 한 번. 투수 구종 덱 10장을 모두 다시 섞어 손패 4장을 새로 뽑습니다(다 쓴 구종도 되살아남). 그 타석의 이전 공 기록도 초기화되어 구속 보정이 처음부터 시작합니다.</li>
 </ul>
 <h3>투수 덱과 미션</h3>
@@ -102,7 +102,7 @@
 <li>공을 잡은 수비수는 베이스를 직접 밟거나, 커버 들어온 수비수에게 던집니다. 베이스 담당이 공을 잡으러 갔으면 가장 가까운 다른 내야수가 커버합니다.</li>
 <li>땅볼·안타: 주자는 공보다 먼저 닿을 수 있는 가장 먼 베이스까지 갑니다. 포스 상태의 주자가 늦으면 수비는 가장 앞선 주자를 잡고, 가능하면 이어서 병살을 노립니다.</li>
 <li>주자는 평소 다음 베이스 쪽으로 1칸 리드하고 있어서 안타·땅볼 때 그만큼 먼저 도착합니다.</li>
-<li>견제: 주자가 있을 때 투수는 손패 한 장을 버리고 견제할 수 있습니다. 버린 카드는 타자에게 공개되고, 그 공에는 주자 리드가 없어집니다. 5% 확률로 1루 주자(없으면 2루, 그다음 3루 주자)를 견제사로 잡습니다. 버린 만큼 손패는 그 이닝이 끝날 때까지 1장 줄어듭니다.</li>
+<li>견제: 주자가 있을 때 투수는 손패 한 장을 위로 끌어 던져 버리고 견제할 수 있습니다(타자의 기다리기와 같은 방식). 버린 카드는 타자에게 공개되고, 그 공에는 주자 리드가 없어집니다. 5% 확률로 1루 주자(없으면 2루, 그다음 3루 주자)를 견제사로 잡습니다. 버린 만큼 손패는 그 이닝이 끝날 때까지 1장 줄어듭니다.</li>
 <li>잡힌 뜬공: 주자는 잡힌 뒤 태그업해 다음 베이스에 공보다 먼저 닿을 수 있을 때만 진루합니다.</li>
 <li>공과 주자가 동시에 도착하면 클로스 플레이입니다. 30% 확률로 세이프, 나머지는 아웃입니다.</li>
 <li>포스 아웃으로 3아웃이 되면 그 플레이의 득점은 인정되지 않습니다.</li>
@@ -112,15 +112,15 @@
 <h3>판정표</h3><div class="scroll" id="rTab"></div>
 </div>
 <div class="curtain" id="curtain" role="dialog" aria-modal="true"></div>
-<script src="js/data.js?v=2026.12.10-13"></script>
-<script src="js/defense.js?v=2026.12.10-13"></script>
-<script src="js/rules.js?v=2026.12.10-13"></script>
-<script src="js/ai.js?v=2026.12.10-13"></script>
-<script src="js/actions.js?v=2026.12.10-13"></script>
-<script src="js/scene.js?v=2026.12.10-13"></script>
-<script src="js/ui-game.js?v=2026.12.10-13"></script>
-<script src="js/team.js?v=2026.12.10-13"></script>
-<script src="js/home.js?v=2026.12.10-13"></script>
-<script src="js/net.js?v=2026.12.10-13"></script>
-<script src="js/main.js?v=2026.12.10-13"></script>
+<script src="js/data.js?v=2026.12.10-14"></script>
+<script src="js/defense.js?v=2026.12.10-14"></script>
+<script src="js/rules.js?v=2026.12.10-14"></script>
+<script src="js/ai.js?v=2026.12.10-14"></script>
+<script src="js/actions.js?v=2026.12.10-14"></script>
+<script src="js/scene.js?v=2026.12.10-14"></script>
+<script src="js/ui-game.js?v=2026.12.10-14"></script>
+<script src="js/team.js?v=2026.12.10-14"></script>
+<script src="js/home.js?v=2026.12.10-14"></script>
+<script src="js/net.js?v=2026.12.10-14"></script>
+<script src="js/main.js?v=2026.12.10-14"></script>
 </body></html>

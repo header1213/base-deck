@@ -16,6 +16,8 @@ function applyAct0(a){
   else if(a.t==='take')resolve({type:'take',ci:a.ci});
   if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&G.res.def?6500:2600);
 }
+// 견제 가능: 투구 단계·주자 있음·손패 2장 이상·이번 공에 아직 견제 안 함
+const canPick=()=>!!G&&G.phase==='pitch'&&(G.bases[0]||G.bases[1]||G.bases[2])&&G.pc[pt()].hand.length>=2&&!G.nolead;
 // 내 행동: 실시간 대전이면 번호를 붙여 상대에게 보내고, 바로 적용
 function act(a){
   if(G.mode==='online'){a.n=G.nAct;NET.mine.push(a);if(NET.mine.length>24)NET.mine.shift();netSend()}

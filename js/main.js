@@ -20,7 +20,6 @@ document.addEventListener('click',e=>{
   else if(a==='psp'){G.draft.sp=G.draft.sp===v?null:v;redraft()}
   else if(a==='bsp')return act({t:'bsp',v})
   else if(a==='throw')return act({t:'pitch',pk:G.draft.pk,r:G.draft.r,c:G.draft.c,sp:G.draft.sp||null})
-  else if(a==='pickoff'){if(G.draft.pi!=null&&!G.nolead)act({t:'pick',i:G.draft.pi})}
   else if(a==='visit'){const sp=G.draft.sp;act({t:'visit'});G.draft={pk:null,pi:null,r:null,c:null,sr:null,sc:null,sp}}
   else if(a==='card'){G.sel.ci=+v;const k=G.bs.hand[+v];if(G.sel.r==null||!swOk(k,G.sel.r,G.sel.c)){G.sel.r=3;G.sel.c=3}}
   else if(a==='swing')return act({t:'swing',ci:G.sel.ci,r:G.sel.r,c:G.sel.c});
@@ -58,19 +57,20 @@ $('grid').addEventListener('click',e=>{
  const up=e=>{if(drag&&e.pointerId===drag.id){const tap=!drag.moved&&performance.now()-drag.t0<500&&e.type==='pointerup';drag=null;gridEl.classList.remove('dragging');
    if(tap&&canDrag())fire()}};
  stageEl.addEventListener('pointerup',up);stageEl.addEventListener('pointercancel',up);
- // 카드를 끌어 화면 위쪽으로 던지면 기다리기(그 카드 버림)
+ // 카드를 끌어 화면 위쪽으로 던지면 버림: 타자는 기다리기, 투수는 견제
  let cd=null,eatClick=false;const handEl=$('hand');
- handEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.hc');if(!b||!G||G.phase!=='bat'||!human(bt()))return;
-   cd={b,ci:+b.dataset.v,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,thr:stageEl.getBoundingClientRect().height*.2};b.setPointerCapture(e.pointerId)});
+ handEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.hc');if(!b||!G)return;const bat=G.phase==='bat'&&human(bt()),pk=G.phase==='pitch'&&human(pt())&&canPick();if(!bat&&!pk)return;
+   cd={b,bat,ci:+b.dataset.v,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,thr:stageEl.getBoundingClientRect().height*.2};b.setPointerCapture(e.pointerId)});
  handEl.addEventListener('pointermove',e=>{if(!cd||e.pointerId!==cd.id)return;const dx=e.clientX-cd.x,dy=e.clientY-cd.y;
-   if(!cd.moved&&Math.hypot(dx,dy)>10){cd.moved=true;cd.b.classList.add('drag');if(!$('droptip'))stageEl.insertAdjacentHTML('beforeend','<div class="droptip" id="droptip">여기까지 던지면 기다리기</div>')}
+   if(!cd.moved&&Math.hypot(dx,dy)>10){cd.moved=true;cd.b.classList.add('drag');if(!$('droptip'))stageEl.insertAdjacentHTML('beforeend',`<div class="droptip" id="droptip">여기까지 던지면 ${cd.bat?'기다리기':'견제'}</div>`)}
    if(cd.moved){e.preventDefault();cd.b.style.translate=`${dx}px ${dy}px`;handEl.classList.toggle('drop',dy<-cd.thr)}});
  const cup=e=>{if(!cd||e.pointerId!==cd.id)return;const c=cd;cd=null;const dy=e.clientY-c.y;const tip=$('droptip');if(tip)tip.remove();handEl.classList.remove('drop');
    if(!c.moved)return;eatClick=true;setTimeout(()=>eatClick=false,0);
-   if(e.type==='pointerup'&&dy<-c.thr&&G&&G.phase==='bat')act({t:'take',ci:c.ci});else{c.b.classList.remove('drag');c.b.style.translate=''}};
+   if(e.type==='pointerup'&&dy<-c.thr&&G&&c.bat&&G.phase==='bat')act({t:'take',ci:c.ci});else if(e.type==='pointerup'&&dy<-c.thr&&!c.bat&&canPick())act({t:'pick',i:c.ci});else{c.b.classList.remove('drag');c.b.style.translate=''}};
  handEl.addEventListener('pointerup',cup);handEl.addEventListener('pointercancel',cup);
  document.addEventListener('click',e=>{if(eatClick){e.stopPropagation();e.preventDefault();eatClick=false}},true);
  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&canDrag()){e.preventDefault();return fire()}
+   if(G&&G.phase==='pitch'&&human(pt())&&(e.key==='Backspace'||e.key==='Delete')&&G.draft.pi!=null&&canPick()){e.preventDefault();return act({t:'pick',i:G.draft.pi})}
    if(!G||G.phase!=='bat'||!human(bt()))return;
    if((e.key==='Backspace'||e.key==='Delete')&&G.sel.ci!=null){e.preventDefault();return act({t:'take',ci:G.sel.ci})}});
  $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){UI.sheet=null;renderInfo()}});

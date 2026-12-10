@@ -159,7 +159,7 @@ function next(){
   if(!R.end)return beginPitch();
   // 이닝(또는 경기)이 끝나는 순간에 공수 교대 / 경기 종료 연출
   if(G.outs>=3||finNow())inningCut(finNow()?'end':'half');
-  G.li[bt()]++;G.paHalf++;G.sta[pt()]=Math.min(STA_MAX,G.sta[pt()]+2);
+  G.li[bt()]++;G.paHalf++;{const k=Math.max(0,Math.min(3,G.outs-(G.o0||0)));G.sta[pt()]=Math.min(STA_MAX,G.sta[pt()]+OUT_REC[k])}
   if(G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0])return gameOver();
   if(G.outs>=3)return endHalf();
   startAB();

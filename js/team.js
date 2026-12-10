@@ -1,6 +1,9 @@
 // 팀 구성 데이터: 설정 상태·선수·타순·덱 저장
 // ───────── 설정 화면 ─────────
 let SET={mode:'ai',side:'away',inn:3,step:'home',tab:'play',t:0,b:[null,null],info:null,msg:''};
+// 게임 모드·내 팀(원정/홈/무작위)·이닝은 기기에 저장
+try{const s=JSON.parse(localStorage.getItem('sbb-set'))||{};if(s.mode==='ai'||s.mode==='online')SET.mode=s.mode;if(['away','home','rand'].includes(s.side))SET.side=s.side;if([1,3,5,9].includes(s.inn))SET.inn=s.inn}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('sbb-set',JSON.stringify({mode:SET.mode,side:SET.side,inn:SET.inn}))}catch(e){}};
 // 타자 선수(가상). 특성·필살기는 아직 이름과 설명만 있고 경기에는 적용되지 않음
 const PLAYERS={
   p01:{n:'한도윤',bat:'좌',tr:'리드오프',td:'볼넷으로 나가면 기세 +1',sp:'번개 출루'},

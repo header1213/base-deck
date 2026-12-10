@@ -1,6 +1,8 @@
 // 경기 진행 규칙: 체력·기세·필살기·견제·타석/투구/판정 흐름
 // ── 체력: 경기 시작 때 STA_MAX, 다시 마운드에 오를 때마다 REST 회복. 7 이상 정상, 3~6 지침, 0~2 한계
 const STA_MAX=12, REST=4;
+// 타석이 타자 아웃으로 끝나면 회복: 아웃 1개 +3, 병살(아웃 2개 이상) +5. 출루하면 회복 없음. 견제사는 세지 않음
+const OUT_REC=[0,3,5,5];
 // 마운드 방문: 구종 덱 전체를 다시 섞고 손패 4장을 새로 뽑음
 function doVisit(t){G.visit[t]=0;initP(t);pDraw(t);G.prev=null;G.msg=`${TEAM[t]} 마운드 방문 · 구종 덱을 다시 섞음`}
 const stgOf=s=>s>=7?0:s>=3?1:2, STG=['정상','지침','한계'];
@@ -23,7 +25,7 @@ function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX
 function doPick(t,i){
   const p=G.pc[t],k=p.hand.splice(i,1)[0];if(!k)return;p.disc.push(k);G.nolead=1;
   const b=G.bases[0]?1:G.bases[1]?2:3;
-  if(rnd()<PICK_OUT){G.bases[b-1]=0;G.outs++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;try{outStamp('견제사','','아웃!')}catch(e){}if(G.outs>=3){try{inningCut(finNow()?'end':'half',1100)}catch(e){}return endHalf()}}
+  if(rnd()<PICK_OUT){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;try{outStamp('견제사','','아웃!')}catch(e){}if(G.outs>=3){try{inningCut(finNow()?'end':'half',1100)}catch(e){}return endHalf()}}
   else G.msg=`견제 · 주자 리드 없음 · 버린 공 ${PITCHES[k].n}`;
 }
 function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[]};for(let i=0;i<3;i++)pDraw(t)}
@@ -87,7 +89,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.10-13';
+const VER='2026.12.10-14';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -102,7 +104,7 @@ function startAB(){
   for(const[k,n] of Object.entries(G.deck[bt()]))for(let i=0;i<n;i++)deck.push(k);
   G.bs={draw:shuffle(deck),hand:[],disc:[]};G.aiRec=[];
   for(let i=0;i<3;i++)drawCard();
-  G.balls=G.strikes=0;G.log=[];G.prev=null;G.skip=0;G.foul2=0;G.tun=0;
+  G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.prev=null;G.skip=0;G.foul2=0;G.tun=0;
   const mk=shuffle(Object.keys(MISSIONS)).slice(0,2);G.mis={offer:mk,pick:G.mode==='ai'&&!human(pt())?mk[rnd()*2|0]:null,done:false};
   beginPitch();
 }

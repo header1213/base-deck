@@ -84,16 +84,17 @@ function renderAct(){let mo='';
   if(waitP){
     h=`${!NET.peer?'<p class="hint red"><b>상대 연결이 끊겼어요.</b> 다시 들어오면 이어져요.</p>':''}<div class="row1"><p class="wait" style="flex:1"><span class="dot"></span>${G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…'}</p>${infoBtn}</div>`;
   }
-  else if(G.over){const[a,b]=G.score;h=`<div class="row1"><p class="big" style="flex:1">${a===b?'무승부':(a>b?'원정':'홈')+' 승리'} · ${a} : ${b}</p></div><div class="row1"><button class="pri" data-act="new">새 경기</button>${infoBtn}</div>`}
+  else if(G.over){const[a,b]=G.score;h=`<div class="row1"><p class="big" style="flex:1">${a===b?'무승부':(a>b?'원정':'홈')+' 승리'} · ${a} : ${b}</p></div><div class="row1"><button class="pri" data-act="new">경기 종료</button>${infoBtn}</div>`}
   else if(G.phase==='pitch'){
     const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk):0;
     if(!M.pick){mo=`<div class="mbox"><p class="mt">이번 타석 투수 미션</p><p class="ms">하나를 고르세요 · 타자에게도 공개돼요</p>${M.offer.map(k=>`<button data-act="mis" data-v="${k}"><b>${MISSIONS[k].n}</b><span>${MISSIONS[k].d}</span><em>→ ${MISSIONS[k].rw}</em></button>`).join('')}</div>`;
       h=`<p class="hint"><b>화면 가운데에서 미션을 고르세요</b></p><div class="row1"><span style="flex:1"></span>${infoBtn}</div>`}
     else{
-      const tip=!d.pk?'구종 카드를 고르세요':`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b style="color:#3fcf74">터널링</b>은 맞혀도 파울 (체력 −2)</small>':''}`;
+      const pkTip=canPick()?' · 카드를 위로 던지면 견제':'';
+      const tip=!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${pkTip}${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b style="color:#3fcf74">터널링</b>은 맞혀도 파울 (체력 −2)</small>':''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
       ${G.mo[pt()]>=MO_MAX?`<div class="spmini"><span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}</div>`:''}
-      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}${(G.bases[0]||G.bases[1]||G.bases[2])&&G.pc[pt()].hand.length>=2?`<button data-act="pickoff"${d.pi==null||G.nolead?' disabled':''} title="고른 카드를 버리고(타자에게 공개) 이번 공 주자 리드를 없애요. 손패는 이닝 끝까지 1장 줄어요">${G.nolead?'견제함':d.pi==null?'견제 (카드 선택)':'견제'}</button>`:''}<span style="flex:1"></span>${infoBtn}</div>`;
+      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<span style="flex:1"></span>${infoBtn}</div>`;
     }
   }else if(G.phase==='bat'){
     const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c,pd=G.pend;
