@@ -9,15 +9,32 @@ const ICON={
   set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};
 const TABS=[['shop','상점'],['deck','덱'],['play','플레이'],['soc','친구·기록'],['set','설정']];
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
-// 덱 슬롯 여러 개: {cur, list:[{name,pit,pdeck,deck}]}
+// 덱 슬롯: 투수 덱과 타자 덱을 따로 5칸씩. {pcur,bcur,p:[{name,hand,pit,pdeck}],b:[{name,deck,lineup,pos}]}
 const NDECK=5;
-function loadDecks(){try{const s=JSON.parse(localStorage.getItem('sbb-decks'));if(s&&Array.isArray(s.list)&&s.list.length===NDECK){s.list=s.list.map((d,i)=>{const ok=d&&d.pit&&d.deck&&d.pdeck;return ok?d:{...blank(),name:`덱 ${i+1}`}});s.cur=Math.max(0,Math.min(NDECK-1,s.cur|0));return s}}catch(e){}
-  const first=loadB(0);return{cur:0,list:Array.from({length:NDECK},(_,i)=>i?{...blank(),name:`덱 ${i+1}`}:{name:'덱 1',pit:first.pit,pdeck:first.pdeck,deck:first.deck})}}
-const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.list.forEach(d=>{d.deck=mergeDeck(d.deck);if(d.hand!=='L')d.hand='R'});return s})());
-const my=()=>decks().list[decks().cur];
+const pPart=(d,name)=>({name,hand:d.hand==='L'?'L':'R',pit:d.pit,pdeck:d.pdeck});
+const bPart=(d,name)=>({name,deck:d.deck,lineup:d.lineup,pos:d.pos});
+const clampI=v=>Math.max(0,Math.min(NDECK-1,v|0));
+function loadDecks(){
+  let s=null;try{s=JSON.parse(localStorage.getItem('sbb-decks'))}catch(e){}
+  if(s&&Array.isArray(s.p)&&Array.isArray(s.b)&&s.p.length===NDECK&&s.b.length===NDECK){
+    s.p=s.p.map((d,i)=>d&&Array.isArray(d.pit)&&d.pdeck?d:pPart(blank(),`투수 덱 ${i+1}`));
+    s.b=s.b.map((d,i)=>d&&d.deck?d:bPart(blank(),`타자 덱 ${i+1}`));
+    s.pcur=clampI(s.pcur);s.bcur=clampI(s.bcur);return s}
+  // 예전 형식(투수·타자가 한 슬롯): 슬롯마다 둘로 나눔
+  if(s&&Array.isArray(s.list)&&s.list.length===NDECK){
+    const L=s.list.map((d,i)=>d&&d.pit&&d.deck&&d.pdeck?d:{...blank(),name:`덱 ${i+1}`});
+    return{pcur:clampI(s.cur),bcur:clampI(s.cur),p:L.map(d=>pPart(d,d.name)),b:L.map(d=>bPart(d,d.name))}}
+  const first=loadB(0),B0=d=>({...blank(),...d});
+  return{pcur:0,bcur:0,p:Array.from({length:NDECK},(_,i)=>pPart(i?blank():B0(first),`투수 덱 ${i+1}`)),b:Array.from({length:NDECK},(_,i)=>bPart(i?blank():B0(first),`타자 덱 ${i+1}`))}}
+const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.b.forEach(d=>{d.deck=mergeDeck(d.deck)});s.p.forEach(d=>{if(d.hand!=='L')d.hand='R'});return s})());
+const myP=()=>decks().p[decks().pcur], myBt=()=>decks().b[decks().bcur];
+// 경기에 들고 가는 구성: 고른 투수 덱 + 고른 타자 덱
+const my=()=>{const P=myP(),T=myBt();return{name:`${P.name} · ${T.name}`,hand:P.hand,pit:P.pit,pdeck:P.pdeck,deck:T.deck,lineup:T.lineup,pos:T.pos}};
+const pOk=d=>!!d&&Array.isArray(d.pit)&&d.pit.every(k=>PITCHES[k])&&pdOk(d.pit,d.pdeck);
+const bOk=d=>!!d&&!!d.deck&&Object.keys(d.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&d.deck[k]>=1&&d.deck[k]<=MAX_COPY)&&deckN(d.deck)===DECK_N&&deckC(d.deck)<=DECK_COST;
 const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}catch(e){}};
 const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
-const deckSlots=act=>`<div class="slots">${decks().list.map((d,i)=>`<button class="${decks().cur===i?'on':''}${buildOk(d)?'':' inc'}" data-act="${act}" data-v="${i}" aria-label="${esc(d.name)}${buildOk(d)?'':' (미완성)'}">${i+1}</button>`).join('')}</div>`;
+const deckSlots=(act,kd)=>{const L=decks()[kd],cur=kd==='p'?decks().pcur:decks().bcur,ok=kd==='p'?pOk:bOk;return`<div class="slots">${L.map((d,i)=>`<button class="${cur===i?'on':''}${ok(d)?'':' inc'}" data-act="${act}" data-v="${i}" aria-label="${esc(d.name)}${ok(d)?'':' (미완성)'}">${i+1}</button>`).join('')}</div>`};
 const cellsOf=k=>{const s=CARDS[k].p.join('');return{d:[...s].filter(x=>x==='D').length,l:[...s].filter(x=>x==='L').length}};
 const OWNED=k=>true;
 const MIS_DAY={t:'AI 대전에서 1승 하기',v:0,n:1}; // 대표 미션(진행도 저장은 추후) // 아직 모든 카드 보유(해금 구조는 추후)
@@ -31,20 +48,20 @@ function renderSetup(){
 }
 function playTab(){
   const c=CAMS.bat,fs=Object.keys(FIELD).filter(k=>k!=='C').map(k=>wp(FIELD[k][2])).sort((a,b)=>b[1]-a[1]).map(([X,Z])=>fig(X,Z,c,TCOL[1],'')).join('');
-  const ok=buildOk(my());
+  const P=myP(),T=myBt();
   return`<section class="season"><div><b>시즌 1 · 개막 준비</b><span>시즌 패스와 보상은 준비 중이에요</span></div><div class="bar"><i style="width:0%"></i></div><small>0 / 30</small></section>
   <section class="arena"><svg class="hero" viewBox="0 30 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stadium(c,'h')}${fs}</svg>
     <div class="arenattl"><h1>BaseDeck</h1><p>구종과 코스를 숨기는 투수, 카드로 노려치는 타자</p></div>
     <button class="misbtn" data-act="mispanel"><span class="mk">일일 미션</span><b>${MIS_DAY.t}</b><span class="mb"><i style="width:${MIS_DAY.v/MIS_DAY.n*100}%"></i></span><span class="mv">${MIS_DAY.v} / ${MIS_DAY.n}</span></button></section>
   <button class="modesel" data-act="modepanel"><span>게임 모드</span><b>${modeLabel()}</b><i>▾</i></button>
-  <div class="ballrow"><button class="side1" data-act="deckpanel"><small>덱 선택</small><b>${esc(my().name)}</b>${ok?'':'<em>미완성</em>'}</button>
+  <div class="ballrow"><button class="side1" data-act="deckpanel" data-v="p"><small>투수 덱</small><b>${esc(P.name)}</b>${pOk(P)?'':'<em>미완성</em>'}</button>
     <button class="playball" data-act="playball" aria-label="경기 시작"><span>PLAY<br>BALL</span></button>
-    <button class="side1" data-act="editdeck"><small>덱 편집</small>${PEN}</button></div>`;
+    <button class="side1" data-act="deckpanel" data-v="b"><small>타자 덱</small><b>${esc(T.name)}</b>${bOk(T)?'':'<em>미완성</em>'}</button></div>`;
 }
 function deckTab(){
-  const dk=SET.dk||'bat',B=my();
+  const dk=SET.dk||'bat',B=dk==='pit'?myP():myBt();
   const sw=`<div class="seg2"><button class="${dk==='bat'?'on':''}" data-act="dk" data-v="bat">타자 덱</button><button class="${dk==='pit'?'on':''}" data-act="dk" data-v="pit">투수 덱</button></div>
-  <div class="dkrow">${deckSlots('slot')}<button class="dname" data-act="rename" aria-label="덱 이름 바꾸기"><span>${esc(B.name)}</span>${PEN}</button></div>`;
+  <div class="dkrow">${deckSlots('slot',dk==='pit'?'p':'b')}<button class="dname" data-act="rename" aria-label="덱 이름 바꾸기"><span>${esc(B.name)}</span>${PEN}</button></div>`;
   if(dk==='pit'){
     return sw+`<div class="seg3"><button class="${B.hand!=='L'?'on':''}" data-act="phand" data-v="R">우투</button><button class="${B.hand==='L'?'on':''}" data-act="phand" data-v="L">좌투</button></div>
     <h2 class="sub">구종 ${B.pit.length}/${NPIT} · 구종 덱 ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2>
@@ -107,7 +124,8 @@ function modalHtml(){
     <p class="wait"><span class="dot"></span>${!P?'상대를 기다리는 중…':rd?'곧 시작해요…':'상대가 준비되면 바로 시작해요'}</p>
     <p class="muted">연결 상태: ${NET.room&&NET.room.connected&&NET.room.connected()?'연결됨':'연결 중'} · 이 방에 열린 화면 ${NET.n||1}개</p>
     <div class="btns"><button data-act="leave">나가기</button></div></div></div>`}
-  if(SET.modal==='deck')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>덱 선택</h2><div class="dpick">${decks().list.map((d,i)=>`<button class="${decks().cur===i?'on':''}" data-act="pickdeck" data-v="${i}"><span class="no">${i+1}</span><span class="nm"><b>${esc(d.name)}</b><small>${d.pit.map(k=>PITCHES[k].n).join(' · ')||'구종 없음'}</small></span>${buildOk(d)?'':'<em>미완성</em>'}</button>`).join('')}</div><div class="btns"><button data-act="editdeck">덱 편집</button><button class="pri" data-act="close">확인</button></div></div></div>`;
+  if(SET.modal==='deck'){const kd=SET.mk==='b'?'b':'p',cur=kd==='p'?decks().pcur:decks().bcur,ok=kd==='p'?pOk:bOk,sm=d=>kd==='p'?(d.pit.map(k=>PITCHES[k].n).join(' · ')||'구종 없음'):(Object.keys(d.deck).map(k=>CARDS[k].n).join(' · ')||'카드 없음');
+    return`<div class="hmodal" data-act="close"><div class="hbox"><h2>${kd==='p'?'투수':'타자'} 덱 선택</h2><div class="dpick">${decks()[kd].map((d,i)=>`<button class="${cur===i?'on':''}" data-act="pickdeck" data-v="${i}"><span class="no">${i+1}</span><span class="nm"><b>${esc(d.name)}</b><small>${esc(sm(d))}</small></span>${ok(d)?'':'<em>미완성</em>'}</button>`).join('')}</div><div class="btns"><button data-act="editdeck">덱 편집</button><button class="pri" data-act="close">확인</button></div></div></div>`}
   if(SET.modal==='mis')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>미션</h2>
     <ul class="mislist">${[['AI 대전 1승','0 / 1'],['안타 5개','0 / 5'],['삼진 3개 잡기','0 / 3']].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>
     <p class="muted">미션 진행과 보상은 준비 중이에요.</p><div class="btns"><button data-act="close">닫기</button></div></div></div>`;
@@ -132,7 +150,7 @@ function modalHtml(){
   return'';
 }
 function setupAct(a,v,ev,el){
-  const B=my();
+  const B=my(),P=myP(),T=myBt(),kd=(SET.dk||'bat')==='pit'?'p':'b';
   if(a==='close'){if(el&&el.classList.contains('hmodal')&&ev.target.closest('.hbox'))return;SET.modal=null;SET.msg=''}
   else if(a==='tab'){SET.tab=v;SET.modal=null;SET.info=null;SET.msg='';scrollTo(0,0)}
   else if(a==='mispanel')SET.modal='mis';
@@ -144,35 +162,35 @@ function setupAct(a,v,ev,el){
   else if(a==='side')SET.side=v;
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
-  else if(a==='phand'){B.hand=v;saveMy()}
+  else if(a==='phand'){P.hand=v;saveMy()}
   else if(a==='bv'){SET.bv=v;SET.lsel=null}
   else if(a==='lsel')SET.lsel=SET.lsel===+v?null:+v;
-  else if(a==='lput'&&SET.lsel!=null){const lu=[...lineupOf(B)],j=lu.indexOf(v),i=SET.lsel;if(j>=0)lu[j]=lu[i];lu[i]=v;B.lineup=lu;saveMy();SET.lsel=i}
-  else if(a==='lpos'&&SET.lsel!=null){const lp=[...posOf(B)],i=SET.lsel,j=lp.indexOf(v);if(j>=0)lp[j]=lp[i];lp[i]=v;B.pos=lp;saveMy()}
-  else if(a==='resetdeck'){if(confirm('지금 선택된 덱('+my().name+')을 기본값으로 되돌릴까요? 되돌릴 수 없어요.')){Object.assign(my(),blank());saveMy()}}
+  else if(a==='lput'&&SET.lsel!=null){const lu=[...lineupOf(T)],j=lu.indexOf(v),i=SET.lsel;if(j>=0)lu[j]=lu[i];lu[i]=v;T.lineup=lu;saveMy();SET.lsel=i}
+  else if(a==='lpos'&&SET.lsel!=null){const lp=[...posOf(T)],i=SET.lsel,j=lp.indexOf(v);if(j>=0)lp[j]=lp[i];lp[i]=v;T.pos=lp;saveMy()}
+  else if(a==='resetdeck'){if(confirm(`지금 선택된 투수 덱(${P.name})과 타자 덱(${T.name})을 기본값으로 되돌릴까요? 되돌릴 수 없어요.`)){const z=blank();Object.assign(P,pPart(z,P.name));Object.assign(T,bPart(z,T.name));saveMy()}}
   else if(a==='auto'){try{localStorage.setItem('sbb-auto',autoOn()?'0':'1')}catch(e){}}
   else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}
-  else if(a==='slot'){decks().cur=+v;saveMy();SET.info=null;SET.msg=''}
-  else if(a==='pickdeck'){decks().cur=+v;saveMy();SET.modal=null}
-  else if(a==='deckpanel')SET.modal='deck';
-  else if(a==='editdeck'){SET.tab='deck';SET.modal=null}
-  else if(a==='rename'){const n=prompt('덱 이름',my().name);if(n!=null&&n.trim()){my().name=n.trim().slice(0,12);saveMy()}}
+  else if(a==='slot'){decks()[kd+'cur']=+v;saveMy();SET.info=null;SET.msg=''}
+  else if(a==='pickdeck'){decks()[(SET.mk==='b'?'b':'p')+'cur']=+v;saveMy();SET.modal=null}
+  else if(a==='deckpanel'){SET.modal='deck';SET.mk=v==='b'?'b':'p'}
+  else if(a==='editdeck'){SET.tab='deck';if(SET.modal==='deck')SET.dk=SET.mk==='b'?'bat':'pit';SET.modal=null;SET.info=null;SET.msg=''}
+  else if(a==='rename'){const D=kd==='p'?P:T,n=prompt(kd==='p'?'투수 덱 이름':'타자 덱 이름',D.name);if(n!=null&&n.trim()){D.name=n.trim().slice(0,12);saveMy()}}
   else if(a==='playball'){
-    if(!buildOk(B)){SET.tab='deck';SET.dk=pdOk(B.pit,B.pdeck)?'bat':'pit';render();return}
+    if(!buildOk(B)){SET.tab='deck';SET.dk=pOk(P)?'bat':'pit';render();return}
     if(SET.mode==='online'){SET.modal='mode'}
     else{SET.modal=null;newGame('ai',SET.inn,[B,randB()]);scrollTo(0,0);return}
   }
   else if(a==='leave'){netLeave();SET.step='home';SET.modal='mode'}
   else if(a==='host'){if(!buildOk(B)){SET.msg='먼저 덱을 완성해 주세요.';render();return}SET.msg='';netEnter(Array.from({length:4},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),0);return}
   else if(a==='join'){if(!buildOk(B)){SET.msg='먼저 덱을 완성해 주세요.';render();return}SET.msg='';const c=(($('code')||{}).value||'').trim().toLowerCase();SET.code=c;if(!/^[a-z0-9]{4}$/.test(c)){SET.msg='코드는 영문 소문자·숫자 4글자예요.';render();return}netEnter(c,1);return}
-  else if(a==='bp'){if(B.pit.includes(v)){B.pit=B.pit.filter(x=>x!==v);delete B.pdeck[v];if(B.pit.length>=NMIN)B.pdeck=evenPD(B.pit)}else if(B.pit.length<NPIT){B.pit=[...B.pit,v];if(B.pit.length>=NMIN)B.pdeck=evenPD(B.pit);else B.pdeck[v]=PMIN}saveMy()}
-  else if(a==='bpp'){B.pit=[...PITCHERS[+v].p];B.pdeck=presetPD(PITCHERS[+v]);saveMy()}
-  else if(a==='pm'&&B.pdeck[v]>PMIN){B.pdeck[v]--;saveMy()}
-  else if(a==='pp'&&B.pdeck[v]<PMAX){B.pdeck[v]++;saveMy()}
-  else if(a==='bdp'){B.deck={...BATTERS[v].d};saveMy()}
-  else if(a==='bdc'){B.deck={};saveMy()}
-  else if(a==='dpl'){SET.info=v;SET.msg='';const m=B.deck[v]||0;if(m>=MAX_COPY)SET.msg=`같은 카드는 ${MAX_COPY}장까지예요.`;else if(deckN(B.deck)>=DECK_N)SET.msg=`덱이 가득 찼어요(${DECK_N}장). 위에서 빼고 넣으세요.`;else if(deckC(B.deck)+CARDS[v].c>DECK_COST)SET.msg=`비용이 넘쳐요(${DECK_COST}까지).`;else{B.deck[v]=m+1;saveMy()}}
-  else if(a==='dm'){SET.info=v;SET.msg='';B.deck[v]--;if(!B.deck[v])delete B.deck[v];saveMy()}
+  else if(a==='bp'){const B=P;if(B.pit.includes(v)){B.pit=B.pit.filter(x=>x!==v);delete B.pdeck[v];if(B.pit.length>=NMIN)B.pdeck=evenPD(B.pit)}else if(B.pit.length<NPIT){B.pit=[...B.pit,v];if(B.pit.length>=NMIN)B.pdeck=evenPD(B.pit);else B.pdeck[v]=PMIN}saveMy()}
+  else if(a==='bpp'){P.pit=[...PITCHERS[+v].p];P.pdeck=presetPD(PITCHERS[+v]);saveMy()}
+  else if(a==='pm'&&P.pdeck[v]>PMIN){P.pdeck[v]--;saveMy()}
+  else if(a==='pp'&&P.pdeck[v]<PMAX&&P.pit.reduce((x,k)=>x+P.pdeck[k],0)<PDECK_N){P.pdeck[v]++;saveMy()}
+  else if(a==='bdp'){T.deck={...BATTERS[v].d};saveMy()}
+  else if(a==='bdc'){T.deck={};saveMy()}
+  else if(a==='dpl'){const B=T;SET.info=v;SET.msg='';const m=B.deck[v]||0;if(m>=MAX_COPY)SET.msg=`같은 카드는 ${MAX_COPY}장까지예요.`;else if(deckN(B.deck)>=DECK_N)SET.msg=`덱이 가득 찼어요(${DECK_N}장). 위에서 빼고 넣으세요.`;else if(deckC(B.deck)+CARDS[v].c>DECK_COST)SET.msg=`비용이 넘쳐요(${DECK_COST}까지).`;else{B.deck[v]=m+1;saveMy()}}
+  else if(a==='dm'){SET.info=v;SET.msg='';T.deck[v]--;if(!T.deck[v])delete T.deck[v];saveMy()}
   render();
 }
 
