@@ -3,18 +3,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BaseDeck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 제목·연출: 이사만루(야구 게임용 폰트) / 숫자·소제목: G마켓 산스 — 둘 다 상업적 사용·웹 탑재 허용(눈누 기준) */
+@font-face{font-family:'Isamanru';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicBold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:'Isamanru';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'GMarketSans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:'GMarketSans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');font-weight:500;font-display:swap}
+:root{--fd:'Isamanru','GMarketSans','Noto Sans KR',sans-serif;--fh:'GMarketSans','Noto Sans KR',sans-serif}
+</style>
 <style>
 /* VOICE: 야간 경기 중계석 — 조명 아래 한 구 한 구의 긴장
    IDEA: 포수 뒤 중계 카메라 화면 + 손에 쥔 카드
    PICTURE: 의사 3D로 투영한 육각 구장, 그 위 반투명 투구판, 아래 부채꼴 손패
-   COLOUR and TYPE: 밤하늘 남색, 잔디 녹색, 전광판 노랑, 공 빨강 / Black Han Sans + Noto Sans KR
+   COLOUR and TYPE: 밤하늘 남색, 잔디 녹색, 전광판 노랑, 공 빨강 / 이사만루 + G마켓 산스 + Noto Sans KR
    LAYOUT: 설정은 단계별 한 열, 경기는 세로 무대 + 조작줄 + 접는 정보 서랍 */
 :root{color-scheme:light;--bg:#f2f5fa;--pan:#ffffff;--pan2:#e8eef7;--ink:#14213a;--mut:#5f6d84;--line:#d4ddeb;--gold:#f5c518;--acc:#074CA1;--acc2:#0a5fc4;--kia:#EA0029;--ball:#EA0029;--blue:#2f8fe0;--turf:#2f7a4a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,.big,.res b,.inn b,.sc b{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1}
+h1,.big,.inn b{font-family:var(--fd);font-weight:700;line-height:1.1}.res b,.sc b{font-family:var(--fh);font-weight:700;line-height:1.1}
 button{font:inherit;font-size:15px;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);box-shadow:0 1px 2px rgba(20,33,58,.06);color:var(--ink);padding:8px 14px}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
@@ -26,7 +34,7 @@ button:disabled{opacity:.4;cursor:default}
 <style>
 .setup{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .hero{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:16px;margin-top:14px}
-.sub{font-size:18px;margin:18px 0 4px;font-family:'Black Han Sans',sans-serif;font-weight:400}
+.sub{font-size:18px;margin:18px 0 4px;font-family:var(--fh);font-weight:700}
 .pcnt{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.pcnt div{display:flex;align-items:center;gap:8px;background:var(--pan);border-radius:12px;padding:6px 10px}.pcnt span{flex:1;white-space:nowrap}.pcnt b{min-width:18px;text-align:center}.pcnt button{min-width:44px;padding:0;font-size:20px}
 .setup h1{font-size:clamp(26px,6vw,40px);margin:14px 0 6px}
 .lead{color:var(--mut);margin:0 0 14px}
@@ -35,7 +43,7 @@ button:disabled{opacity:.4;cursor:default}
 .ind li.on{color:var(--ink);border-color:var(--acc);font-weight:700}.ind li.done{color:var(--ink);border-color:var(--turf)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:110px;background:var(--pan)}
-.mode b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:24px}.mode span{color:var(--mut);font-size:14px}
+.mode b{font-family:var(--fh);font-weight:700;font-size:22px}.mode span{color:var(--mut);font-size:14px}
 .mode.on,.seg .on{outline:3px solid var(--acc);outline-offset:-1px;background:#eef4fc}
 .lbl{margin:0 0 6px;color:var(--mut);font-size:14px}
 .warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:1px solid #f0cf6a;font-size:14px;color:#6b5000}
@@ -116,7 +124,7 @@ button:disabled{opacity:.4;cursor:default}
 .tabbar button.on{color:var(--acc);background:#e9f1fc}.tabbar button.on span{font-weight:700}
 @media(min-width:720px){.tabbar{left:50%;transform:translateX(-50%);max-width:720px;border-radius:18px 18px 0 0;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 .season{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;color:#fff;background:linear-gradient(120deg,#074CA1 0%,#0a5fc4 60%,#EA0029 140%);border:0;box-shadow:0 6px 16px rgba(7,76,161,.25);border-radius:16px;padding:12px 14px}
-.season div:first-child{display:flex;flex-direction:column}.season b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:18px}.season span{font-size:12px;color:#dbe7f8}
+.season div:first-child{display:flex;flex-direction:column}.season b{font-family:var(--fh);font-weight:700;font-size:17px}.season span{font-size:12px;color:#dbe7f8}
 .season .bar{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.season .bar i{display:block;height:100%;background:var(--kia)}
 .season small{grid-row:1;grid-column:2;color:#dbe7f8}
 .arena{position:relative;margin-top:12px;border-radius:16px;overflow:hidden}.arena .hero{margin:0;border-radius:0;aspect-ratio:auto;height:min(50vw,30vh,330px);min-height:150px}.arena::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(6,12,24,.85));pointer-events:none}.arenattl{z-index:1}
@@ -126,7 +134,7 @@ button:disabled{opacity:.4;cursor:default}
 .modesel{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--pan);text-align:left}
 .modesel span{font-size:12px;color:var(--mut)}.modesel b{flex:1}.modesel i{font-style:normal;color:var(--acc)}.modesel b{color:var(--acc)}
 .ballwrap{display:flex;justify-content:center;padding:22px 0 10px}
-.playball{width:clamp(120px,min(42vw,26vh),200px);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#fff,#f4f1ea 55%,#d9d2c2);color:#074CA1;font-family:'Black Han Sans',sans-serif;font-size:clamp(26px,8vw,36px);line-height:1;position:relative;box-shadow:0 10px 24px rgba(7,76,161,.28),0 0 0 6px rgba(7,76,161,.14);overflow:hidden}
+.playball{width:clamp(120px,min(42vw,26vh),200px);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#fff,#f4f1ea 55%,#d9d2c2);color:#074CA1;font-family:var(--fd);font-weight:700;font-size:clamp(24px,7.5vw,34px);line-height:1;position:relative;box-shadow:0 10px 24px rgba(7,76,161,.28),0 0 0 6px rgba(7,76,161,.14);overflow:hidden}
 .playball::before,.playball::after{content:'';position:absolute;top:-10%;bottom:-10%;width:60%;border:3px dashed #EA0029;border-radius:50%}
 .playball::before{left:-40%}.playball::after{right:-40%}
 .playball span{position:relative;z-index:1}.playball:active{transform:scale(.96)}
@@ -154,7 +162,7 @@ button:disabled{opacity:.4;cursor:default}
 .setlist{display:flex;flex-direction:column;gap:8px}.setlist>button{display:flex;justify-content:space-between;align-items:center;background:var(--pan);text-align:left}.setlist i{font-style:normal;color:var(--acc);font-size:13px}
 .hmodal{position:fixed;inset:0;z-index:60;background:rgba(20,33,58,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .hbox{width:min(100%,520px);max-height:88vh;max-height:88dvh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;animation:mpop .2s ease-out}
-.hbox h2{margin:0 0 10px;font-family:'Black Han Sans',sans-serif;font-weight:400}.hbox .sub{margin:0}
+.hbox h2{margin:0 0 10px;font-family:var(--fh);font-weight:700}.hbox .sub{margin:0}
 .mislist{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}.mislist li{display:flex;justify-content:space-between;background:var(--pan);border-radius:12px;padding:12px}.mislist b{color:var(--acc)}
 
 .toast{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#ffe9ed;border:1px solid #f5a3b3;color:#b0001f;font-size:13px}
@@ -188,7 +196,7 @@ html:not(.ingame){scrollbar-width:none}html:not(.ingame)::-webkit-scrollbar{disp
   border-top:1px solid rgba(255,255,255,.55);border-bottom:1px solid rgba(255,255,255,.55);box-shadow:inset 0 -4px 0 var(--c)}
 .cut.go .iband{animation:islide 1.7s cubic-bezier(.25,.8,.25,1) both}
 @keyframes islide{0%{transform:translateX(-55%);opacity:0}16%{transform:translateX(0);opacity:1}84%{transform:translateX(0);opacity:1}100%{transform:translateX(55%);opacity:0}}
-.iband b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:calc(34px * var(--k,1));letter-spacing:.18em;line-height:1}
+.iband b{font-family:var(--fd);font-weight:700;font-size:calc(34px * var(--k,1));letter-spacing:.18em;line-height:1}
 .iband small{font-size:calc(13px * var(--k,1));color:#c9d4e6;letter-spacing:.05em}
 .iband .nx{font-size:calc(13px * var(--k,1));font-weight:700;padding:3px 12px;border-radius:99px;background:var(--c)}
 .iband .o3{display:flex;gap:6px}.iband .o3 i{width:10px;height:10px;border-radius:50%;background:#ff4b4b;box-shadow:0 0 6px #ff4b4b}
@@ -239,7 +247,7 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 .stage.punch{animation:punch .38s ease-out}
 .outst{position:absolute;inset:0;z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column}
 .outst .fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%);animation:ofl .45s ease-out forwards}
-.outst b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:min(30vw,128px);line-height:1;color:#fff;letter-spacing:2px;
+.outst b{font-family:var(--fd);font-weight:700;font-size:min(30vw,128px);line-height:1;color:#fff;letter-spacing:2px;
   -webkit-text-stroke:5px #b3121f;paint-order:stroke fill;text-shadow:0 6px 0 #6d0a12,0 10px 26px rgba(0,0,0,.6);animation:oslam .5s cubic-bezier(.2,1.6,.4,1) both}
 .outst span{margin-top:6px;padding:4px 14px;border-radius:999px;background:#b3121f;color:#fff;font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:osub .35s .12s ease-out both}
 .outst .rg{position:absolute;width:42vmin;height:42vmin;border-radius:50%;border:6px solid #ffe680;animation:org .5s ease-out forwards}
@@ -276,7 +284,7 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 .cut{position:absolute;inset:0;z-index:45;pointer-events:none;display:flex;align-items:center;background:radial-gradient(ellipse at center,rgba(5,8,15,.35),rgba(5,8,15,.8))}
 .cut .band{width:120%;margin-left:-10%;padding:16px 16%;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(100deg,var(--d) 0,var(--c) 40%,var(--c) 70%,var(--d) 100%);box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.6);transform:skewY(-7deg)}
 .cut .band small{font-size:13px;letter-spacing:.02em;color:#ffe680}
-.cut .band b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(34px,10vw,50px);line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.cut .band b{font-family:var(--fd);font-weight:700;font-size:clamp(34px,10vw,50px);line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.45)}
 .cut .band span{font-size:14px;opacity:.9}
 .cut.go .band{animation:cutin 1.15s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cutin{0%{transform:translateX(-120%) skewY(-7deg)}18%{transform:translateX(0) skewY(-7deg)}82%{transform:translateX(0) skewY(-7deg);opacity:1}100%{transform:translateX(120%) skewY(-7deg);opacity:0}}
@@ -313,7 +321,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}tr.gone td{opacity:.45}
 th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}.rules h3{font-size:16px;margin:16px 0 6px}.rules ul{padding-left:20px;margin:6px 0}
 .curtain{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;z-index:50}
-.curtain.on{display:flex}.curtain h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,7vw,44px);margin:0}
+.curtain.on{display:flex}.curtain h2{font-family:var(--fd);font-weight:700;font-size:clamp(30px,7vw,44px);margin:0}
 
 
 /* 경기 상단 정보줄: 무대 밖 위쪽 여백에 점수·볼카운트·체력·타석·미션 */
@@ -718,7 +726,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.10-6';
+const VER='2026.12.10-7';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
