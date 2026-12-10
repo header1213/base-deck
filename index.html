@@ -255,7 +255,7 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 .sp>b{width:100%;font-size:13px;color:var(--kia)}
 .spb{flex:1 1 150px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px}.spb small{color:var(--mut);font-size:12px;line-height:1.3}
 .spb.on{outline:3px solid var(--kia);outline-offset:-1px;background:#ffe9ed}
-.cut{position:absolute;inset:0;z-index:30;pointer-events:none;display:flex;align-items:center;background:radial-gradient(ellipse at center,rgba(5,8,15,.35),rgba(5,8,15,.8))}
+.cut{position:absolute;inset:0;z-index:45;pointer-events:none;display:flex;align-items:center;background:radial-gradient(ellipse at center,rgba(5,8,15,.35),rgba(5,8,15,.8))}
 .cut .band{width:120%;margin-left:-10%;padding:16px 16%;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(100deg,var(--d) 0,var(--c) 40%,var(--c) 70%,var(--d) 100%);box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.6);transform:skewY(-7deg)}
 .cut .band small{font-size:13px;letter-spacing:.02em;color:#ffe680}
 .cut .band b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(34px,10vw,50px);line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.45)}
@@ -635,7 +635,7 @@ function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX
 function doPick(t,i){
   const p=G.pc[t],k=p.hand.splice(i,1)[0];if(!k)return;p.disc.push(k);G.nolead=1;
   const b=G.bases[0]?1:G.bases[1]?2:3;
-  if(rnd()<PICK_OUT){G.bases[b-1]=0;G.outs++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;try{outStamp('견제사',G.outs>=3,false)}catch(e){}if(G.outs>=3)return endHalf()}
+  if(rnd()<PICK_OUT){G.bases[b-1]=0;G.outs++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;try{outStamp('견제사','','아웃!')}catch(e){}if(G.outs>=3){try{inningCut(finNow()?'end':'half',1100)}catch(e){}return endHalf()}}
   else G.msg=`견제 · 주자 리드 없음 · 버린 공 ${PITCHES[k].n}`;
 }
 function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[]};for(let i=0;i<3;i++)pDraw(t)}
@@ -699,7 +699,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.10-3';
+const VER='2026.12.10-4';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1256,6 +1256,15 @@ function cutin(t,name,desc,done){const el=$('cut');if(reduced()){done&&done();re
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
   clearTimeout(cutT);cutT=setTimeout(()=>{el.hidden=true;done&&done()},1150)}const TICK_MS=325;
 let outT_=null;
+// 공수 교대 / 경기 종료 연출
+const finNow=()=>G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0]||G.outs>=3&&G.inning>=G.inn&&(G.half===1||G.score[1]>G.score[0]);
+function inningCut(kind,delay=0,inn=G.inning,hf=G.half,sc=[...G.score]){if(reduced())return;const nb=hf===0?1:0;
+  setTimeout(()=>{const el=$('cut');const t=kind==='end'?(sc[0]>sc[1]?0:1):nb;
+    const nxt=hf===0?`▼ ${inn}회 말 · ${TEAM[1]} 공격`:`▲ ${inn+1}회 초 · ${TEAM[0]} 공격`;
+    el.innerHTML=kind==='end'?`<div class="band" style="--c:${TCOL[t][0]};--d:${TCOL[t][1]}"><small>${TEAM[0]} ${sc[0]} : ${sc[1]} ${TEAM[1]}</small><b>경기 종료</b><span>${sc[0]===sc[1]?'무승부':TEAM[t]+' 승리'}</span></div>`
+      :`<div class="band" style="--c:${TCOL[t][0]};--d:${TCOL[t][1]}"><small>3아웃</small><b>공수 교대</b><span>${nxt}</span></div>`;
+    el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+    clearTimeout(cutT);cutT=setTimeout(()=>{el.hidden=true},1700)},delay)}
 function outStamp(sub,three,big='아웃!'){const el=$('outst');if(reduced())return;
   el.innerHTML=`<div class="fl"></div><div class="rg"></div><b class="${big.length>4?'lg':''}">${big}</b>${sub?`<span>${sub}</span>`:''}${three?`<em>${three}</em>`:''}`;el.classList.toggle('three',!!three);el.hidden=false;el.classList.remove('bye');
   const st=$('stage');st.classList.remove('punch','shake');void st.offsetWidth;st.classList.add('punch');
@@ -1277,13 +1286,13 @@ function playField(df,first){
   const F=FIELD[df.fd.who][0],stamps=[];
   if(df.fd.caught)stamps.push({T:tf,big:'아웃!',sub:`${F} ${df.tr==='N'?'직선타':'플라이'} 아웃`});
   if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:Math.max(x.arr,o.T)+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
-  if(stamps.length)stamps[stamps.length-1].three=df.three?(df.fin?'경기 종료':'3아웃 · 공수 교대'):'';
+
   let si=0;const stampDue=tt=>{while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
-    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false;HUDV=null;renderHud()};
+    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false;HUDV=null;renderHud();if(first&&df.icut){const c=df.icut;df.icut=null;inningCut(c.k,500,c.inn,c.hf,c.sc)}};
   // rAF가 멈추는 환경(백그라운드·저전력 등)에서도 결과가 반드시 나오게 하는 안전장치
-  const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{done=true;clearTimeout(wd);if(HUDV){HUDV=null;try{renderHud()}catch(e){}}svg.classList.remove('closeup');svg.style.transformOrigin=''};
+  const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{if(!done&&first&&df.icut){const c=df.icut;df.icut=null;inningCut(c.k,0,c.inn,c.hf,c.sc)}done=true;clearTimeout(wd);if(HUDV){HUDV=null;try{renderHud()}catch(e){}}svg.classList.remove('closeup');svg.style.transformOrigin=''};
   const step0=now=>{try{step(now)}catch(e){console.error(e);finish()}};
   const step=now=>{
     if(done)return;
@@ -1323,6 +1332,8 @@ function renderGame(){
   $('stage').classList.toggle('def',!!def);$('stage').classList.toggle('bat',G.phase==='bat'&&human(bt()));$('grid').hidden=!!def||G.over;$('sta').hidden=!!def||G.over;$('hand').hidden=!(G.phase==='pitch'||G.phase==='bat');
   cancelAnimationFrame(animT);playField.stop&&playField.stop();
   const svg=$('fieldsvg');svg.classList.remove('cut');if(!def){svg.classList.remove('closeup');svg.style.transformOrigin=''}
+  // 이닝이 끝나는 결과면 공수 교대(마지막이면 경기 종료) 연출: 수비 플레이는 연출이 끝난 뒤, 아니면 결과가 뜬 직후
+  if(G.phase==='result'&&G.res&&G.res.end&&!G.res.icutDone&&(G.outs>=3||finNow())){G.res.icutDone=1;const k=finNow()?'end':'half';if(def)G.res.def.icut={k,inn:G.inning,hf:G.half,sc:[...G.score]};else inningCut(k,700)}
   if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
   if(!G.over)renderGrid();renderHand();
   renderMis();renderInfo();
