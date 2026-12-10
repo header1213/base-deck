@@ -699,7 +699,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.10-2';
+const VER='2026.12.10-3';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -1023,7 +1023,8 @@ function stadium(c,id='g'){
 function sceneBat(){
   const c=CAMS.bat;let s=stadium(c);const figs=[];
   for(const k in FIELD){if(k==='C')continue;const[X,Z]=wp(FIELD[k][2]);figs.push([Z,fig(X,Z,c,TCOL[pt()],'')])}
-  G.bases.forEach((o,i)=>{if(o){const[X,Z]=wp(BASES[i+1]);figs.push([Z,fig(X+.12,Z-.12,c,TCOL[bt()],'')])}});
+  // 주자는 다음 베이스 쪽으로 리드(견제한 공에는 베이스에 붙어 있음)
+  G.bases.forEach((o,i)=>{if(o){const ld=G.nolead?0:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,fig(X+(ld?0:.12),Z-(ld?0:.12),c,TCOL[bt()],'')])}});
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
   return s+batterFig();
 }
