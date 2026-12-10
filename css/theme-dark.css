@@ -21,7 +21,7 @@ html[data-theme=dark] .stage{background:#0b1730}
 html[data-theme=dark] .topinfo .hud>*,html[data-theme=dark] .topinfo .sta,html[data-theme=dark] .topinfo .tag{background:rgba(21,34,58,.95)}
 html[data-theme=dark] .topinfo .mistag{border-left-color:var(--acc);background:rgba(21,34,58,.62);text-shadow:0 0 6px rgba(0,0,0,.8)}html[data-theme=dark] .topinfo .mistag b{color:var(--acc)}
 html[data-theme=dark] .misov button{background:#fffaf0;color:#2a2416;border-color:var(--acc)}html[data-theme=dark] .misov button b{color:#2a2416}html[data-theme=dark] .misov button em{color:#8a5a00}
-html[data-theme=dark] .spmini button.on,html[data-theme=dark] .spb.on{background:#3a3214;outline-color:var(--acc)}
+html[data-theme=dark] .spbox button.on,html[data-theme=dark] .spb.on{background:#3a3214;outline-color:var(--acc)}
 html[data-theme=dark] .curtain{background:#0b1730}
 html[data-theme=dark] .dname{background:none}
 

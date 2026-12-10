@@ -78,7 +78,7 @@ function renderMis(){
 }
 // ── 아래 조작줄: 꼭 필요한 말만
 const infoBtn='<button class="infobtn" data-act="info">정보</button>';
-function renderAct(){let mo='';
+function renderAct(){let mo='',sp='';
   let h='';
   const waitP=G.mode==='online'&&!G.over&&((G.phase==='pitch'&&!human(pt()))||(G.phase==='bat'&&!human(bt())));
   if(waitP){
@@ -93,21 +93,25 @@ function renderAct(){let mo='';
       const pkTip=canPick()?' · 카드를 위로 던지면 견제':'';
       const tip=!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${pkTip}${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b style="color:#3fcf74">터널링</b>은 맞혀도 파울 (체력 −2)</small>':''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
-      ${G.mo[pt()]>=MO_MAX?`<div class="spmini"><span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}</div>`:''}
-      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<span style="flex:1"></span>${infoBtn}</div>`;
+`;
+      if(G.mo[pt()]>=MO_MAX)sp=`<span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
+      h+=`      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<span style="flex:1"></span>${infoBtn}</div>`;
     }
   }else if(G.phase==='bat'){
     const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c,pd=G.pend;
     const notes=[pd.stg?`<b class="${pd.stg>1?'red':'gold'}">투수 ${STG[pd.stg]}</b>${pd.hide?` (${PITCHES[pd.hide].n} 아님)`:''}`:'',same?`<b class="blue">같은 위치</b> 같은 구속 +1, 2단계 차이면 파울`:'',pd.eye?'<b class="gold">동체시력</b>':'',pd.full?'<b class="gold">풀스윙 준비</b>':''].filter(Boolean).join(' · ');
     const tip=s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b>화면을 탭하면 스윙</b> · 카드를 위로 던지면 기다리기';
     h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>
-    ${G.mo[bt()]>=MO_MAX&&!pd.eye&&!pd.full?`<div class="spmini"><span>필살기</span>${['eye','full'].map(k=>`<button data-act="bsp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}</div>`:''}
-    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
+`;
+    if(G.mo[bt()]>=MO_MAX&&!pd.eye&&!pd.full)sp=`<span>필살기</span>${['eye','full'].map(k=>`<button data-act="bsp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
+    h+=`    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
     h=`<div class="row1">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${!R.end?'다음 투구':finNow()?'경기 종료':G.outs>=3?'공수 교대':'다음 타자'}</button><button class="infobtn" data-act="info">정보</button></div>`;
   }
   $('act').innerHTML=h;
+  // 필살기 버튼은 무대 위에 띄운다(조작줄 높이가 늘어 무대가 작아지지 않게)
+  const sb=$('spbox');sb.innerHTML=sp;sb.hidden=!sp;
   const ov=$('misov');ov.innerHTML=mo;ov.hidden=!mo;
 }
 // ── 정보: 넓은 화면은 좌우에, 좁은 화면은 아래에서 올라오는 창으로
