@@ -718,7 +718,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.10-5';
+const VER='2026.12.10-6';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -909,6 +909,8 @@ function walk(){const b=G.bases;if(b[0]){if(b[1]){if(b[2])G.score[bt()]++;b[2]=1
 function next(){
   G.msg='';const R=G.res;
   if(!R.end)return beginPitch();
+  // 이닝(또는 경기)이 끝나는 순간에 공수 교대 / 경기 종료 연출
+  if(G.outs>=3||finNow())inningCut(finNow()?'end':'half');
   G.li[bt()]++;G.paHalf++;G.sta[pt()]=Math.min(STA_MAX,G.sta[pt()]+2);
   if(G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0])return gameOver();
   if(G.outs>=3)return endHalf();
@@ -1240,7 +1242,7 @@ function renderAct(){let mo='';
     <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
-    h=`<div class="row1">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${R.end?'다음 타자':'다음 투구'}</button><button class="infobtn" data-act="info">정보</button></div>`;
+    h=`<div class="row1">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${!R.end?'다음 투구':finNow()?'경기 종료':G.outs>=3?'공수 교대':'다음 타자'}</button><button class="infobtn" data-act="info">정보</button></div>`;
   }
   $('act').innerHTML=h;
   const ov=$('misov');ov.innerHTML=mo;ov.hidden=!mo;
@@ -1278,7 +1280,11 @@ function cutin(t,name,desc,done){const el=$('cut');if(reduced()){done&&done();re
   el.innerHTML=`<div class="band" style="--c:${TCOL[t][0]};--d:${TCOL[t][1]}"><small>${TEAM[t]} 필살기</small><b>${name}</b><span>${desc}</span></div>`;
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
   clearTimeout(cutT);cutT=setTimeout(()=>{el.hidden=true;done&&done()},1150)}const TICK_MS=325;
-let outT_=null,popT=null;
+let outT_=null,popT=null,autoT=null;
+// 설정: 결과 자동 넘기기(기본 꺼짐)
+const autoOn=()=>{try{return localStorage.getItem('sbb-auto')==='1'}catch(e){return false}};
+function autoNext(ms){if(!autoOn()||!G||G.phase!=='result'||G.over)return;const R0=G.res;clearTimeout(autoT);
+  autoT=setTimeout(()=>{if(G&&G.phase==='result'&&G.res===R0&&!G.over&&!UI.sheet){next();try{netPump()}catch(e){}}},ms)}
 function scorePop(t,n){if(reduced())return;const el=$('spop');if(!el)return;
   el.innerHTML=`<span style="--c:${TCOL[t][0]}">${TEAM[t]} 득점 <b>+${n}</b></span>`;el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
   const sc=$('hud').querySelectorAll('.sc b')[t];if(sc){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}
@@ -1320,9 +1326,9 @@ function playField(df,first){
   let si=0;const stampDue=tt=>{scoreDue(tt);while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
-    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false;HUDV=null;renderHud();if(first&&df.icut){const c=df.icut;df.icut=null;inningCut(c.k,500,c.inn,c.hf,c.sc)}};
+    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false;HUDV=null;renderHud();if(first)autoNext(1200)};
   // rAF가 멈추는 환경(백그라운드·저전력 등)에서도 결과가 반드시 나오게 하는 안전장치
-  const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{if(!done&&first&&df.icut){const c=df.icut;df.icut=null;inningCut(c.k,0,c.inn,c.hf,c.sc)}done=true;clearTimeout(wd);if(HUDV){HUDV=null;try{renderHud()}catch(e){}}svg.classList.remove('closeup');svg.style.transformOrigin=''};
+  const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{done=true;clearTimeout(wd);if(HUDV){HUDV=null;try{renderHud()}catch(e){}}svg.classList.remove('closeup');svg.style.transformOrigin=''};
   const step0=now=>{try{step(now)}catch(e){console.error(e);finish()}};
   const step=now=>{
     if(done)return;
@@ -1364,7 +1370,7 @@ function renderGame(){
   const svg=$('fieldsvg');svg.classList.remove('cut');if(!def){svg.classList.remove('closeup');svg.style.transformOrigin=''}
   // 이닝이 끝나는 결과면 공수 교대(마지막이면 경기 종료) 연출: 수비 플레이는 연출이 끝난 뒤, 아니면 결과가 뜬 직후
   if(G.phase==='result'&&G.res&&!def&&!G.res.popDone&&G.res.s0){G.res.popDone=1;const b=1-pt(),n=G.score[b]-G.res.s0[b];if(n>0)setTimeout(()=>scorePop(b,n),350)}
-  if(G.phase==='result'&&G.res&&G.res.end&&!G.res.icutDone&&(G.outs>=3||finNow())){G.res.icutDone=1;const k=finNow()?'end':'half';if(def)G.res.def.icut={k,inn:G.inning,hf:G.half,sc:[...G.score]};else inningCut(k,700)}
+  if(G.phase==='result'&&G.res&&!G.res.autoSet){G.res.autoSet=1;if(!def)autoNext(1800)}
   if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
   if(!G.over)renderGrid();renderHand();
   renderMis();renderInfo();
@@ -1490,6 +1496,7 @@ function setTab(){
   return`<h2 class="sub">설정</h2>
   <div class="setlist"><button data-act="rules" aria-expanded="${!!SET.rules}"><span>게임 규칙</span><i>${SET.rules?'접기':'보기'}</i></button>
   ${SET.rules?`<div class="rulesbox rules">${$('rulesSrc').innerHTML}</div>`:''}
+  <button data-act="auto"><span>결과 자동 넘기기</span><i>${autoOn()?'켜짐':'꺼짐'}</i></button>
   <button data-act="theme"><span>화면 테마</span><i>${THEME()==='dark'?'다크 (이전 색감)':'라이트'}</i></button>
   <button data-act="resetdeck"><span>내 덱 기본값으로</span><i>초기화</i></button></div>
   <p class="ver">버전 ${VER}</p>`;
@@ -1546,6 +1553,7 @@ function setupAct(a,v,ev,el){
   else if(a==='lput'&&SET.lsel!=null){const lu=[...lineupOf(B)],j=lu.indexOf(v),i=SET.lsel;if(j>=0)lu[j]=lu[i];lu[i]=v;B.lineup=lu;saveMy();SET.lsel=i}
   else if(a==='lpos'&&SET.lsel!=null){const lp=[...posOf(B)],i=SET.lsel,j=lp.indexOf(v);if(j>=0)lp[j]=lp[i];lp[i]=v;B.pos=lp;saveMy()}
   else if(a==='resetdeck'){if(confirm('지금 선택된 덱('+my().name+')을 기본값으로 되돌릴까요? 되돌릴 수 없어요.')){Object.assign(my(),blank());saveMy()}}
+  else if(a==='auto'){try{localStorage.setItem('sbb-auto',autoOn()?'0':'1')}catch(e){}}
   else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}
   else if(a==='slot'){decks().cur=+v;saveMy();SET.info=null;SET.msg=''}
   else if(a==='pickdeck'){decks().cur=+v;saveMy();SET.modal=null}
