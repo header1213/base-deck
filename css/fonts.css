@@ -1,0 +1,6 @@
+/* 제목·연출: 이사만루(야구 게임용 폰트) / 숫자·소제목: G마켓 산스 — 둘 다 상업적 사용·웹 탑재 허용(눈누 기준) */
+@font-face{font-family:'Isamanru';src:url('../fonts/GongGothicBold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:'Isamanru';src:url('../fonts/GongGothicMedium.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'GMarketSans';src:url('../fonts/GmarketSansBold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:'GMarketSans';src:url('../fonts/GmarketSansMedium.woff') format('woff');font-weight:500;font-display:swap}
+:root{--fd:'Isamanru','GMarketSans','Noto Sans KR',sans-serif;--fh:'GMarketSans','Noto Sans KR',sans-serif}

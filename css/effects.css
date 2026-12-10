@@ -1,0 +1,17 @@
+/* 공수 교대: 어두워지며 가로 띠가 미끄러져 지나감(필살기와 다른 중계 자막 느낌) */
+.cut.inn{background:rgba(4,10,22,.55)}.cut.inn.go{animation:cutbg 1.7s both}
+.iband{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 14px;color:#fff;text-align:center;
+  background:linear-gradient(90deg,transparent,rgba(8,16,30,.94) 12%,rgba(8,16,30,.94) 88%,transparent);
+  border-top:1px solid rgba(255,255,255,.55);border-bottom:1px solid rgba(255,255,255,.55);box-shadow:inset 0 -4px 0 var(--c)}
+.cut.go .iband{animation:islide 1.7s cubic-bezier(.25,.8,.25,1) both}
+@keyframes islide{0%{transform:translateX(-55%);opacity:0}16%{transform:translateX(0);opacity:1}84%{transform:translateX(0);opacity:1}100%{transform:translateX(55%);opacity:0}}
+.iband b{font-family:var(--fd);font-weight:700;font-size:calc(34px * var(--k,1));letter-spacing:.18em;line-height:1}
+.iband small{font-size:calc(13px * var(--k,1));color:#c9d4e6;letter-spacing:.05em}
+.iband .nx{font-size:calc(13px * var(--k,1));font-weight:700;padding:3px 12px;border-radius:99px;background:var(--c)}
+.iband .o3{display:flex;gap:6px}.iband .o3 i{width:10px;height:10px;border-radius:50%;background:#ff4b4b;box-shadow:0 0 6px #ff4b4b}
+/* 득점: 점수판 아래 작은 알림 + 점수 숫자 톡 */
+.spop{position:absolute;left:0;right:0;top:27%;z-index:46;display:flex;justify-content:center;pointer-events:none}
+.spop span{font-size:calc(14px * var(--k,1));font-weight:700;color:#fff;padding:5px 14px;border-radius:99px;background:var(--c);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.spop span b{font-size:1.15em;margin-left:2px}
+.spop.go span{animation:spop 1.3s ease-out both}@keyframes spop{0%{opacity:0;transform:translateY(8px) scale(.9)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.sc b{display:inline-block}.sc b.bump{animation:bump .5s ease-out}@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45);color:#fff}100%{transform:scale(1)}}

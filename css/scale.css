@@ -1,0 +1,16 @@
+/* 무대 크기에 맞춰 글자·버튼 크기를 함께 줄이고 늘림 (--k = 무대 너비 / 390, JS가 설정) */
+.stage{--k:1}
+.hud{left:50%!important;right:auto!important;width:calc(96% / var(--k));transform:translateX(-50%) scale(var(--k));transform-origin:top center}
+.sta,.tick{transform:scale(var(--k));transform-origin:top left}
+.help{transform:scale(var(--k));transform-origin:top right}
+.legend{transform:scale(var(--k));transform-origin:top right}
+.tag{transform:translateX(-50%) scale(var(--k))!important;transform-origin:top center;max-width:calc(60% / var(--k))!important}
+.mistag{font-size:11px!important;transform:scale(var(--k));transform-origin:top left;max-width:calc(46% / var(--k))!important}
+.resov{left:50%!important;right:auto!important;width:calc(90% / var(--k));transform:translateX(-50%) scale(var(--k));transform-origin:top center}
+.resov b{font-size:44px!important}.stage.def .resov{transform-origin:bottom center}.stage.def .resov b{font-size:36px!important}
+.outst b{font-size:calc(110px * var(--k))!important}.outst b.lg{font-size:calc(64px * var(--k))!important}
+.outst span{font-size:calc(16px * var(--k))!important}.outst em{font-size:calc(13px * var(--k))!important}.outst .rg{width:calc(170px * var(--k))!important;height:calc(170px * var(--k))!important}
+.hc{font-size:calc(12px * var(--k))!important;padding:calc(6px * var(--k)) 3px!important;gap:calc(4px * var(--k))!important}.hc small{font-size:calc(10px * var(--k))!important}
+.hc svg{width:calc(46px * var(--k));height:calc(46px * var(--k))}
+.c span{font-size:calc(10px * var(--k))!important}
+.cut .band b{font-size:calc(46px * var(--k))!important}.cut .band small,.cut .band span{font-size:calc(13px * var(--k))!important}

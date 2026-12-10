@@ -1,0 +1,16 @@
+/* VOICE: 야간 경기 중계석 — 조명 아래 한 구 한 구의 긴장
+   IDEA: 포수 뒤 중계 카메라 화면 + 손에 쥔 카드
+   PICTURE: 의사 3D로 투영한 육각 구장, 그 위 반투명 투구판, 아래 부채꼴 손패
+   COLOUR and TYPE: 밤하늘 남색, 잔디 녹색, 전광판 노랑, 공 빨강 / 이사만루 + G마켓 산스 + Noto Sans KR
+   LAYOUT: 설정은 단계별 한 열, 경기는 세로 무대 + 조작줄 + 접는 정보 서랍 */
+:root{color-scheme:light;--bg:#f2f5fa;--pan:#ffffff;--pan2:#e8eef7;--ink:#14213a;--mut:#5f6d84;--line:#d4ddeb;--gold:#f5c518;--acc:#074CA1;--acc2:#0a5fc4;--kia:#EA0029;--ball:#EA0029;--blue:#2f8fe0;--turf:#2f7a4a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,.big,.inn b{font-family:var(--fd);font-weight:700;line-height:1.1}.res b,.sc b{font-family:var(--fh);font-weight:700;line-height:1.1}
+button{font:inherit;font-size:15px;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);box-shadow:0 1px 2px rgba(20,33,58,.06);color:var(--ink);padding:8px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.pri{background:var(--acc);color:#fff;border-color:#053a7c;font-weight:700;box-shadow:0 3px 0 #04306a}
+.muted{color:var(--mut);font-size:14px}.gold{color:var(--acc)}.red{color:var(--ball)}.blue{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

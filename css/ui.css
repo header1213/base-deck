@@ -1,0 +1,36 @@
+.setup{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.hero{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:16px;margin-top:14px}
+.sub{font-size:18px;margin:18px 0 4px;font-family:var(--fh);font-weight:700}
+.pcnt{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.pcnt div{display:flex;align-items:center;gap:8px;background:var(--pan);border-radius:12px;padding:6px 10px}.pcnt span{flex:1;white-space:nowrap}.pcnt b{min-width:18px;text-align:center}.pcnt button{min-width:44px;padding:0;font-size:20px}
+.setup h1{font-size:clamp(26px,6vw,40px);margin:14px 0 6px}
+.lead{color:var(--mut);margin:0 0 14px}
+.ind{display:flex;gap:6px;list-style:none;padding:0;margin:0;font-size:13px;color:var(--mut)}
+.ind li{flex:1;text-align:center;padding:6px 2px;border-bottom:3px solid var(--line)}
+.ind li.on{color:var(--ink);border-color:var(--acc);font-weight:700}.ind li.done{color:var(--ink);border-color:var(--turf)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:110px;background:var(--pan)}
+.mode b{font-family:var(--fh);font-weight:700;font-size:22px}.mode span{color:var(--mut);font-size:14px}
+.mode.on,.seg .on{outline:3px solid var(--acc);outline-offset:-1px;background:#eef4fc}
+.lbl{margin:0 0 6px;color:var(--mut);font-size:14px}
+.warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;border:1px solid #f0cf6a;font-size:14px;color:#6b5000}
+.ver{color:#8a96a8;font-size:12px;margin-top:18px;text-align:right}
+.lobby{display:grid;gap:14px;margin-bottom:12px}.lobby>div{background:var(--pan);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}.lobby .sub{margin:0}.lobby .seg{margin:0}
+.code{font:700 24px/1.2 ui-monospace,monospace;letter-spacing:.3em;text-transform:lowercase;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%;box-sizing:border-box}
+.roomcode{font:700 48px/1 ui-monospace,monospace;letter-spacing:.25em;margin:4px 0 10px;color:var(--acc)}
+.plist{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b8c3d4;margin-right:6px}.dot.on{background:#4cd17b}
+.wait{display:flex;align-items:center;color:var(--mut)}.wait .dot{background:var(--acc);animation:glow 1s ease-in-out infinite}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}.btns .pri{flex:1 1 140px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;font-size:13px;line-height:1.25;text-align:center;background:var(--pan)}
+.tile small{color:var(--mut);font-size:12px}.tile.has{border:2px solid var(--acc);background:#f3f7fd}.tile.sel{background:var(--pan2)}
+.tile .cnt,.tile .cov{position:absolute;top:5px;min-width:20px;border-radius:999px;font-weight:700;font-size:12px}
+.tile .cnt{right:5px;background:var(--acc);color:#fff}.tile .cov{left:5px;background:var(--blue);color:#06263a}
+.info{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pan);font-size:14px;min-height:48px}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--acc);color:#fff;margin:4px 4px 0 0}
+.chip2{min-height:38px;font-size:13px;padding:4px 12px;border-radius:999px}
+.mini{display:inline-grid;gap:2px;padding:2px;border-radius:4px;background:#1d2b44;vertical-align:middle}
+.mini i{border-radius:2px;background:#3a4a66}.mini i.D{background:#e0ae00}.mini i.L{background:#f3df8c}.mini i.e{background:transparent;box-shadow:inset 0 0 0 1px #3a4a66}
+.mini i.ctr{outline:2px solid #fff;outline-offset:-1px}

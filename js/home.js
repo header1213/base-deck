@@ -1,0 +1,178 @@
+// 메인 화면(하단 탭): 상점·덱·플레이·친구/기록·설정
+// ───────── 메인 화면(하단 탭) ─────────
+const PROF={gold:1000,dia:0,lv:1}; // 재화·레벨은 아직 자리만(계정 연동 후 실제 값)
+const ICON={
+  shop:'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  deck:'<rect x="4" y="5" width="11" height="15" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v13"/>',
+  play:'<circle cx="12" cy="12" r="8.5"/><path d="M7.5 5.5c2.2 3.6 2.2 9.4 0 13M16.5 5.5c-2.2 3.6-2.2 9.4 0 13"/>',
+  soc:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="8" r="2.4"/><path d="M15.5 13.6c2.6-.4 4.6 1.2 5 4"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};
+const TABS=[['shop','상점'],['deck','덱'],['play','플레이'],['soc','친구·기록'],['set','설정']];
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+// 덱 슬롯 여러 개: {cur, list:[{name,pit,pdeck,deck}]}
+const NDECK=5;
+function loadDecks(){try{const s=JSON.parse(localStorage.getItem('sbb-decks'));if(s&&Array.isArray(s.list)&&s.list.length===NDECK){s.list=s.list.map((d,i)=>{const ok=d&&d.pit&&d.deck&&d.pdeck;return ok?d:{...blank(),name:`덱 ${i+1}`}});s.cur=Math.max(0,Math.min(NDECK-1,s.cur|0));return s}}catch(e){}
+  const first=loadB(0);return{cur:0,list:Array.from({length:NDECK},(_,i)=>i?{...blank(),name:`덱 ${i+1}`}:{name:'덱 1',pit:first.pit,pdeck:first.pdeck,deck:first.deck})}}
+const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.list.forEach(d=>{d.deck=mergeDeck(d.deck);if(d.hand!=='L')d.hand='R'});return s})());
+const my=()=>decks().list[decks().cur];
+const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}catch(e){}};
+const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
+const deckSlots=act=>`<div class="slots">${decks().list.map((d,i)=>`<button class="${decks().cur===i?'on':''}${buildOk(d)?'':' inc'}" data-act="${act}" data-v="${i}" aria-label="${esc(d.name)}${buildOk(d)?'':' (미완성)'}">${i+1}</button>`).join('')}</div>`;
+const cellsOf=k=>{const s=CARDS[k].p.join('');return{d:[...s].filter(x=>x==='D').length,l:[...s].filter(x=>x==='L').length}};
+const OWNED=k=>true;
+const MIS_DAY={t:'AI 대전에서 1승 하기',v:0,n:1}; // 대표 미션(진행도 저장은 추후) // 아직 모든 카드 보유(해금 구조는 추후)
+function modeLabel(){return SET.mode==='ai'?`AI 대전 · ${SET.side==='home'?'▼ 홈':SET.side==='rand'?'무작위':'▲ 원정'} · ${SET.inn}회`:'실시간 대전 · 방 코드'}
+function renderSetup(){
+  const tab=SET.tab||'play';let body='';
+  if(tab==='play')body=playTab();else if(tab==='deck')body=deckTab();else if(tab==='shop')body=shopTab();else if(tab==='soc')body=socTab();else body=setTab();
+  const top=`<header class="topbar"><span class="res"><i class="cg"></i>골드 <b>${PROF.gold.toLocaleString()}</b></span><span class="res"><i class="cd"></i>다이아 <b>${PROF.dia}</b></span><span class="res lv">레벨 <b>${PROF.lv}</b></span></header>`;
+  const nav=`<nav class="tabbar" aria-label="메뉴">${TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}" aria-current="${tab===k?'page':'false'}">${ico(k)}<span>${n}</span></button>`).join('')}</nav>`;
+  $('setup').innerHTML=top+`<div class="tabbody t-${tab}">${body}</div>`+nav+modalHtml();
+}
+function playTab(){
+  const c=CAMS.bat,fs=Object.keys(FIELD).filter(k=>k!=='C').map(k=>wp(FIELD[k][2])).sort((a,b)=>b[1]-a[1]).map(([X,Z])=>fig(X,Z,c,TCOL[1],'')).join('');
+  const ok=buildOk(my());
+  return`<section class="season"><div><b>시즌 1 · 개막 준비</b><span>시즌 패스와 보상은 준비 중이에요</span></div><div class="bar"><i style="width:0%"></i></div><small>0 / 30</small></section>
+  <section class="arena"><svg class="hero" viewBox="0 30 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stadium(c,'h')}${fs}</svg>
+    <div class="arenattl"><h1>BaseDeck</h1><p>구종과 코스를 숨기는 투수, 카드로 노려치는 타자</p></div>
+    <button class="misbtn" data-act="mispanel"><span class="mk">일일 미션</span><b>${MIS_DAY.t}</b><span class="mb"><i style="width:${MIS_DAY.v/MIS_DAY.n*100}%"></i></span><span class="mv">${MIS_DAY.v} / ${MIS_DAY.n}</span></button></section>
+  <button class="modesel" data-act="modepanel"><span>게임 모드</span><b>${modeLabel()}</b><i>▾</i></button>
+  <div class="ballrow"><button class="side1" data-act="deckpanel"><small>덱 선택</small><b>${esc(my().name)}</b>${ok?'':'<em>미완성</em>'}</button>
+    <button class="playball" data-act="playball" aria-label="경기 시작"><span>PLAY<br>BALL</span></button>
+    <button class="side1" data-act="editdeck"><small>덱 편집</small>${PEN}</button></div>`;
+}
+function deckTab(){
+  const dk=SET.dk||'bat',B=my();
+  const sw=`<div class="seg2"><button class="${dk==='bat'?'on':''}" data-act="dk" data-v="bat">타자 덱</button><button class="${dk==='pit'?'on':''}" data-act="dk" data-v="pit">투수 덱</button></div>
+  <div class="dkrow">${deckSlots('slot')}<button class="dname" data-act="rename" aria-label="덱 이름 바꾸기"><span>${esc(B.name)}</span>${PEN}</button></div>`;
+  if(dk==='pit'){
+    return sw+`<div class="seg3"><button class="${B.hand!=='L'?'on':''}" data-act="phand" data-v="R">우투</button><button class="${B.hand==='L'?'on':''}" data-act="phand" data-v="L">좌투</button></div>
+    <h2 class="sub">구종 ${B.pit.length}/${NPIT} · 구종 덱 ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2>
+    <p class="muted">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 노리기 쉬워요.</p>
+    <div class="row">${PITCHERS.map((p,i)=>`<button class="chip2" data-act="bpp" data-v="${i}">${p.n}</button>`).join('')}</div>
+    ${B.pit.length?`<div class="pcnt">${B.pit.map(k=>`<div><span>${PITCHES[k].n}</span><button data-act="pm" data-v="${k}"${B.pdeck[k]<=PMIN?' disabled':''} aria-label="${PITCHES[k].n} 한 장 빼기">−</button><b>${B.pdeck[k]}</b><button data-act="pp" data-v="${k}"${B.pdeck[k]>=PMAX||B.pit.reduce((a,x)=>a+B.pdeck[x],0)>=PDECK_N?' disabled':''} aria-label="${PITCHES[k].n} 한 장 넣기">+</button></div>`).join('')}</div>`:''}
+    <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k,null,B.hand)}</button>`}).join('')}</div>
+    ${pdOk(B.pit,B.pdeck)?'<p class="okline">투수 구종 덱 완성</p>':'<p class="warn">구종 3~4개, 덱 10장을 맞춰 주세요.</p>'}`;
+  }
+  const bv=SET.bv||'cards',sub=`<div class="seg3"><button class="${bv==='cards'?'on':''}" data-act="bv" data-v="cards">스윙 카드</button><button class="${bv==='order'?'on':''}" data-act="bv" data-v="order">타순 1~9번</button></div>`;
+  if(bv==='order'){
+    const lu=lineupOf(B),lp=posOf(B),sel=SET.lsel==null?null:SET.lsel,used=new Set(lu.filter(Boolean));
+    return sw+sub+`<section class="lineup">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<button class="lrow${sel===i?' on':''}" data-act="lsel" data-v="${i}"><span class="lno">${i+1}</span><span class="lpos">${lp[i]}</span>${P?`<span class="lnm"><b>${P.n}</b><small>${P.bat}타 · ${P.tr}</small></span>`:'<span class="lnm muted">비어 있음</span>'}</button>`}).join('')}</section>
+    ${sel!=null?`<div class="posbar"><span>${sel+1}번 수비 위치</span>${POS.map(p=>`<button class="${lp[sel]===p?'on':''}" data-act="lpos" data-v="${p}" title="${POSN[p]}">${p}</button>`).join('')}</div>`:''}
+    <p class="muted lhint">${sel==null?'타순을 누르면 그 칸의 수비 위치와 선수를 바꿀 수 있어요.':`${sel+1}번: 위에서 수비 위치(이미 쓰인 위치면 서로 바뀜), 아래에서 선수를 고르세요.`}</p>
+    <div class="ppool">${Object.entries(PLAYERS).map(([k,P])=>`<button class="pcard${used.has(k)?' used':''}" data-act="lput" data-v="${k}"${sel==null?' disabled':''}><span class="pp"><b>${P.n}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]}`:''}</small></span><span class="tr"><b>${P.tr}</b> ${P.td}</span><span class="spn">필살기 · ${P.sp}</span></button>`).join('')}</div>
+    <p class="muted">선수 특성과 필살기는 아직 경기에 적용되지 않아요. 지금은 타순·이름·수비 위치만 경기에 나와요.</p>`;
+  }
+  const n=deckN(B.deck),cst=deckC(B.deck),flt=SET.flt||'all',srt=SET.srt||'cost';
+  const inDeck=Object.keys(B.deck).sort((a,b)=>CARDS[a].c-CARDS[b].c||a.localeCompare(b));
+  let list=BUILD_CARDS.filter(k=>flt==='all'||(flt==='own'?OWNED(k):!OWNED(k)));
+  const pw=k=>{const x=cellsOf(k);return x.d*10+x.l};
+  list.sort(srt==='cost'?(a,b)=>CARDS[a].c-CARDS[b].c||pw(b)-pw(a):srt==='power'?(a,b)=>pw(b)-pw(a)||CARDS[a].c-CARDS[b].c:(a,b)=>CARDS[a].n.localeCompare(CARDS[b].n,'ko'));
+  const inf=SET.info&&CARDS[SET.info];
+  return sw+sub+`<section class="mydeck"><div class="mdhd"><b>내 덱 ${n}/${DECK_N}장</b><span class="${cst>DECK_COST?'red':''}">비용 ${cst}/${DECK_COST}</span></div>
+    <div class="dgrid">${(()=>{const one=inDeck.flatMap(k=>Array(B.deck[k]).fill(k));return Array.from({length:DECK_N},(_,i)=>{const k=one[i];return k?`<button class="dcard" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,'min(2.2vw,9px)')}<b>${CARDS[k].n}</b></button>`:'<span class="dslot"></span>'}).join('')})()}</div>
+    <p class="muted mdtip">카드 모양은 우타자 기준이에요. 좌타자는 좌우가 뒤집혀요. 덱 카드를 누르면 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
+  <div class="fbar"><label>필터 <select data-chg="flt"><option value="all"${flt==='all'?' selected':''}>전체</option><option value="own"${flt==='own'?' selected':''}>보유</option><option value="not"${flt==='not'?' selected':''}>미보유</option></select></label>
+    <label>정렬 <select data-chg="srt"><option value="cost"${srt==='cost'?' selected':''}>비용</option><option value="power"${srt==='power'?' selected':''}>파워(진한 칸)</option><option value="name"${srt==='name'?' selected':''}>이름</option></select></label>
+    <button class="chip2" data-act="presets">추천 덱</button></div>
+  ${SET.pre?`<div class="row">${Object.entries(BATTERS).map(([k,b])=>`<button class="chip2" data-act="bdp" data-v="${k}">${b.n}</button>`).join('')}<button class="chip2" data-act="bdc">비우기</button></div>`:''}
+  ${SET.msg?`<p class="toast">${SET.msg}</p>`:''}
+  <div class="tiles coll">${list.length?list.map(k=>{const C=CARDS[k],m=B.deck[k]||0;return`<button class="tile${m?' has':''}${m>=MAX_COPY?' full':''}${SET.info===k?' sel':''}" data-act="dpl" data-v="${k}"><span class="cost">${C.c}</span>${m?`<span class="cnt">${m}</span>`:''}${mini(k,11)}<b>${C.n}</b></button>`}).join(''):'<p class="muted">미보유 카드가 없어요. 지금은 모든 카드를 쓸 수 있어요.</p>'}</div>`;
+}
+function shopTab(){
+  return`<h2 class="sub">상점</h2><p class="muted">카드팩과 외형 아이템은 준비 중이에요.</p>
+  <div class="shopgrid">${[['기본 카드팩','스윙 카드 3장','골드 500'],['프리미엄 카드팩','스윙 카드 5장 · 희귀 1장 확정','다이아 100']].map(([a,b,c])=>`<div class="shopit"><div class="pack"></div><b>${a}</b><span>${b}</span><button disabled>${c}</button></div>`).join('')}</div>
+  <h2 class="sub">외형</h2><div class="shopgrid">${['배트','유니폼','구장','카드 테두리'].map(a=>`<div class="shopit sm"><b>${a}</b><span>준비 중</span></div>`).join('')}</div>`;
+}
+function socTab(){
+  return`<h2 class="sub">친구와 대전</h2><p class="muted">방 코드로 친구와 실시간 대전을 해요.</p>
+  <div class="btns" style="justify-content:flex-start"><button class="pri" data-act="online">실시간 대전 열기</button></div>
+  <h2 class="sub">기록</h2><div class="ph">전적, 통계, 하이라이트는 계정 연동 후 제공할 예정이에요.</div>`;
+}
+function setTab(){
+  return`<h2 class="sub">설정</h2>
+  <div class="setlist"><button data-act="rules" aria-expanded="${!!SET.rules}"><span>게임 규칙</span><i>${SET.rules?'접기':'보기'}</i></button>
+  ${SET.rules?`<div class="rulesbox rules">${$('rulesSrc').innerHTML}</div>`:''}
+  <button data-act="auto"><span>결과 자동 넘기기</span><i>${autoOn()?'켜짐':'꺼짐'}</i></button>
+  <button data-act="theme"><span>화면 테마</span><i>${THEME()==='dark'?'다크 (이전 색감)':'라이트'}</i></button>
+  <button data-act="resetdeck"><span>내 덱 기본값으로</span><i>초기화</i></button></div>
+  <p class="ver">버전 ${VER}</p>`;
+}
+function modalHtml(){
+  if(SET.step==='wait'){
+    const P=NET.peer&&NET.peer.presence,rd=P&&P.ready;
+    return`<div class="hmodal"><div class="hbox"><h2>대기실</h2><p class="muted">방 코드</p><p class="roomcode">${esc(NET.code)}</p>
+    <p class="muted">친구에게 이 코드를 알려주세요. 나는 <b>${TEAM[NET.me]}</b>팀이에요${NET.me===0?` · ${NET.inn}회 경기`:''}.</p>
+    <ul class="plist"><li><span class="dot on"></span>나 · 준비 완료</li><li><span class="dot${P?' on':''}"></span>상대 · ${!P?'아직 안 들어왔어요':rd?'준비 완료':'준비 중'}</li></ul>
+    <p class="wait"><span class="dot"></span>${!P?'상대를 기다리는 중…':rd?'곧 시작해요…':'상대가 준비되면 바로 시작해요'}</p>
+    <p class="muted">연결 상태: ${NET.room&&NET.room.connected&&NET.room.connected()?'연결됨':'연결 중'} · 이 방에 열린 화면 ${NET.n||1}개</p>
+    <div class="btns"><button data-act="leave">나가기</button></div></div></div>`}
+  if(SET.modal==='deck')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>덱 선택</h2><div class="dpick">${decks().list.map((d,i)=>`<button class="${decks().cur===i?'on':''}" data-act="pickdeck" data-v="${i}"><span class="no">${i+1}</span><span class="nm"><b>${esc(d.name)}</b><small>${d.pit.map(k=>PITCHES[k].n).join(' · ')||'구종 없음'}</small></span>${buildOk(d)?'':'<em>미완성</em>'}</button>`).join('')}</div><div class="btns"><button data-act="editdeck">덱 편집</button><button class="pri" data-act="close">확인</button></div></div></div>`;
+  if(SET.modal==='mis')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>미션</h2>
+    <ul class="mislist">${[['AI 대전 1승','0 / 1'],['안타 5개','0 / 5'],['삼진 3개 잡기','0 / 3']].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>
+    <p class="muted">미션 진행과 보상은 준비 중이에요.</p><div class="btns"><button data-act="close">닫기</button></div></div></div>`;
+  if(SET.modal==='mode'){
+    const ai=SET.mode==='ai';
+    return`<div class="hmodal" data-act="close"><div class="hbox"><h2>게임 모드</h2>
+    <div class="modes">${[['ai','AI 대전','AI와 한 경기'],['online','실시간 대전','방 코드로 친구와']].map(([v,n,d])=>`<button class="mode${SET.mode===v?' on':''}" data-act="mode" data-v="${v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+    ${ai?`<p class="lbl">내 팀</p><div class="seg s3">${[['away','▲ 원정'],['rand','무작위'],['home','▼ 홈']].map(([v,n])=>`<button class="${SET.side===v?'on':''}" data-act="side" data-v="${v}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-10px">원정은 초에 먼저 공격, 홈은 말에 공격해요.</p>
+    <p class="lbl">이닝</p><div class="seg">${[1,3,5,9].map(n=>`<button class="${SET.inn===n?'on':''}" data-act="inn" data-v="${n}">${n}회</button>`).join('')}</div>
+    <div class="btns"><button class="pri" data-act="close">확인</button></div>`:`
+    <div class="lobby"><div><h3 class="sub">방 만들기</h3><p class="muted">방장은 원정팀이에요. 이닝도 방장이 정해요.</p>
+      <div class="seg">${[1,3,5,9].map(n=>`<button class="${SET.inn===n?'on':''}" data-act="inn" data-v="${n}">${n}회</button>`).join('')}</div>
+      <button class="pri" data-act="host"${NET.status==='busy'?' disabled':''}>방 만들기</button></div>
+    <div><h3 class="sub">코드로 입장</h3><p class="muted">친구가 알려준 4글자 코드를 넣으세요. 입장하면 홈팀이에요.</p>
+      <input id="code" class="code" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: k7m2" aria-label="방 코드" value="${SET.code||''}">
+      <button class="pri" data-act="join"${NET.status==='busy'?' disabled':''}>입장</button></div></div>
+    ${window.claude&&window.claude.use?'':'<p class="warn"><b>와이파이를 권장해요.</b> 모바일 데이터(LTE·5G)에서는 두 폰이 서로 연결되지 않을 수 있어요.</p>'}
+    ${SET.msg?`<p class="red">${esc(SET.msg)}</p>`:''}${NET.status==='busy'?'<p class="wait"><span class="dot"></span>연결하는 중…</p>':''}
+    <p class="muted">내 덱으로 바로 들어가요. 경기 중에 새로고침하거나 나가면 그 경기는 이어갈 수 없어요.</p>
+    <div class="btns"><button data-act="close">닫기</button></div>`}
+    </div></div>`}
+  return'';
+}
+function setupAct(a,v,ev,el){
+  const B=my();
+  if(a==='close'){if(el&&el.classList.contains('hmodal')&&ev.target.closest('.hbox'))return;SET.modal=null;SET.msg=''}
+  else if(a==='tab'){SET.tab=v;SET.modal=null;SET.info=null;SET.msg='';scrollTo(0,0)}
+  else if(a==='mispanel')SET.modal='mis';
+  else if(a==='modepanel')SET.modal='mode';
+  else if(a==='online'){SET.mode='online';SET.modal='mode'}
+  else if(a==='mode'){SET.mode=v;SET.msg=''}
+  else if(a==='rules')SET.rules=!SET.rules;
+  else if(a==='inn')SET.inn=+v;
+  else if(a==='side')SET.side=v;
+  else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
+  else if(a==='presets')SET.pre=!SET.pre;
+  else if(a==='phand'){B.hand=v;saveMy()}
+  else if(a==='bv'){SET.bv=v;SET.lsel=null}
+  else if(a==='lsel')SET.lsel=SET.lsel===+v?null:+v;
+  else if(a==='lput'&&SET.lsel!=null){const lu=[...lineupOf(B)],j=lu.indexOf(v),i=SET.lsel;if(j>=0)lu[j]=lu[i];lu[i]=v;B.lineup=lu;saveMy();SET.lsel=i}
+  else if(a==='lpos'&&SET.lsel!=null){const lp=[...posOf(B)],i=SET.lsel,j=lp.indexOf(v);if(j>=0)lp[j]=lp[i];lp[i]=v;B.pos=lp;saveMy()}
+  else if(a==='resetdeck'){if(confirm('지금 선택된 덱('+my().name+')을 기본값으로 되돌릴까요? 되돌릴 수 없어요.')){Object.assign(my(),blank());saveMy()}}
+  else if(a==='auto'){try{localStorage.setItem('sbb-auto',autoOn()?'0':'1')}catch(e){}}
+  else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}
+  else if(a==='slot'){decks().cur=+v;saveMy();SET.info=null;SET.msg=''}
+  else if(a==='pickdeck'){decks().cur=+v;saveMy();SET.modal=null}
+  else if(a==='deckpanel')SET.modal='deck';
+  else if(a==='editdeck'){SET.tab='deck';SET.modal=null}
+  else if(a==='rename'){const n=prompt('덱 이름',my().name);if(n!=null&&n.trim()){my().name=n.trim().slice(0,12);saveMy()}}
+  else if(a==='playball'){
+    if(!buildOk(B)){SET.tab='deck';SET.dk=pdOk(B.pit,B.pdeck)?'bat':'pit';render();return}
+    if(SET.mode==='online'){SET.modal='mode'}
+    else{SET.modal=null;newGame('ai',SET.inn,[B,randB()]);scrollTo(0,0);return}
+  }
+  else if(a==='leave'){netLeave();SET.step='home';SET.modal='mode'}
+  else if(a==='host'){if(!buildOk(B)){SET.msg='먼저 덱을 완성해 주세요.';render();return}SET.msg='';netEnter(Array.from({length:4},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),0);return}
+  else if(a==='join'){if(!buildOk(B)){SET.msg='먼저 덱을 완성해 주세요.';render();return}SET.msg='';const c=(($('code')||{}).value||'').trim().toLowerCase();SET.code=c;if(!/^[a-z0-9]{4}$/.test(c)){SET.msg='코드는 영문 소문자·숫자 4글자예요.';render();return}netEnter(c,1);return}
+  else if(a==='bp'){if(B.pit.includes(v)){B.pit=B.pit.filter(x=>x!==v);delete B.pdeck[v];if(B.pit.length>=NMIN)B.pdeck=evenPD(B.pit)}else if(B.pit.length<NPIT){B.pit=[...B.pit,v];if(B.pit.length>=NMIN)B.pdeck=evenPD(B.pit);else B.pdeck[v]=PMIN}saveMy()}
+  else if(a==='bpp'){B.pit=[...PITCHERS[+v].p];B.pdeck=presetPD(PITCHERS[+v]);saveMy()}
+  else if(a==='pm'&&B.pdeck[v]>PMIN){B.pdeck[v]--;saveMy()}
+  else if(a==='pp'&&B.pdeck[v]<PMAX){B.pdeck[v]++;saveMy()}
+  else if(a==='bdp'){B.deck={...BATTERS[v].d};saveMy()}
+  else if(a==='bdc'){B.deck={};saveMy()}
+  else if(a==='dpl'){SET.info=v;SET.msg='';const m=B.deck[v]||0;if(m>=MAX_COPY)SET.msg=`같은 카드는 ${MAX_COPY}장까지예요.`;else if(deckN(B.deck)>=DECK_N)SET.msg=`덱이 가득 찼어요(${DECK_N}장). 위에서 빼고 넣으세요.`;else if(deckC(B.deck)+CARDS[v].c>DECK_COST)SET.msg=`비용이 넘쳐요(${DECK_COST}까지).`;else{B.deck[v]=m+1;saveMy()}}
+  else if(a==='dm'){SET.info=v;SET.msg='';B.deck[v]--;if(!B.deck[v])delete B.deck[v];saveMy()}
+  render();
+}
+

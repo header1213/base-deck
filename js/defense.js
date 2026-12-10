@@ -1,0 +1,84 @@
+// 수비 보드와 수비·주루 판정(defend, runPlay)
+// ── 수비 보드: 한 변 6칸 육각 마름모, 축 좌표 (q,r). 홈 (5,0), 좌측선 (-1,0), 중앙 (-1,1), 우측선 (0,1)
+// 한 변 11칸(0~10). 예전 6칸 보드를 2배로 잘게 쪼갬. 베이스 사이 4칸
+// 한 변 12칸(0~11): 외야를 한 칸 넓힘. 홈은 (11,0)
+const FS=11,BG=4,REACT=2,BAT_DELAY=1.75;
+const FIELD={P:['투수','투',[9,2]],'1B':['1루수','1',[11,4]],'2B':['2루수','2',[9,4]],'3B':['3루수','3',[7,0]],SS:['유격수','유',[7,2]],LF:['좌익수','좌',[3,2]],CF:['중견수','중',[3,8]],RF:['우익수','우',[9,8]],C:['포수','포',[11,0]]};
+const BASES=[[11,0],[11,4],[7,4],[7,0]], BN=['홈','1루','2루','3루'];
+const DIR={L:{v:[-1,0],n:'좌측'},C:{v:[-1,1],n:'중앙'},R:{v:[0,1],n:'우측'}};
+const hd=(a,b)=>{const q=b[0]-a[0],s=b[1]-a[1];return(Math.abs(q)+Math.abs(s)+Math.abs(q+s))/2};
+const onB=p=>p[0]>=0&&p[0]<=FS&&p[1]>=0&&p[1]<=FS;
+const stepP=(p,v)=>{const n=[p[0]+v[0],p[1]+v[1]];return onB(n)?n:p};
+// 매 칸마다 홈에서 1거리 멀어지는 방향(좌측·중앙·우측 중 가능한 것) 중 하나를 무작위로 고름
+function outward(p){const x=FS-p[0],y=p[1],o=[];if(x>=y)o.push([-1,0]);o.push([-1,1]);if(y>=x)o.push([0,1]);return o.filter(v=>onB([p[0]+v[0],p[1]+v[1]]))}
+const zoneOf=p=>{const x=FS-p[0],y=p[1];return x>y?'좌측':y>x?'우측':'중앙'};
+function defend(d,tk,fly){
+  const path=[BASES[0]];
+  // 칸마다 바깥쪽 방향 하나를 고르되, 절반 확률로 직전 방향을 이어감(타구가 덜 휘청이게)
+  let pv=null;
+  while(path.length<=FS){const p=path[path.length-1],o=outward(p),keep=pv&&o.some(v=>v[0]===pv[0]&&v[1]===pv[1])&&rnd()<MOMENTUM,v=keep?pv:o[rnd()*o.length|0];pv=v;path.push([p[0]+v[0],p[1]+v[1]])}
+  // 땅볼은 내야를 틱당 GSPD칸으로 빠르게 지나가고(수비수 정면이 아니면 빠져나감), 외야에서는 틱당 1칸으로 느려짐
+  const roll=t=>{const k=Math.max(0,t-tk);if(fly)return d+Math.min(k,FLY_ROLL);const inf=Math.max(0,Math.ceil((OF_START-d)/GSPD));return k<=inf?d+GSPD*k:d+GSPD*inf+(k-inf)};
+  const at=t=>path[Math.min(FS,Math.max(0,Math.round(roll(t))))], land=path[d];
+  for(let t=tk;t<40;t++){
+    const pos=at(t);let who=null,bd=99;
+    for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT&&dd<bd){bd=dd;who=k}}
+    if(who){const caught=fly&&t===tk,pick=fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+pick+wall}}
+  }
+}
+// 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
+const BAT_MAX=2;
+const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
+const CLOSE_SAFE=.3, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
+// 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
+const BASE_MAN=['C','1B','2B','3B'];
+function coverOf(b,excl){
+  const B=BASES[b%4];let k=BASE_MAN[b%4];
+  if(excl.includes(k)){let bd=99;for(const x of ['P','1B','2B','3B','SS']){if(excl.includes(x))continue;const d=hd(FIELD[x][2],B);if(d<bd){bd=d;k=x}}}
+  const d=hd(FIELD[k][2],B);return{k,at:d?REACT+d:0};
+}
+// 공이 베이스에 닿는 시각: 공을 든 수비수가 직접 뛰기 vs 커버하러 온 수비수에게 송구 중 빠른 쪽
+function ballTo(src,b,excl){
+  const B=BASES[b%4],d=hd(src.pos,B),cv=coverOf(b,excl),run=src.t+d,thr=Math.max(src.t+d/THROW,cv.at);
+  return (d===0||run+1<thr)?{b,at:run,self:true,cov:null,from:src.pos,ft:src.t,who:src.who}:{b,at:thr,self:false,cov:cv,from:src.pos,ft:src.t,who:src.who};
+}
+// 주루와 송구. 땅볼·안타: 포스 주자를 잡고 가능하면 병살. 잡힌 뜬공: 주자들이 태그업을 시도하고, 수비는 가장 앞선 주자에게 송구
+function runPlay(fd,caught){
+  const occ=b=>G.bases[b-1],rs=[];
+  // 주자는 기본 리드 1칸(견제구를 던진 공에는 리드 없음). 잡힌 뜬공은 태그업이라 리드 없음
+  for(let i=3;i>=1;i--)if(occ(i))rs.push({cur:i,st:caught?fd.t:RUN_LEAD,tag:caught?1:0,lead:caught||G.nolead?0:LEAD});
+  if(!caught)rs.push({cur:0,st:BAT_DELAY,bat:1});
+  const src={pos:fd.pos,t:caught?fd.t+TAG_HOLD:fd.tt,who:fd.who},ARR=(x,b)=>x.st+BG*RUN*(b-x.cur)-(x.lead||0)*RUN;
+  const first=b=>ballTo(src,b,[fd.who]);
+  for(const x of rs){
+    x.min=!caught&&(x.bat||x.cur===1||(x.cur===2&&occ(1))||(x.cur===3&&occ(1)&&occ(2)))?x.cur+1:x.cur;
+    x.s=x.cur;for(let b=x.cur+1;b<=(x.bat?BAT_MAX:4);b++){const a=ARR(x,b),bb=first(b).at;if(a<bb)x.s=b;else break}
+  }
+  const outs=[],closes=[],throws=[];
+  const judge=(x,b,T)=>{const a=ARR(x,b);if(T<a)return true;if(T===a){const safe=rnd()<CLOSE_SAFE;closes.push({x,safe,T:a,base:b});return!safe}return false};
+  let tgt=caught?null:rs.find(x=>x.s<x.min);
+  const outsBefore=G.outs;
+  if(tgt){
+    const b1=caught?tgt.s:tgt.min,th=first(b1);throws.push(th);
+    if(judge(tgt,b1,th.at)){outs.push({x:tgt,base:b1,T:th.at});tgt.out=1;tgt.fin=b1;tgt.outT=th.at}
+    // 병살: 첫 포스 아웃을 잡은 수비수가 이어서 다른 포스 주자에게 송구
+    if(!caught&&tgt.out&&outsBefore+1<3){
+      const recv=th.self?fd.who:th.cov.k,src2={pos:BASES[b1%4],t:th.at+RELAY+rnd()*RELAY_VAR,who:recv};let best=null;
+      for(const y of rs){if(y===tgt||y.min<=y.cur||y.min===b1)continue;const h2=ballTo(src2,y.min,[fd.who,recv]),m=ARR(y,y.min)-h2.at;if(m>=0&&(!best||m>best.m))best={y,h2,m}}
+      if(best){throws.push(best.h2);if(judge(best.y,best.y.min,best.h2.at)){outs.push({x:best.y,base:best.y.min,T:best.h2.at});best.y.out=1;best.y.fin=best.y.min;best.y.outT=best.h2.at}}
+    }
+  }
+  let cap=4;
+  for(const x of rs){if(x.out){cap=x.fin-1;continue}x.fin=Math.max(x.min,Math.min(x.s,cap));cap=x.fin===4?4:x.fin-1}
+  if(!throws.length){const lead=caught?rs.find(x=>x.fin>x.cur):rs[rs.length-1];if(lead)throws.push(first(lead.fin))}
+  for(const x of rs)x.arr=ARR(x,x.fin);
+  return{rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
+}
+
+const TRJ={F:'뜬공',N:'라인드라이브',G:'땅볼'}, TEAM=['원정','홈'];
+const N=7;
+
+const $=id=>document.getElementById(id);
+const inZ=(r,c)=>r>=2&&r<=4&&c>=2&&c<=4, inG=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
+// 스윙 위치: 중심은 그리드 안 어디든, 카드의 칸(진한·연한) 하나라도 존에 걸치면 됨
+const swOk=(k,r,c)=>inG(r,c)&&pat(k).some((row,y)=>[...row].some((ch,x)=>ch!=='.'&&inZ(r+y-1,c+x-1)));
