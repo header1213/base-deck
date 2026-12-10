@@ -147,10 +147,17 @@ let outT_=null,popT=null,autoT=null;
 const autoOn=()=>{try{return localStorage.getItem('sbb-auto')==='1'}catch(e){return false}};
 function autoNext(ms){if(!autoOn()||!G||G.phase!=='result'||G.over)return;const R0=G.res;clearTimeout(autoT);
   autoT=setTimeout(()=>{if(G&&G.phase==='result'&&G.res===R0&&!G.over&&!UI.sheet){next();try{netPump()}catch(e){}}},ms)}
-function scorePop(t,n){if(reduced())return;const el=$('spop');if(!el)return;
-  el.innerHTML=`<span style="--c:${TCOL[t][0]}">${TEAM[t]} 득점 <b>+${n}</b></span>`;el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+// 득점 전광판: 어두운 반투명 바탕에 '원정 N : N 홈'. 득점한 쪽 숫자가 위로 밀려 올라가며 바뀜.
+// 홈런이면 룰렛처럼 숫자가 빠르게 지나가다 결과에서 멈춤
+function scorePop(t,from,to,hr){if(reduced())return;const el=$('spop');if(!el)return;
+  const a=from[t],b=to[t];let seq=[];for(let v=a;v<=b;v++)seq.push(v);
+  if(hr){seq=[a];for(let i=0;i<14;i++)seq.push(Math.floor(Math.random()*10));seq.push(b)}
+  const dur=hr?1.5:.45+.3*(seq.length-2),hold=dur*1000+900;
+  const num=i=>i===t?`<span class="win"><span class="sstrip" style="--n:${seq.length-1};--d:${dur}s">${seq.map(v=>`<i>${v}</i>`).join('')}</span></span>`:`<span class="win"><span class="sstrip"><i>${to[i]}</i></span></span>`;
+  el.innerHTML=`<div class="sboard${hr?' hr':''}"><span class="tm"><i style="background:${TCOL[0][0]}"></i>${TEAM[0]}</span>${num(0)}<em>:</em>${num(1)}<span class="tm">${TEAM[1]}<i style="background:${TCOL[1][0]}"></i></span></div>`;
+  el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
   const sc=$('hud').querySelectorAll('.sc b')[t];if(sc){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}
-  clearTimeout(popT);popT=setTimeout(()=>{el.hidden=true},1300)}
+  clearTimeout(popT);popT=setTimeout(()=>{el.classList.add('bye');popT=setTimeout(()=>{el.hidden=true;el.classList.remove('bye')},260)},hold)}
 // 공수 교대 / 경기 종료 연출
 const finNow=()=>G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0]||G.outs>=3&&G.inning>=G.inn&&(G.half===1||G.score[1]>G.score[0]);
 function inningCut(kind,delay=0,inn=G.inning,hf=G.half,sc=[...G.score]){if(reduced())return;const nb=hf===0?1:0;
@@ -184,7 +191,7 @@ function playField(df,first){
 
   // 득점: 주자가 홈을 밟는 순간 점수판이 1점씩 오르고 작은 득점 표시
   const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>x.st+BG*RUN*(x.fin-x.cur)-(x.lead||0)*RUN).sort((a,b)=>a-b).slice(0,runs):[];
-  let ri=0;const scoreDue=tt=>{while(ri<scorers.length&&tt>=scorers[ri]){ri++;if(HUDV&&first){const s=[...HUDV.score];s[bat]++;HUDV={...HUDV,score:s};renderHud();scorePop(bat,1)}}};
+  let ri=0;const scoreDue=tt=>{while(ri<scorers.length&&tt>=scorers[ri]){ri++;if(HUDV&&first){const s0=[...HUDV.score],s=[...s0];s[bat]++;HUDV={...HUDV,score:s};renderHud();scorePop(bat,s0,s,false)}}};
   let si=0;const stampDue=tt=>{scoreDue(tt);while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
@@ -231,7 +238,7 @@ function renderGame(){
   cancelAnimationFrame(animT);playField.stop&&playField.stop();
   const svg=$('fieldsvg');svg.classList.remove('cut');if(!def){svg.classList.remove('closeup');svg.style.transformOrigin=''}
   // 이닝이 끝나는 결과면 공수 교대(마지막이면 경기 종료) 연출: 수비 플레이는 연출이 끝난 뒤, 아니면 결과가 뜬 직후
-  if(G.phase==='result'&&G.res&&!def&&!G.res.popDone&&G.res.s0){G.res.popDone=1;const b=1-pt(),n=G.score[b]-G.res.s0[b];if(n>0)setTimeout(()=>scorePop(b,n),350)}
+  if(G.phase==='result'&&G.res&&!def&&!G.res.popDone&&G.res.s0){G.res.popDone=1;const b=1-pt(),n=G.score[b]-G.res.s0[b],s0=[...G.res.s0],s1=[...G.score],hr=G.res.end==='홈런';if(n>0)setTimeout(()=>scorePop(b,s0,s1,hr),350)}
   if(G.phase==='result'&&G.res&&!G.res.autoSet){G.res.autoSet=1;if(!def)autoNext(1800)}
   if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
   if(!G.over)renderGrid();renderHand();

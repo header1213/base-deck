@@ -11,7 +11,14 @@
 .iband .o3{display:flex;gap:6px}.iband .o3 i{width:10px;height:10px;border-radius:50%;background:#ff4b4b;box-shadow:0 0 6px #ff4b4b}
 /* 득점: 점수판 아래 작은 알림 + 점수 숫자 톡 */
 .spop{position:absolute;left:0;right:0;top:27%;z-index:46;display:flex;justify-content:center;pointer-events:none}
-.spop span{font-size:calc(14px * var(--k,1));font-weight:700;color:#fff;padding:5px 14px;border-radius:99px;background:var(--c);box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.spop span b{font-size:1.15em;margin-left:2px}
-.spop.go span{animation:spop 1.3s ease-out both}@keyframes spop{0%{opacity:0;transform:translateY(8px) scale(.9)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.sboard{display:flex;align-items:center;gap:calc(8px * var(--k,1));padding:calc(7px * var(--k,1)) calc(14px * var(--k,1));border-radius:calc(12px * var(--k,1));background:rgba(6,9,16,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.sboard .tm{display:flex;align-items:center;gap:5px;font-size:calc(12px * var(--k,1));color:#c9d2df}.sboard .tm i{width:8px;height:8px;border-radius:50%}
+.sboard em{font-style:normal;font-family:var(--fh);font-weight:700;font-size:calc(22px * var(--k,1));opacity:.7}
+.sboard .win{display:inline-block;height:1.3em;overflow:hidden;font-family:var(--fh);font-weight:700;font-size:calc(26px * var(--k,1));line-height:1.3em;min-width:.7em;text-align:center}
+.sboard .sstrip{display:flex;flex-direction:column}.sboard .sstrip i{font-style:normal;height:1.3em}
+.spop.go .sstrip[style]{animation:sroll var(--d) cubic-bezier(.45,.05,.35,1) .25s both}
+.spop.go .hr .sstrip[style]{animation-timing-function:cubic-bezier(.15,.7,.25,1)}
+@keyframes sroll{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -1.3em))}}
+.spop.go .sboard{animation:sin .25s ease-out both}.spop.bye .sboard{animation:sout .26s ease-in both}
+@keyframes sin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes sout{to{opacity:0;transform:translateY(-6px)}}
 .sc b{display:inline-block}.sc b.bump{animation:bump .5s ease-out}@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45);color:#fff}100%{transform:scale(1)}}
