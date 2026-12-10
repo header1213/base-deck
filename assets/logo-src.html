@@ -9,6 +9,9 @@ svg{display:block}
   <radialGradient id="ball" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f3f0e8"/><stop offset="1" stop-color="#cfc7b6"/></radialGradient>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d63cc"/><stop offset="1" stop-color="#04306a"/></linearGradient>
   <linearGradient id="streak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EA0029" stop-opacity="0"/><stop offset="1" stop-color="#EA0029"/></linearGradient>
+  <linearGradient id="tr0" gradientUnits="userSpaceOnUse" x1="172.8" y1="152.3" x2="220.0" y2="43.7"><stop offset="0" stop-color="#EA0029" stop-opacity="1"/><stop offset="1" stop-color="#EA0029" stop-opacity="0"/></linearGradient>
+<linearGradient id="tr1" gradientUnits="userSpaceOnUse" x1="110.8" y1="156.6" x2="145.2" y2="77.5"><stop offset="0" stop-color="#EA0029" stop-opacity="0.85"/><stop offset="1" stop-color="#EA0029" stop-opacity="0"/></linearGradient>
+<linearGradient id="tr2" gradientUnits="userSpaceOnUse" x1="212.0" y1="200.6" x2="246.4" y2="121.5"><stop offset="0" stop-color="#EA0029" stop-opacity="0.85"/><stop offset="1" stop-color="#EA0029" stop-opacity="0"/></linearGradient>
   <g id="sym">
     <!-- 뒤에 겹친 카드 한 장(덱 느낌) -->
     <rect x="34" y="14" width="232" height="316" rx="26" fill="#EA0029" transform="rotate(8 150 172)"/>
@@ -16,10 +19,10 @@ svg{display:block}
     <g transform="rotate(-6 150 172)">
       <rect x="34" y="14" width="232" height="316" rx="26" fill="url(#card)" stroke="#074CA1" stroke-width="12"/>
       <rect x="54" y="34" width="192" height="276" rx="14" fill="none" stroke="#074CA1" stroke-opacity=".18" stroke-width="3"/>
-      <!-- 날아오는 궤적 -->
-      <path d="M78 96 Q120 52 196 50" stroke="url(#streak)" stroke-width="12" fill="none" stroke-linecap="round"/>
-      <path d="M92 130 Q140 86 214 82" stroke="url(#streak)" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/>
-      <path d="M118 158 Q158 122 224 120" stroke="url(#streak)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/>
+      <!-- 공 뒤로 남는 궤적(공이 오른쪽 위에서 날아옴) -->
+      <path d="M172.8 152.3 Q202.9 100.8 220.0 43.7" stroke="url(#tr0)" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M110.8 156.6 Q134.5 119.8 145.2 77.5" stroke="url(#tr1)" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M212.0 200.6 Q235.6 163.8 246.4 121.5" stroke="url(#tr2)" stroke-width="9" fill="none" stroke-linecap="round"/>
       <!-- 공 -->
       <circle cx="146" cy="214" r="66" fill="url(#ball)" stroke="#1d2b44" stroke-width="6"/>
       <path d="M104 166 Q132 196 120 262" stroke="#EA0029" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -32,18 +35,17 @@ svg{display:block}
   </g>
 </defs></svg>
 
-<!-- 1) 대표 로고 -->
-<svg id="logo" width="1500" height="560" viewBox="0 0 1500 560">
-  <use href="#sym" transform="translate(40 70) scale(1.25)"/>
-  <g transform="translate(470 0) skewX(-9)" font-family="Isamanru" font-weight="700" paint-order="stroke" stroke-linejoin="round">
-    <g filter="url(#sh)">
-    <text x="60" y="235" font-size="196" fill="#074CA1" stroke="#ffffff" stroke-width="22" letter-spacing="6">BASE</text>
-    <text x="40" y="470" font-size="250" fill="#EA0029" stroke="#ffffff" stroke-width="24" letter-spacing="4">DECK</text>
+<!-- 1) 대표 로고: 심볼 + 아래가 넓은 사다리꼴(원근) 글자 -->
+<div id="logo" style="display:flex;align-items:center;gap:10px;width:1560px;height:600px;padding:0 30px;box-sizing:border-box">
+  <svg width="390" height="440" viewBox="0 0 300 340"><use href="#sym"/></svg>
+  <svg id="word" width="1080" height="540" viewBox="0 0 1080 540" style="transform:perspective(1500px) rotateX(26deg) scale(1.08);transform-origin:50% 100%">
+    <defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="0" flood-color="#04306a" flood-opacity=".9"/></filter></defs>
+    <g font-family="Isamanru" font-weight="700" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" filter="url(#sh)">
+      <text x="540" y="225" font-size="200" fill="#074CA1" stroke="#ffffff" stroke-width="22" letter-spacing="8">BASE</text>
+      <text x="540" y="490" font-size="270" fill="#EA0029" stroke="#ffffff" stroke-width="24" letter-spacing="6">DECK</text>
     </g>
-  </g>
-  <defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="0" flood-color="#04306a" flood-opacity=".9"/></filter></defs>
-</svg>
-
+  </svg>
+</div>
 <!-- 2) 앱 아이콘 -->
 <svg id="icon" width="1024" height="1024" viewBox="0 0 1024 1024">
   <rect width="1024" height="1024" fill="url(#bg)"/>
