@@ -187,7 +187,7 @@ function playField(df,first){
   // 아웃마다 도장: 잡힌 뜬공 → 태그업 아웃(더블 플레이), 포스 아웃 → 병살
   const F=FIELD[df.fd.who][0],stamps=[];
   if(df.fd.caught)stamps.push({T:tf,big:'아웃!',sub:`${F} ${df.tr==='N'?'직선타':'플라이'} 아웃`});
-  if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:Math.max(x.arr,o.T)+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
+  if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:(x.min>x.cur||x.tag?o.T:Math.max(x.arr,o.T))+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
 
   // 득점: 주자가 홈을 밟는 순간 점수판이 1점씩 오르고 작은 득점 표시
   const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>x.st+BG*RUN*(x.fin-x.cur)-(x.lead||0)*RUN).sort((a,b)=>a-b).slice(0,runs):[];
