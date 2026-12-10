@@ -34,13 +34,14 @@ js/                 순서대로 불러오는 일반 스크립트(전역 스코�
 fonts/              이사만루(GongGothic), G마켓 산스 woff
 assets/             로고(logo.png)·앱 아이콘(icon-1024.png), 원본(logo-src.html), 다시 뽑기(render.py)
 tools/
+  bump.py           버전(VER)과 index.html ?v= 함께 올리기
   smoke.py          AI와 한 경기 자동 진행 스모크 테스트(playwright)
   sim/outcomes.js   타구 종류별 아웃/단타/2루타/병살 확률 계산(node)
 ```
 
 ## 개발 메모
 
-- 버전 표시는 `js/rules.js`의 `VER` 상수입니다. 바꿀 때마다 올려 주세요.
+- 버전 표시는 `js/rules.js`의 `VER` 상수입니다. 바꿀 때마다 `python3 tools/bump.py`로 올려 주세요(index.html의 `?v=` 캐시 무효화도 함께 바뀜).
 - 온라인 대전은 같은 시드의 난수(`rnd`)로 두 기기가 같은 결과를 계산합니다. 판정 로직에서는 `Math.random` 대신 `rnd()`를 쓰세요.
 - 수비 밸런스를 바꾸면 `node tools/sim/outcomes.js`로 확률표를 확인하세요.
 - 변경 후 `python3 tools/smoke.py`로 한 경기가 오류 없이 끝나는지 확인하세요.
