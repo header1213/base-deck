@@ -688,7 +688,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.09-41';
+const VER='2026.12.10-1';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -942,6 +942,8 @@ function poly(pts,c,attr){return`<polygon points="${pts.map(p=>pp(P3(p[0],p[1],p
 function fig(X,Z,c,col,lab,extra='',run=null,wind=null){
   const[x,y,s]=P3(X,Z,0,c),k=s*.55;
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*10)} ${f1(x)} ${f1(y)})"`;
+  // 송구 준비: 통~통 두 번 가볍게 뛰며 내딛기
+  else if(wind!=null&&wind<1)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(wind*Math.PI*2))*k*.1)})"`;
   return`<g${extra}><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".35"/>
   <rect x="${f1(x-k*.12)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" rx="${f1(k*.04)}" fill="#e8ebef"/>
   <rect x="${f1(x+k*.02)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" rx="${f1(k*.04)}" fill="#d5d9de"/>
