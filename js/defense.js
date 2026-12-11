@@ -29,7 +29,7 @@ function defend(d,tk,fly){
 // 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
 const BAT_MAX=2;
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const CLOSE_SAFE=.3, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
+const CLOSE_SAFE=.3, CLOSE_W=.5, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
 // 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
 function coverOf(b,excl){
@@ -55,7 +55,9 @@ function runPlay(fd,caught){
     x.s=x.cur;for(let b=x.cur+1;b<=(x.bat?BAT_MAX:4);b++){const a=ARR(x,b),bb=first(b).at;if(a<bb)x.s=b;else break}
   }
   const outs=[],closes=[],throws=[];
-  const judge=(x,b,T)=>{const a=ARR(x,b);if(T<a)return true;if(T===a){const safe=rnd()<CLOSE_SAFE;closes.push({x,safe,T:a,base:b});return!safe}return false};
+  // 클로스 플레이: 공과 주자 도착 차이가 CLOSE_W 이내면 확률 판정. 동시면 CLOSE_SAFE, 공이 앞설수록 세이프 확률이 0으로, 주자가 앞설수록 1로
+  const judge=(x,b,T)=>{const a=ARR(x,b),m=T-a;if(m<-CLOSE_W)return true;if(m>CLOSE_W)return false;
+    const ps=m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W,safe=rnd()<ps;closes.push({x,safe,T,base:b});return!safe};
   let tgt=caught?null:rs.find(x=>x.s<x.min);
   const outsBefore=G.outs;
   if(tgt){

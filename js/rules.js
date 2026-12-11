@@ -26,8 +26,10 @@ function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX
 // 견제: 손패 한 장을 버리고(타자에게 공개) 이번 공 주자 리드를 없앤다. 버린 만큼 손패는 이닝 끝까지 줄어든 채
 function doPick(t,i){
   const p=G.pc[t],k=p.hand.splice(i,1)[0];if(!k)return;p.disc.push(k);G.nolead=1;
-  const b=G.bases[0]?1:G.bases[1]?2:3;
-  if(rnd()<PICK_OUT){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;try{outStamp('견제사','','아웃!')}catch(e){}if(G.outs>=3){try{inningCut(finNow()?'end':'half',1100)}catch(e){}return endHalf()}}
+  const b=G.bases[0]?1:G.bases[1]?2:3,out=rnd()<PICK_OUT;
+  // 견제 연출(화면 전용): 판정 전 주자 상태와 수비 팀을 기억해 두면 다음 그리기 때 재생
+  G.pickFx={b,out,b0:[...G.bases],ft:t,o0:G.outs,s0:[...G.score]};
+  if(out){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;if(G.outs>=3){try{inningCut(finNow()?'end':'half',reduced()?0:PICK_MS)}catch(e){}return endHalf()}}
   else G.msg=`견제 · 주자 리드 없음 · 버린 공 ${PITCHES[k].n}`;
 }
 function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[]};for(let i=0;i<3;i++)pDraw(t)}
@@ -91,7 +93,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.11-4';
+const VER='2026.12.11-5';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다

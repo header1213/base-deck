@@ -217,6 +217,32 @@ function playField(df,first){
   };
   animT=requestAnimationFrame(step0);
 }
+// 견제 연출: 판정 순간 느리게 + 베이스 확대, 심판 판정 뒤 잠깐 멈췄다가 원래 화면으로
+const PICK_MS=3100;
+function pickAnim(fx,done){
+  cancelAnimationFrame(animT);playField.stop&&playField.stop();
+  const svg=$('fieldsvg'),st=$('stage'),T=PICK_T,END=T+.35;
+  // 판정 전에는 위쪽 정보줄에 결과가 미리 보이지 않게
+  const hud=()=>{renderHud();$('tag').innerHTML=`<b>${TEAM[fx.ft]} 견제</b> · ${BN[fx.b]} 주자`};
+  HUDV={outs:fx.o0,score:fx.s0,bases:fx.b0,balls:G.balls,strikes:G.strikes};hud();
+  st.classList.add('def');$('grid').hidden=true;$('hand').hidden=true;$('sta').hidden=true;$('resov').hidden=true;$('spbox').hidden=true;
+  $('act').innerHTML=`<p class="hint"><b>${TEAM[fx.ft]} 견제</b> · ${BN[fx.b]} 주자</p>`;
+  svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
+  const bp=P3(...wp(BASES[fx.b]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`;
+  let t=0,last=null,hold=0,called=false,fin=false;
+  const finish=()=>{if(fin)return;fin=true;cancelAnimationFrame(animT);clearTimeout(wd);svg.classList.remove('closeup');svg.style.transformOrigin='';st.classList.remove('def');HUDV=null;playField.stop=null;done()};
+  const call=()=>{if(called)return;called=true;if(fx.out){outStamp(`${BN[fx.b]} · 견제사`,'','아웃!');HUDV={...HUDV,outs:HUDV.outs+1,bases:HUDV.bases.map((o,i)=>i===fx.b-1?0:o)};hud()}};
+  const wd=setTimeout(finish,PICK_MS+3000);
+  playField.stop=()=>{fin=true;cancelAnimationFrame(animT);clearTimeout(wd);svg.classList.remove('closeup');svg.style.transformOrigin='';st.classList.remove('def');HUDV=null;playField.stop=null};
+  const step=now=>{if(fin)return;try{
+    if(last==null)last=now;const dt=Math.min(50,now-last)/1000;last=now;
+    if(hold>0)hold-=dt;else{const slow=t>T-.5&&t<T+.02,nt=Math.min(END,t+dt*(slow?.4:1));if(t<T+.02&&nt>=T+.02)hold=.7;t=nt}
+    svg.classList.toggle('closeup',t>T-.5&&(t<T+.02||hold>0));
+    if(t>=T+.02)call();
+    dyn.innerHTML=scenePick(fx,t);
+    if(t<END||hold>0)animT=requestAnimationFrame(step);else setTimeout(finish,250)}catch(e){console.error(e);finish()}};
+  dyn.innerHTML=scenePick(fx,0);animT=requestAnimationFrame(step);
+}
 // 타격 순간 이펙트: 맞은 칸에서 섬광과 파편, 화면 흔들림, 공이 날아감
 function impact(R,done){
   const st=$('stage'),fx=$('fx'),cell=$('grid').children[G.pend.r*N+G.pend.c];
@@ -227,6 +253,8 @@ function impact(R,done){
   clearTimeout(fxT);fxT=setTimeout(()=>{fx.hidden=true;fx.innerHTML='';st.classList.remove('shake','punch');done()},big?850:420);
 }
 function renderGame(){
+  // 견제 연출이 기다리고 있으면 먼저 재생
+  if(G.pickFx){const fx=G.pickFx;G.pickFx=null;if(!reduced()&&!G.over)return pickAnim(fx,()=>{if(G)renderGame()});if(fx.out)outStamp(`${BN[fx.b]} · 견제사`,'','아웃!')}
   const R=G.phase==='result'&&G.res;
   if(R&&!R.cutDone&&(R.psp||(R.bsp&&!R.bspShown))&&!reduced()){
     R.cutDone=true;HUDV=R.pre||null;renderHud();$('resov').hidden=true;$('act').innerHTML='<p class="muted">…</p>';$('hand').hidden=true;$('grid').hidden=false;$('fieldsvg').innerHTML=sceneBat(R.pre);renderGrid();

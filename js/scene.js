@@ -105,6 +105,34 @@ function batterFig(){
   const big=`<g transform="translate(-79 -580) scale(2.15)">${g}</g>`;
   return R?big:`<g transform="translate(400 0) scale(-1 1)">${big}</g>`;
 }
+// 견제 장면(높은 시점): 투수가 베이스로 던지고, 리드하던 주자는 걸어서(슬라이딩 없이) 귀루. 클로스 플레이처럼 심판이 판정
+// fx={b,out,b0,ft}, t는 초. 공 도착 PICK_T, 주자 도착은 아웃이면 조금 늦게, 세이프면 조금 빨리
+const PICK_T=1,PICK_COV={1:'1B',2:'SS',3:'3B'};
+function scenePick(fx,t){
+  const c=CAMS.def,b=fx.b,B=BASES[b],cov=PICK_COV[b],fc=TCOL[fx.ft],rc=TCOL[1-fx.ft],figs=[];let s='';
+  const T=PICK_T,arr=T+(fx.out?.25:-.25),t0=.3; // t0: 공이 손을 떠나는 시각
+  // 커버 수비수는 베이스 바로 옆(주자 반대쪽)
+  const side=w=>[w[0]+(w[0]>wp(BASES[0])[0]-.1?.14:-.14),w[1]+.1];
+  for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]),wind=null,run=null;
+    if(k===cov){const f=Math.min(1,t/.8);p=lerp(wp(FIELD[k][2]),side(wp(B)),f);if(f<1)run=t*Math.PI*1.5+1}
+    if(k==='P'&&t<t0+.15)wind=Math.min(1,t/t0);
+    figs.push([p[1],fig(p[0],p[1],c,fc,FIELD[k][1],'',run,wind)])}
+  // 주자: 견제받은 주자는 리드에서 베이스로 돌아옴, 다른 주자는 제자리
+  fx.b0.forEach((o,i)=>{if(!o)return;const bb=i+1,L=lerp(wp(BASES[bb]),wp(BASES[(bb+1)%4]),LEAD/BG);
+    if(bb!==b){figs.push([L[1]-.01,fig(L[0],L[1],c,rc,'')]);return}
+    const st=.15,f=Math.max(0,Math.min(1,(t-st)/(arr-st))),e=f*f*(3-2*f),p=lerp(L,wp(B),e*.96),out=fx.out&&t>=T+.02;
+    figs.push([p[1]-.01,fig(p[0],p[1],c,rc,out?'아웃':'',out?' opacity=".55"':'',f>0&&f<1?t*Math.PI*1.8:null)])});
+  if(t>=T-1.4){const B0=wp(B),U=[B0[0]+(B0[0]>.1?.55:-.55),B0[1]-.08];figs.push([U[1],ump(U[0],U[1],c,t>=T+.02?(fx.out?'out':'safe'):null)])}
+  figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
+  // 공: 투수 손 → 베이스(커버 수비수 글러브)
+  const P0=wp(FIELD.P[2]),G1=side(wp(B));let bp,Y=.45;
+  if(t<t0)bp=P0;else if(t<T){const g=(t-t0)/(T-t0);bp=lerp(P0,G1,g);Y=.45+.15*Math.sin(Math.PI*g);
+    for(let j=1;j<=4;j++){const gg=Math.max(0,g-j*.06),q=lerp(P0,G1,gg),pq=P3(q[0],q[1],.45+.15*Math.sin(Math.PI*gg),c);s+=`<circle cx="${f1(pq[0])}" cy="${f1(pq[1])}" r="${f1(Math.max(2.5,pq[2]*.06)*(1-j*.15))}" fill="#fff" opacity="${(.5-j*.11).toFixed(2)}"/>`}}
+  else bp=G1;
+  const sh=P3(bp[0],bp[1],0,c),bb=P3(bp[0],bp[1],Y,c);
+  s+=`<ellipse cx="${f1(sh[0])}" cy="${f1(sh[1])}" rx="${f1(sh[2]*.08)}" ry="${f1(sh[2]*.03)}" fill="#000" opacity=".4"/><circle cx="${f1(bb[0])}" cy="${f1(bb[1])}" r="${f1(Math.max(3.5,bb[2]*.07))}" fill="#fff" stroke="#e23b2e" stroke-width="1.5"/>`;
+  return s;
+}
 // 수비 장면 (높은 시점) — 틱 t의 위치
 const PRE=1.6; // 0틱 타구가 홈에서 낙구 지점까지 날아가는 연출 시간(틱 이전)
 // 송구 연출 시각: 클로스 플레이는 판정과 맞게 공 도착을 살짝 당기거나(아웃) 늦춤(세이프)
