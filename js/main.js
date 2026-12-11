@@ -65,9 +65,14 @@ $('grid').addEventListener('click',e=>{
      if(swOk(k,r,G.sel.c))c=G.sel.c;else if(swOk(k,G.sel.r,c))r=G.sel.r;else return}
    if(r!==G.sel.r||c!==G.sel.c){G.sel.r=r;G.sel.c=c;renderGrid();renderAct()}};
  const stageEl=$('stage');
- stageEl.addEventListener('pointerdown',e=>{if(!canDrag()||e.target.closest('button,.hand,.hud,.legend,.battag'))return;
-   const cell=gridEl.firstElementChild.getBoundingClientRect();const[r0,c0]=cur();drag={x:e.clientX,y:e.clientY,r:r0,c:c0,w:cell.width+2,id:e.pointerId};
-   drag.t0=performance.now();drag.moved=false;stageEl.setPointerCapture(e.pointerId);gridEl.classList.add('dragging')});
+ // 가로 화면에서는 오른쪽 패널의 빈 곳을 밀어도 공·카드 위치를 옮김(탭으로 던지지는 않음)
+ const down=(el,pad)=>e=>{if(!canDrag()||e.target.closest('button,.hand,.hud,.legend,.battag,.sheet'))return;if(pad&&!LAND.matches)return;
+   const cell=gridEl.firstElementChild.getBoundingClientRect();const[r0,c0]=cur();drag={x:e.clientX,y:e.clientY,r:r0,c:c0,w:cell.width+2,id:e.pointerId,pad};
+   drag.t0=performance.now();drag.moved=false;el.setPointerCapture(e.pointerId);gridEl.classList.add('dragging')};
+ stageEl.addEventListener('pointerdown',down(stageEl,false));
+ const padEl=$('panel');padEl.addEventListener('pointerdown',down(padEl,true));
+ padEl.addEventListener('pointermove',e=>{if(!drag||!drag.pad||e.pointerId!==drag.id)return;e.preventDefault();if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;moveTo(drag.r+Math.round((e.clientY-drag.y)/drag.w),drag.c+Math.round((e.clientX-drag.x)/drag.w))});
+ const padUp=e=>{if(drag&&drag.pad&&e.pointerId===drag.id){drag=null;gridEl.classList.remove('dragging')}};padEl.addEventListener('pointerup',padUp);padEl.addEventListener('pointercancel',padUp);
  stageEl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;
    moveTo(drag.r+Math.round((e.clientY-drag.y)/drag.w),drag.c+Math.round((e.clientX-drag.x)/drag.w))});
@@ -103,5 +108,11 @@ help.addEventListener('click',()=>{leg.hidden=!leg.hidden;help.setAttribute('ari
 $('pTab').innerHTML=`<table><thead><tr><th>구종</th><th>구속</th><th>보이는 위치 → 실제 도착</th></tr></thead><tbody>${Object.values(PITCHES).map(P=>`<tr><td>${P.n}</td><td>${SPD[P.t]}</td><td>${mv(P)}</td></tr>`).join('')}</tbody></table>`;
 $('cTab').innerHTML=`<table><thead><tr><th>카드</th><th>모양</th><th class="n">비용</th></tr></thead><tbody>${Object.keys(CARDS).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,10)}</td><td class="n">${CARDS[k].c}</td></tr>`).join('')}</tbody></table>`;
 $('rTab').innerHTML=`<table><thead><tr><th>타구 질</th><th>뜬공</th><th>라인드라이브</th><th>땅볼</th></tr></thead><tbody>${[[4,'완벽'],[3,'정타'],[2,'약한 타구']].map(([q,n])=>`<tr><td>${n}</td><td>${cellTxt(TABLE[q].F)}</td><td>${cellTxt(TABLE[q].N)}</td><td>${cellTxt(TABLE[q].G)}</td></tr>`).join('')}</tbody></table>`;
+// 가로로 눕힌 휴대폰: 미션·타자 설명·손패를 무대 오른쪽 패널로 옮기고, 정보 창은 늘 열어 둠
+function placeLand(){const L=LAND.matches,pt=$('ptop');
+  if(L)pt.append($('mistag'),$('battag'),$('hand'));
+  else{document.querySelector('.topinfo').append($('mistag'),$('battag'));$('grid').after($('hand'));if(UI.land)UI.sheet=null}
+  UI.land=L;if(G)renderGame()}
+LAND.addEventListener('change',placeLand);if(LAND.matches)placeLand();
 render();
 

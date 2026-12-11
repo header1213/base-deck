@@ -124,11 +124,13 @@ function renderAct(){let mo='',sp='';
 }
 // ── 정보: 넓은 화면은 좌우에, 좁은 화면은 아래에서 올라오는 창으로
 const UI={sheet:null};
+const LAND=matchMedia('(orientation:landscape) and (max-height:520px)');
 const resSteps=()=>{const R=G.res;if(!R||G.phase!=='result')return'<p class="muted">판정이 끝나면 과정이 여기에 나와요.</p>';const all=[...R.steps,...(R.def?R.def.ev:[]),...(R.mo||[])];return`<ol class="steps">${all.map(x=>`<li>${x}</li>`).join('')}</ol>`};
 const INFO={pit:['투수 구종',()=>repBox()],deck:['타자 덱',()=>deckBox()],log:['이번 타석',()=>logBox()],lu:['라인업',()=>luBox()]};
 function renderInfo(){
   $('sideL').innerHTML=`<h3>${TEAM[pt()]} 투수 구종</h3>${repBox()}<h3>라인업</h3>${luBox()}`;
   $('sideR').innerHTML=`<h3>${TEAM[bt()]} 타자 덱</h3>${deckBox()}<h3>이번 타석 투구</h3>${logBox()}`;
+  if(LAND.matches&&!UI.sheet)UI.sheet='lu'; // 가로 화면은 정보 창을 늘 펼침
   const sh=$('sheet');sh.hidden=!UI.sheet;if(!UI.sheet)return;
   $('sheetTabs').innerHTML=Object.entries(INFO).map(([k,[n]])=>`<button class="${UI.sheet===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join('');
   $('sheetBody').innerHTML=INFO[UI.sheet][1]();
@@ -164,7 +166,7 @@ let outT_=null,popT=null,autoT=null;
 // 설정: 결과 자동 넘기기(기본 꺼짐)
 const autoOn=()=>{try{return localStorage.getItem('sbb-auto')==='1'}catch(e){return false}};
 function autoNext(ms){if(!autoOn()||!G||G.phase!=='result'||G.over)return;const R0=G.res;clearTimeout(autoT);
-  autoT=setTimeout(()=>{if(G&&G.phase==='result'&&G.res===R0&&!G.over&&!UI.sheet){next();try{netPump()}catch(e){}}},ms)}
+  autoT=setTimeout(()=>{if(G&&G.phase==='result'&&G.res===R0&&!G.over&&(!UI.sheet||LAND.matches)){next();try{netPump()}catch(e){}}},ms)}
 // 득점 전광판: 어두운 반투명 바탕에 '원정 N : N 홈'. 득점한 쪽 숫자가 위로 밀려 올라가며 바뀜.
 // 홈런이면 룰렛처럼 숫자가 빠르게 지나가다 결과에서 멈춤
 function scorePop(t,from,to,hr){if(reduced())return;const el=$('spop');if(!el)return;
