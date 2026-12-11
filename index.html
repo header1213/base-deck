@@ -16,15 +16,15 @@ html[data-theme=dark] .boot .bar{background:rgba(245,197,24,.18)}
 html[data-theme=dark] .boot .bar i{background:#f5c518}
 .boot.out{opacity:0;pointer-events:none}</style>
 <link rel="preload" href="assets/logo-sm.webp" as="image">
-<link rel="stylesheet" href="css/fonts.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/base.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/ui.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/layout.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/home.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/effects.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/game.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.11-6">
-<link rel="stylesheet" href="css/scale.css?v=2026.12.11-6">
+<link rel="stylesheet" href="css/fonts.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/base.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/ui.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/layout.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/home.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/effects.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/game.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.11-7">
+<link rel="stylesheet" href="css/scale.css?v=2026.12.11-7">
 </head><body>
 <div class="boot" id="boot" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/logo-sm.webp" alt="BaseDeck"><div class="bar"><i id="bootbar"></i></div></div>
 <script>
@@ -121,7 +121,8 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <ul>
 <li>수비할 때 아웃 하나를 잡으면 +1, 공격할 때 출루하면 +1. 15칸이 차면 필살기를 한 번 쓸 수 있고, 쓰면 0이 됩니다.</li>
 <li>투수: 라이징 패스트볼(실제 공이 후보 칸보다 한 칸 위), 위닝샷(맞혀도 앞으로 못 보냄, 타격 결과 −2). 결과 직전에 공개됩니다.</li>
-<li>타자: 동체시력(실제 도착 칸과 구종이 보임), 풀스윙(진한 칸에 맞히면 무조건 완벽한 타구, 높은 공이면 홈런). 쓰는 순간 공개됩니다. 풀스윙과 위닝샷이 부딪히면 파울입니다.</li>
+<li>타자: 선수마다 필살기가 하나씩 있고, 타석에 선 타자의 필살기를 씁니다(주자 플래시의 '번개처럼'은 주자일 때). 풀카운트에서만·타석 첫 공에서만·주자가 있을 때만 쓸 수 있는 필살기도 있습니다. 쓰는 순간 공개됩니다.</li>
+<li>선수 특성: 타석에 있는 동안 늘 적용됩니다. 리드오프(플래시)·민첩(헤르메스)은 주자일 때도, 강견(하인리히)은 수비 위치에 있을 때 적용됩니다. 내용은 덱 편집의 타순 화면에서 볼 수 있습니다.</li>
 </ul>
 <h3>덱 빌딩</h3>
 <ul>
@@ -147,15 +148,15 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <h3>판정표</h3><div class="scroll" id="rTab"></div>
 </div>
 <div class="curtain" id="curtain" role="dialog" aria-modal="true"></div>
-<script src="js/data.js?v=2026.12.11-6"></script>
-<script src="js/defense.js?v=2026.12.11-6"></script>
-<script src="js/rules.js?v=2026.12.11-6"></script>
-<script src="js/ai.js?v=2026.12.11-6"></script>
-<script src="js/actions.js?v=2026.12.11-6"></script>
-<script src="js/scene.js?v=2026.12.11-6"></script>
-<script src="js/ui-game.js?v=2026.12.11-6"></script>
-<script src="js/team.js?v=2026.12.11-6"></script>
-<script src="js/home.js?v=2026.12.11-6"></script>
-<script src="js/net.js?v=2026.12.11-6"></script>
-<script src="js/main.js?v=2026.12.11-6"></script>
+<script src="js/data.js?v=2026.12.11-7"></script>
+<script src="js/defense.js?v=2026.12.11-7"></script>
+<script src="js/rules.js?v=2026.12.11-7"></script>
+<script src="js/ai.js?v=2026.12.11-7"></script>
+<script src="js/actions.js?v=2026.12.11-7"></script>
+<script src="js/scene.js?v=2026.12.11-7"></script>
+<script src="js/ui-game.js?v=2026.12.11-7"></script>
+<script src="js/team.js?v=2026.12.11-7"></script>
+<script src="js/home.js?v=2026.12.11-7"></script>
+<script src="js/net.js?v=2026.12.11-7"></script>
+<script src="js/main.js?v=2026.12.11-7"></script>
 </body></html>

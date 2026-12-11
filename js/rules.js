@@ -19,14 +19,27 @@ const shownOf=p=>{const e=p.e||mvOf(p.pk);return{r:p.r-e.up,c:p.c-e.arm}};
 const pitchCost=pk=>1+(G.prev&&Math.abs(PITCHES[pk].t-PITCHES[G.prev.pk].t)===2?1:0);
 // ── 기세와 필살기: 팀마다 기세 5칸. 가득 차면 수비 때는 투수 필살기, 공격 때는 타자 필살기를 한 번 쓸 수 있음
 const MO_MAX=15; // 수비 때 아웃 1개 = +1, 공격 때 출루 1번 = +1
-const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'맞혀도 앞으로 못 보내는 공 (타격 결과 −2)'},
-  eye:{n:'동체시력',d:'공이 멈춰 보인다: 실제 도착 칸과 구종이 보임'},full:{n:'풀스윙',d:'진한 칸에 맞히면 무조건 완벽한 타구 (높은 공이면 홈런)'}};
+const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'맞혀도 앞으로 못 보내는 공 (타격 결과 −2)'}};
+// ── 타자 필살기: 선수마다 하나(PLAYERS의 sp·sd). 지금 쓸 수 있는 것 = 타석 타자의 필살기(조건 충족 시) + 주자 플래시의 번개처럼
+// G.bsa: 이번 타석에 켜진 필살기. hawk·val·maxim·hermes는 다음 스윙 한 번, 나머지는 타석 끝까지. luca는 이번 공(pend.eye)
+const flashOn=()=>G.bases.some(k=>pX(k)==='flash');
+function bspOpts(){
+  if(!G||G.phase!=='bat'||!G.pend||G.mo[bt()]<MO_MAX)return[];
+  const A=G.bsa,k=batKey(),x=pX(k),run=G.bases.some(Boolean),o=[];
+  const ok={hawk:run,clark:!A.clarkUsed,julio:1,leon:G.balls===3&&G.strikes===2,val:1,maxim:1,dom:!G.log.length,noah:run,hermes:1,luca:!G.pend.eye,hein:1}[x];
+  if(ok&&!A[x])o.push(k);
+  const f=G.bases.find(b=>pX(b)==='flash');if(f&&!A.flash)o.push(f);
+  return o;
+}
+function useBsp(k){const x=pX(k);if(x==='luca')G.pend.eye=true;else G.bsa[x]=1;G.pend.bsp=k;G.mo[bt()]=0}
+const BSP_ON=['hawk','clark','julio','leon','val','maxim','dom','noah','hermes','hein','flash'];
 function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX,G.mo[t]+n);const s=`${TEAM[t]} 기세 +${n} (${why})`;if(R)(R.mo=R.mo||[]).push(s);else G.msg=(G.msg?G.msg+' · ':'')+s}
 // 투수 덱 상태: 반 이닝마다 섞어서 3장 들고 시작, 매 투구 직전에 1장 뽑아 4장 중에서 고름
 // 견제: 손패 한 장을 버리고(타자에게 공개) 이번 공 주자 리드를 없앤다. 버린 만큼 손패는 이닝 끝까지 줄어든 채
 function doPick(t,i){
   const p=G.pc[t],k=p.hand.splice(i,1)[0];if(!k)return;p.disc.push(k);G.nolead=1;
-  const b=G.bases[0]?1:G.bases[1]?2:3,out=rnd()<PICK_OUT;
+  // 플래시가 있으면 플래시 쪽으로(여러 번 견제 가능)
+  const fi=G.bases.findIndex(x=>pX(x)==='flash'),b=fi>=0?fi+1:G.bases[0]?1:G.bases[1]?2:3,out=rnd()<PICK_OUT;
   // 견제 연출(화면 전용): 판정 전 주자 상태와 수비 팀을 기억해 두면 다음 그리기 때 재생
   G.pickFx={b,out,b0:[...G.bases],ft:t,o0:G.outs,s0:[...G.score]};
   if(out){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;if(G.outs>=3){try{inningCut(finNow()?'end':'half',reduced()?0:PICK_MS)}catch(e){}return endHalf()}}
@@ -74,10 +87,13 @@ function mini(k,s=12,canon){const p=canon?CARDS[k].p:pat(k),u=typeof s==='number
 // 터널링: 이전 공 대비 이번 공의 타격 보정
 function tunnel(pend){
   if(!G.prev)return{m:0,t:'타석 첫 공 · 보정 없음 (0)'};
-  const Q=PITCHES[G.prev.pk],s=shownOf(pend),d=Math.abs(PITCHES[pend.pk].t-Q.t);
-  if(s.r!==G.prev.s.r||s.c!==G.prev.s.c)return{m:0,t:'이전 공과 보이는 위치가 다름 · 보정 없음 (0)'};
+  const Q=PITCHES[G.prev.pk],s=shownOf(pend),d=Math.abs(PITCHES[pend.pk].t-Q.t),x=pX(batKey());
+  if(s.r!==G.prev.s.r||s.c!==G.prev.s.c){
+    if(x==='val'&&!d)return{m:1,t:`이전 공(${Q.n})과 같은 구속 · [육감] 위치와 관계없이 +1`};
+    return{m:0,t:'이전 공과 보이는 위치가 다름 · 보정 없음 (0)'}}
   if(!d)return{m:1,t:`이전 공(${Q.n})과 같은 위치·같은 구속 · 눈에 익음 (+1)`};
   if(d===1)return{m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 1단계 차이 · 보정 없음 (0)`};
+  if(x==='noah')return{m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 2단계 차이 · [집중력] 흔들리지 않음 (0)`};
   return{m:-1,t:`이전 공(${Q.n})과 같은 위치, 구속 2단계 차이 · 타이밍 흔들림 (맞혀도 파울)`};
 }
 
@@ -93,14 +109,14 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.11-6';
+const VER='2026.12.11-7';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
 function newGame(mode,inn,B,seed){
   let me=0;if(mode==='ai'){me=SET.side==='home'?1:SET.side==='rand'?(Math.random()<.5?0:1):0;if(me)B=[B[1],B[0]]}
   rnd=mode==='online'?seeded(seed):Math.random;
-  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],phand:[B[0].hand==='L'?'L':'R',B[1].hand==='L'?'L':'R'],lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
+  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],phand:[B[0].hand==='L'?'L':'R',B[1].hand==='L'?'L':'R'],lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],bsa:{},win:null,li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
   initP(pt());startAB();
 }
 function startAB(){
@@ -108,12 +124,12 @@ function startAB(){
   for(const[k,n] of Object.entries(G.deck[bt()]))for(let i=0;i<n;i++)deck.push(k);
   G.bs={draw:shuffle(deck),hand:[],disc:[]};G.aiRec=[];
   for(let i=0;i<3;i++)drawCard();
-  G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.prev=null;G.skip=0;G.foul2=0;G.tun=0;
+  G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.bsa={};G.prev=null;G.skip=0;G.foul2=0;G.tun=0;
   const mk=shuffle(Object.keys(MISSIONS)).slice(0,2);G.mis={offer:mk,pick:G.mode==='ai'&&!human(pt())?mk[rnd()*2|0]:null,done:false};
   beginPitch();
 }
-// 타석 중 덱이 바닥나면 다시 섞지 않고 '안간힘'(진한 칸 1개) 카드만 계속 받는다
-function drawCard(){const b=G.bs;b.hand.push(b.draw.length?b.draw.pop():'DOT')}
+// 타석 중 덱이 바닥나면 다시 섞지 않고 '안간힘'(진한 칸 1개) 카드만 계속 받는다. 도미니크(끈질김)는 '커트'
+function drawCard(){const b=G.bs;b.hand.push(b.draw.length?b.draw.pop():pX(batKey())==='dom'?'CUT':'DOT')}
 function beginPitch(){
   G.res=null;G.pend=null;G.nolead=0;G.draft={pk:null,r:null,c:null,sr:null,sc:null};G.phase='pitch';pDraw(pt());
   if(!human(pt())){if(G.mode==='online'){render();return netPump()}const hv=G.half,iv=G.inning;if(aiPitch()===false||G.half!==hv||G.inning!==iv)return;return toBat()}

@@ -76,6 +76,8 @@ function renderMis(){
   const X=MISSIONS[M.pick],dn=hideP()?G.pv.done:!!M.done;el.hidden=false;el.classList.toggle('done',dn);
   el.innerHTML=`<b>${dn?'미션 달성':'투수 미션'}</b> · ${X.n}<br>${X.d} → ${X.rw}`;
 }
+// 이번 타석에 켜진 타자 필살기 이름
+const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=x==='flash'?G.bases.find(b=>pX(b)==='flash'):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/10`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};
 // ── 아래 조작줄: 꼭 필요한 말만
 const infoBtn='<button class="infobtn" data-act="info">정보</button>';
 function renderAct(){let mo='',sp='';
@@ -84,7 +86,7 @@ function renderAct(){let mo='',sp='';
   if(waitP){
     h=`${!NET.peer?'<p class="hint red"><b>상대 연결이 끊겼어요.</b> 다시 들어오면 이어져요.</p>':''}<div class="row1"><p class="wait" style="flex:1"><span class="dot"></span>${G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…'}</p>${infoBtn}</div>`;
   }
-  else if(G.over){const[a,b]=G.score;h=`<div class="row1"><p class="big" style="flex:1">${a===b?'무승부':(a>b?'원정':'홈')+' 승리'} · ${a} : ${b}</p></div><div class="row1"><button class="pri" data-act="new">경기 종료</button>${infoBtn}</div>`}
+  else if(G.over){const[a,b]=G.score;h=`<div class="row1"><p class="big" style="flex:1">${G.win!=null?TEAM[G.win]+' 승리 (투수가 쓰러짐)':a===b?'무승부':(a>b?'원정':'홈')+' 승리'} · ${a} : ${b}</p></div><div class="row1"><button class="pri" data-act="new">경기 종료</button>${infoBtn}</div>`}
   else if(G.phase==='pitch'){
     const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk):0;
     if(!M.pick){mo=`<div class="mbox"><p class="mt">이번 타석 투수 미션</p><p class="ms">하나를 고르세요 · 타자에게도 공개돼요</p>${M.offer.map(k=>`<button data-act="mis" data-v="${k}"><b>${MISSIONS[k].n}</b><span>${MISSIONS[k].d}</span><em>→ ${MISSIONS[k].rw}</em></button>`).join('')}</div>`;
@@ -99,11 +101,11 @@ function renderAct(){let mo='',sp='';
     }
   }else if(G.phase==='bat'){
     const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c,pd=G.pend;
-    const notes=[pd.stg?`<b class="${pd.stg>1?'red':'gold'}">투수 ${STG[pd.stg]}</b>${pd.hide?` (${PITCHES[pd.hide].n} 아님)`:''}`:'',same?`<b class="blue">같은 위치</b> 같은 구속 +1, 2단계 차이면 파울`:'',pd.eye?'<b class="gold">동체시력</b>':'',pd.full?'<b class="gold">풀스윙 준비</b>':''].filter(Boolean).join(' · ');
+    const notes=[pd.stg?`<b class="${pd.stg>1?'red':'gold'}">투수 ${STG[pd.stg]}</b>${pd.hide?` (${PITCHES[pd.hide].n} 아님)`:''}`:'',same?`<b class="blue">같은 위치</b> 같은 구속 +1, 2단계 차이면 파울`:'',pd.eye?'<b class="gold">동체 시력</b>':'',bspOn()].filter(Boolean).join(' · ');
     const tip=s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b>화면을 탭하면 스윙</b> · 카드를 위로 던지면 기다리기';
     h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>
 `;
-    if(G.mo[bt()]>=MO_MAX&&!pd.eye&&!pd.full)sp=`<span>필살기</span>${['eye','full'].map(k=>`<button data-act="bsp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
+    {const o=bspOpts();if(o.length)sp=`<span>필살기</span>${o.map(k=>`<button data-act="bsp" data-v="${k}" title="${PLAYERS[k].sd}">${PLAYERS[k].sp}${k!==batKey()?` <small>${PLAYERS[k].n}</small>`:''}</button>`).join('')}`}
     h+=`    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
@@ -167,9 +169,9 @@ function scorePop(t,from,to,hr){if(reduced())return;const el=$('spop');if(!el)re
 // 경기 끝: 정규 이닝 이후 말 공격에서 홈이 앞서는 순간(끝내기), 또는 3아웃에 승부가 갈린 경우. 동점이면 연장
 const finNow=()=>G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0]||G.outs>=3&&G.inning>=G.inn&&(G.half===1?G.score[0]!==G.score[1]||G.inning>=lastInn():G.score[1]>G.score[0]);
 function inningCut(kind,delay=0,inn=G.inning,hf=G.half,sc=[...G.score]){if(reduced())return;const nb=hf===0?1:0;
-  setTimeout(()=>{const el=$('cut');const t=kind==='end'?(sc[0]>sc[1]?0:1):nb;
+  setTimeout(()=>{const el=$('cut');const w=G.win!=null?G.win:sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1,t=kind==='end'?Math.max(0,w):nb;
     const ni=hf===0?inn:inn+1,ex=ni>G.inn?'연장 ':'',nxt=hf===0?`▼ ${ex}${inn}회 말 · ${TEAM[1]} 공격`:`▲ ${ex}${inn+1}회 초 · ${TEAM[0]} 공격`;
-    el.innerHTML=kind==='end'?`<div class="iband" style="--c:${TCOL[t][0]}"><small>${TEAM[0]} ${sc[0]} : ${sc[1]} ${TEAM[1]}</small><b>경기 종료</b><span class="nx">${sc[0]===sc[1]?'무승부':TEAM[t]+' 승리'}</span></div>`
+    el.innerHTML=kind==='end'?`<div class="iband" style="--c:${TCOL[t][0]}"><small>${TEAM[0]} ${sc[0]} : ${sc[1]} ${TEAM[1]}</small><b>경기 종료</b><span class="nx">${w<0?'무승부':TEAM[w]+' 승리'}</span></div>`
       :`<div class="iband" style="--c:${TCOL[t][0]}"><span class="o3"><i></i><i></i><i></i></span><b>공수 교대</b><span class="nx">${nxt}</span></div>`;
     el.hidden=false;el.classList.add('inn');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
     clearTimeout(cutT);cutT=setTimeout(()=>{el.hidden=true;el.classList.remove('inn')},1700)},delay)}
@@ -196,7 +198,7 @@ function playField(df,first){
   if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:(x.min>x.cur||x.tag?o.T:Math.max(x.arr,o.T))+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
 
   // 득점: 주자가 홈을 밟는 순간 점수판이 1점씩 오르고 작은 득점 표시
-  const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>x.st+BG*RUN*(x.fin-x.cur)-(x.lead||0)*RUN).sort((a,b)=>a-b).slice(0,runs):[];
+  const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>x.st+BG*x.run*(x.fin-x.cur)-(x.lead||0)*x.run).sort((a,b)=>a-b).slice(0,runs):[];
   let ri=0;const scoreDue=tt=>{while(ri<scorers.length&&tt>=scorers[ri]){ri++;if(HUDV&&first){const s0=[...HUDV.score],s=[...s0];s[bat]++;HUDV={...HUDV,score:s};renderHud();scorePop(bat,s0,s,false)}}};
   let si=0;const stampDue=tt=>{scoreDue(tt);while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
@@ -258,8 +260,8 @@ function renderGame(){
   const R=G.phase==='result'&&G.res;
   if(R&&!R.cutDone&&(R.psp||(R.bsp&&!R.bspShown))&&!reduced()){
     R.cutDone=true;HUDV=R.pre||null;renderHud();$('resov').hidden=true;$('act').innerHTML='<p class="muted">…</p>';$('hand').hidden=true;$('grid').hidden=false;$('fieldsvg').innerHTML=sceneBat(R.pre);renderGrid();
-    const q=[];if(R.bsp&&!R.bspShown)q.push([bt(),R.bsp]);if(R.psp)q.push([pt(),R.psp]);
-    const go=()=>{const x=q.shift();if(!x){if(G&&G.res===R)renderGame();return}cutin(x[0],SP[x[1]].n,SP[x[1]].d,go)};
+    const q=[];if(R.bsp&&!R.bspShown)q.push([bt(),PLAYERS[R.bsp].sp,PLAYERS[R.bsp].sd]);if(R.psp)q.push([pt(),SP[R.psp].n,SP[R.psp].d]);
+    const go=()=>{const x=q.shift();if(!x){if(G&&G.res===R)renderGame();return}cutin(x[0],x[1],x[2],go)};
     return go();
   }
   if(R&&!R.fxDone&&(R.call==='X'||R.call==='F')&&!reduced()){

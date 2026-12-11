@@ -85,7 +85,7 @@ function sceneBat(V){
   for(const k in FIELD){if(k==='C')continue;const[X,Z]=wp(FIELD[k][2]);figs.push([Z,fig(X,Z,c,TCOL[pt()],'')])}
   // 주자는 다음 베이스 쪽으로 리드(견제한 공에는 베이스에 붙어 있음)
   // 견제받은 주자는 베이스에 붙되 다음 베이스 쪽으로 반걸음(수비수와 겹치지 않게)
-  bases.forEach((o,i)=>{if(o){const ld=nolead?NOLEAD_VIS:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,fig(X,Z,c,TCOL[bt()],'')])}});
+  bases.forEach((o,i)=>{if(o){const ld=nolead&&pX(o)!=='flash'?NOLEAD_VIS:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,fig(X,Z,c,TCOL[bt()],'')])}});
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
   return s+batterFig();
 }
@@ -137,7 +137,7 @@ function scenePick(fx,t){
 const PRE=1.6; // 0틱 타구가 홈에서 낙구 지점까지 날아가는 연출 시간(틱 이전)
 // 송구 연출 시각: 클로스 플레이는 판정과 맞게 공 도착을 살짝 당기거나(아웃) 늦춤(세이프)
 function throwVis(pl,th){const c=pl.closes.find(c=>c.base===th.b&&Math.abs(c.T-th.at)<1e-6),va=th.at+(c?(c.safe?.45:-.45):0),
-  dur=th.self?hd(th.from,BASES[th.b%4]):hd(th.from,BASES[th.b%4])/THROW,ts=Math.max(th.ft,va-dur);return{va,ts}}
+  dur=th.self?hd(th.from,BASES[th.b%4]):hd(th.from,BASES[th.b%4])/thrOf(th.who),ts=Math.max(th.ft,va-dur);return{va,ts}}
 function sceneDef(df,t){
   const c=CAMS.def,fd=df.fd,pl=df.pl;let s='';
   const TH=pl?pl.throws.map(th=>({...th,...throwVis(pl,th)})):[];
@@ -162,7 +162,7 @@ function sceneDef(df,t){
     for(const th of TH)if(th.self&&th.who===k&&t>th.ts){const f=(t-th.ts)/Math.max(.1,th.va-th.ts);p=mv(th.from,BASES[th.b%4],f);if(f<1)run=t*Math.PI*1.5}
     figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],FIELD[k][1],k===fd.who?' class="chase"':'',run,wind)])}
   if(pl)for(const x of pl.rs){
-    const ld=x.lead||0,tot=BG*RUN*(x.fin-x.cur)-ld*RUN,dd=ld+Math.max(0,Math.min(tot,t-x.st))/RUN,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;
+    const ld=x.lead||0,rn=x.run||RUN,tot=BG*rn*(x.fin-x.cur)-ld*rn,dd=ld+Math.max(0,Math.min(tot,t-x.st))/rn,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;
     let p=lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f);const arr=x.st+tot,out=x.out&&t>=Math.max(arr,x.outT-.45);
     // 홈인한 주자: 덕아웃(3루 쪽 뒤) 방향으로 걸어 나가며 사라짐
     if(x.fin>=4&&!x.out&&t>arr){const g=(t-arr)/1.1;if(g>=1)continue;const H=wp(BASES[0]),D=wp(BASES[3]);p=[H[0]+(D[0]-H[0])*.22*g,H[1]+(D[1]-H[1])*.22*g-.25*g];
@@ -174,7 +174,7 @@ function sceneDef(df,t){
     if(!pl){const b0=df.b0||[0,0,0],ret=Math.max(0,Math.min(1,(t-fd.t)/2));
       for(let i=1;i<=3;i++)if(b0[i-1]){const lead=.22*(t<fd.t?Math.min(1,t/2):1-ret),p=lerp(wp(BASES[i]),wp(BASES[(i+1)%4]),lead);
         figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],'',' ',t>fd.t&&ret<1?t*Math.PI*1.5+i:null)])}}
-    const bt_=Math.min(Math.max(0,t-BAT_DELAY),fd.t-BAT_DELAY)/(BG*RUN),p=lerp(wp(BASES[0]),wp(BASES[1]),Math.max(0,Math.min(1,bt_))),out=t>=fd.t;
+    const bt_=Math.min(Math.max(0,t-BAT_DELAY),fd.t-BAT_DELAY)/(BG*runOf(batKey())),p=lerp(wp(BASES[0]),wp(BASES[1]),Math.max(0,Math.min(1,bt_))),out=t>=fd.t;
     figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',!out&&t>BAT_DELAY?t*Math.PI*1.5:null)]);
   }
   if(pl)for(const cp of pl.closes)if(t>=cp.T-2.4){const B0=wp(BASES[cp.base%4]),U=[B0[0]+(B0[0]>.1?.55:-.55),B0[1]-.08];

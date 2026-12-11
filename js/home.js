@@ -77,8 +77,8 @@ function deckTab(){
     return sw+sub+`<section class="lineup">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<button class="lrow${sel===i?' on':''}" data-act="lsel" data-v="${i}"><span class="lno">${i+1}</span><span class="lpos">${lp[i]}</span>${P?`<span class="lnm"><b>${P.n}</b><small>${P.bat}타 · ${P.tr}</small></span>`:'<span class="lnm muted">비어 있음</span>'}</button>`}).join('')}</section>
     ${sel!=null?`<div class="posbar"><span>${sel+1}번 수비 위치</span>${POS.map(p=>`<button class="${lp[sel]===p?'on':''}" data-act="lpos" data-v="${p}" title="${POSN[p]}">${p}</button>`).join('')}</div>`:''}
     <p class="muted lhint">${sel==null?'타순을 누르면 그 칸의 수비 위치와 선수를 바꿀 수 있어요.':`${sel+1}번: 위에서 수비 위치(이미 쓰인 위치면 서로 바뀜), 아래에서 선수를 고르세요.`}</p>
-    <div class="ppool">${Object.entries(PLAYERS).map(([k,P])=>`<button class="pcard${used.has(k)?' used':''}" data-act="lput" data-v="${k}"${sel==null?' disabled':''}><span class="pp"><b>${P.n}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]}`:''}</small></span><span class="tr"><b>${P.tr}</b> ${P.td}</span><span class="spn">필살기 · ${P.sp}</span></button>`).join('')}</div>
-    <p class="muted">선수 특성과 필살기는 아직 경기에 적용되지 않아요. 지금은 타순·이름·수비 위치만 경기에 나와요.</p>`;
+    <div class="ppool">${Object.entries(PLAYERS).map(([k,P])=>`<button class="pcard${used.has(k)?' used':''}" data-act="lput" data-v="${k}"${sel==null?' disabled':''}><span class="pp"><b>${P.n}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]}`:''}</small></span><span class="tr"><b>${P.tr}</b> ${P.td}</span><span class="spn"><b>필살기 · ${P.sp}</b> ${P.sd}</span></button>`).join('')}</div>
+    <p class="muted">특성은 타석에 있는 동안 늘 적용돼요(리드오프·민첩은 주자일 때, 강견은 수비 위치에 있을 때). 필살기는 공격 중 기세가 가득 차면 타석의 타자(주자 플래시 포함)가 쓸 수 있어요.</p>`;
   }
   const n=deckN(B.deck),cst=deckC(B.deck),flt=SET.flt||'all',srt=SET.srt||'cost';
   const inDeck=Object.keys(B.deck).sort((a,b)=>CARDS[a].c-CARDS[b].c||a.localeCompare(b));
