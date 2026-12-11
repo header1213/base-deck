@@ -164,10 +164,11 @@ function scorePop(t,from,to,hr){if(reduced())return;const el=$('spop');if(!el)re
   const sc=$('hud').querySelectorAll('.sc b')[t];if(sc){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}
   clearTimeout(popT);popT=setTimeout(()=>{el.classList.add('bye');popT=setTimeout(()=>{el.hidden=true;el.classList.remove('bye')},260)},hold)}
 // 공수 교대 / 경기 종료 연출
-const finNow=()=>G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0]||G.outs>=3&&G.inning>=G.inn&&(G.half===1||G.score[1]>G.score[0]);
+// 경기 끝: 정규 이닝 이후 말 공격에서 홈이 앞서는 순간(끝내기), 또는 3아웃에 승부가 갈린 경우. 동점이면 연장
+const finNow=()=>G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0]||G.outs>=3&&G.inning>=G.inn&&(G.half===1?G.score[0]!==G.score[1]||G.inning>=lastInn():G.score[1]>G.score[0]);
 function inningCut(kind,delay=0,inn=G.inning,hf=G.half,sc=[...G.score]){if(reduced())return;const nb=hf===0?1:0;
   setTimeout(()=>{const el=$('cut');const t=kind==='end'?(sc[0]>sc[1]?0:1):nb;
-    const nxt=hf===0?`▼ ${inn}회 말 · ${TEAM[1]} 공격`:`▲ ${inn+1}회 초 · ${TEAM[0]} 공격`;
+    const ni=hf===0?inn:inn+1,ex=ni>G.inn?'연장 ':'',nxt=hf===0?`▼ ${ex}${inn}회 말 · ${TEAM[1]} 공격`:`▲ ${ex}${inn+1}회 초 · ${TEAM[0]} 공격`;
     el.innerHTML=kind==='end'?`<div class="iband" style="--c:${TCOL[t][0]}"><small>${TEAM[0]} ${sc[0]} : ${sc[1]} ${TEAM[1]}</small><b>경기 종료</b><span class="nx">${sc[0]===sc[1]?'무승부':TEAM[t]+' 승리'}</span></div>`
       :`<div class="iband" style="--c:${TCOL[t][0]}"><span class="o3"><i></i><i></i><i></i></span><b>공수 교대</b><span class="nx">${nxt}</span></div>`;
     el.hidden=false;el.classList.add('inn');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');

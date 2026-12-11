@@ -147,7 +147,7 @@ function applyCall(call,R){
           else{const c=cl(b);end=c&&c.safe&&b.fin===1?'내야 안타':`${dn} ${[,'안타','2루타','3루타','그라운드 홈런'][b.fin]}`}
         }
       }
-      R.def.ev=ev;R.def.three=G.outs>=3;R.def.fin=R.def.three&&G.inning>=G.inn&&(G.half===1||G.score[1]>G.score[0]);
+      R.def.ev=ev;R.def.three=G.outs>=3;R.def.fin=R.def.three&&G.inning>=G.inn&&(G.half===1?G.score[0]!==G.score[1]||G.inning>=lastInn():G.score[1]>G.score[0]);
     }
   }
   R.end=end;
@@ -168,7 +168,7 @@ function endHalf(){
   G.paHalf=0;
   G.outs=0;G.bases=[0,0,0];
   if(G.half===0){if(G.inning>=G.inn&&G.score[1]>G.score[0])return gameOver();G.half=1}
-  else{if(G.inning>=G.inn)return gameOver();G.inning++;G.half=0}
+  else{if(G.inning>=G.inn&&(G.score[0]!==G.score[1]||G.inning>=lastInn()))return gameOver();G.inning++;G.half=0} // 동점이면 연장(최대 lastInn까지)
   {const t=pt(),b=G.sta[t];G.sta[t]=Math.min(STA_MAX,b+REST);initP(t);G.msg=`3아웃, 공수 교대 · ${TEAM[t]} 투수 체력 +${G.sta[t]-b}`}startAB();
 }
 function gameOver(){G.over=true;G.phase='over';render()}

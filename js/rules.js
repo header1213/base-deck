@@ -1,5 +1,7 @@
 // 경기 진행 규칙: 체력·기세·필살기·견제·타석/투구/판정 흐름
 // ── 체력: 경기 시작 때 STA_MAX, 다시 마운드에 오를 때마다 REST 회복. 7 이상 정상, 3~6 지침, 0~2 한계
+// 연장: 정규 이닝 뒤 동점이면 최대 1회(1이닝 경기)·2회(3·5이닝)·3회(9이닝)까지. 그래도 동점이면 무승부
+const EXTRA=n=>n>=9?3:n>=3?2:1, lastInn=()=>G.inn+EXTRA(G.inn);
 const STA_MAX=12, REST=4;
 // 타석이 타자 아웃으로 끝나면 회복: 아웃 1개 +3, 병살(아웃 2개 이상) +5. 출루하면 회복 없음. 견제사는 세지 않음
 const OUT_REC=[0,3,5,5];
@@ -89,7 +91,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.11-3';
+const VER='2026.12.11-4';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
