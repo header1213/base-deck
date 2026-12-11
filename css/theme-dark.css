@@ -42,3 +42,4 @@ html[data-theme=dark] .dname{background:none}
 .pcard .tr{font-size:12px}.pcard .tr b{color:var(--acc)}.pcard .spn{font-size:11px;color:var(--kia)}.pcard .spn b{font-weight:700}
 .pcard.used{background:var(--pan2)}
 html[data-theme=dark] .lrow.on{background:var(--pan2)}html[data-theme=dark] .lno{color:#1b1600}html[data-theme=dark] .seg3 button.on{background:var(--pan)}
+html[data-theme=dark] .qbox .danger{background:#d6453a;border-color:#9e2a21;box-shadow:0 3px 0 #9e2a21;color:#fff}

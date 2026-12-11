@@ -1,6 +1,12 @@
 // 렌더 진입점·전역 이벤트·제스처·초기화
 // iOS Safari 등 touch-action을 무시하는 경우 대비: 경기 중 스크롤 영역 밖 터치 이동은 막음
-document.addEventListener('touchmove',e=>{if(G&&!e.target.closest('.sheetbody,.side'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(G?!e.target.closest('.sheetbody,.side'):!e.target.closest('.tabbody:not(.t-play),.hbox'))e.preventDefault()},{passive:false});
+// 홈 화면: 좌우로 밀어 탭 전환(가로 스크롤 영역·창이 열린 동안은 제외)
+{let sw=null;
+  document.addEventListener('touchstart',e=>{sw=null;if(G||e.touches.length!==1||SET.modal||SET.step==='wait')return;const t=e.target;if(!t.closest('#setup')||t.closest('.hmodal,.strip,.scroll,input,textarea,select'))return;const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
+  document.addEventListener('touchend',e=>{if(!sw||G)return;const p=e.changedTouches[0],dx=p.clientX-sw.x,dy=p.clientY-sw.y,ms=Date.now()-sw.t;sw=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8||ms>700)return;
+    const i=TABS.findIndex(([k])=>k===(SET.tab||'play')),j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;setupAct('tab',TABS[j][0])},{passive:true})}
 function render(){
   $('setup').hidden=!!G;$('game').hidden=!G;document.documentElement.classList.toggle('ingame',!!G);if(G)scrollTo(0,0);
   if(G){$('setup').innerHTML='';renderGame()}else{cancelAnimationFrame(animT);playField.stop&&playField.stop();clearTimeout(fxT);renderSetup()}
@@ -10,7 +16,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled||b.closest('#curtain'))return;
   const a=b.dataset.act,v=b.dataset.v;
   if(!G)return setupAct(a,v,e,b);
-  if(a==='new'){if(G.mode==='online')netLeave();UI.sheet=null;G=null;SET.step='home';SET.modal=null;SET.t=0;render();scrollTo(0,0);return}
+  // 즉시 퇴장: 확인 창을 띄운 뒤 홈으로
+  if(a==='quit'){$('quitdlg').hidden=false;return}
+  if(a==='quitno'){if(e.target.closest('.qbox')&&b.closest('.qbox')==null)return;$('quitdlg').hidden=true;return}
+  if(a==='quitok')$('quitdlg').hidden=true;
+  if(a==='new'||a==='quitok'){if(G.mode==='online')netLeave();UI.sheet=null;G=null;SET.step='home';SET.modal=null;SET.t=0;render();scrollTo(0,0);return}
   const redraft=()=>{const d=G.draft;if(!d.pk)return;d.e=effFor(d.pk,curStg(),d.sp);if(d.sr!=null){if(validS(d.sr,d.sc,d.e)){const a=arrOf(d.sr,d.sc,d.e);d.r=a.r;d.c=a.c}else d.r=d.c=d.sr=d.sc=null}};
   if(a==='info'){UI.sheet=v||'pit';return renderInfo()}
   if(a==='sheetx'){UI.sheet=null;return renderInfo()}

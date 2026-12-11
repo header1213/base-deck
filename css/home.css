@@ -1,6 +1,11 @@
 /* ── 메인 화면(하단 탭) */
-.setup{padding:0 max(4vw,14px) calc(96px + env(safe-area-inset-bottom))}
-.topbar{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:10px 0 8px;background:linear-gradient(var(--bg) 80%,rgba(242,245,250,0))}
+/* 앱처럼: 화면 전체를 고정하고 위 재화 줄은 그대로, 탭 내용만 스크롤(당겨도 재화 줄이 끌려오지 않게) */
+html:not(.ingame),html:not(.ingame) body{height:100%;overflow:hidden;overscroll-behavior:none}
+.setup{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:720px;display:flex;flex-direction:column;padding:0}
+.setup[hidden]{display:none}
+.tabbody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 max(4vw,14px) calc(96px + env(safe-area-inset-bottom));scrollbar-width:none}
+.tabbody::-webkit-scrollbar{display:none}
+.topbar{position:relative;flex:none;z-index:20;display:flex;gap:6px;padding:10px max(4vw,14px) 8px;background:linear-gradient(var(--bg) 80%,rgba(242,245,250,0))}
 .topbar .res{flex:1;display:flex;align-items:center;gap:6px;justify-content:center;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--mut);white-space:nowrap}
 .topbar .res b{color:var(--ink);font-size:14px}.topbar .lv{flex:.8}
 .res i{width:12px;height:12px;border-radius:50%;display:inline-block}.res .cg{background:radial-gradient(circle at 35% 35%,#ffe680,#c99a06)}.res .cd{background:linear-gradient(135deg,#a6f0ff,#4aa8ff);border-radius:3px;transform:rotate(45deg) scale(.85)}
@@ -63,7 +68,8 @@
 .dgrid .dcard{width:auto;min-width:0;padding:6px 2px 8px;font-size:11px}.dgrid .dcard b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dgrid .dcard.stk{box-shadow:3px -3px 0 -1px #dde7f5,3px -3px 0 1px var(--acc)}
 .dslot{border:2px dashed var(--line);border-radius:10px;min-height:64px}
-.t-play{display:flex;flex-direction:column;height:calc(100dvh - 48px - 96px - env(safe-area-inset-bottom));min-height:480px}
+/* 플레이 탭은 스크롤 없음: 남은 높이에 맞춰 경기장 그림이 줄어듦 */
+.tabbody.t-play{display:flex;flex-direction:column;overflow:hidden;touch-action:none}
 /* 메인 화면은 앱처럼 스크롤바를 숨겨 폭이 줄지 않게 */
 html:not(.ingame){scrollbar-width:none}html:not(.ingame)::-webkit-scrollbar{display:none}.t-play>*{flex:0 0 auto}
 .t-play .arena{flex:1 1 auto;display:flex;min-height:120px;max-height:360px}.t-play .arena .hero{height:auto;flex:1;min-height:0}

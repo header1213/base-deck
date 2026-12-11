@@ -44,7 +44,10 @@ function renderSetup(){
   if(tab==='play')body=playTab();else if(tab==='deck')body=deckTab();else if(tab==='shop')body=shopTab();else if(tab==='soc')body=socTab();else body=setTab();
   const top=`<header class="topbar"><span class="res"><i class="cg"></i>골드 <b>${PROF.gold.toLocaleString()}</b></span><span class="res"><i class="cd"></i>다이아 <b>${PROF.dia}</b></span><span class="res lv">레벨 <b>${PROF.lv}</b></span></header>`;
   const nav=`<nav class="tabbar" aria-label="메뉴">${TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}" aria-current="${tab===k?'page':'false'}">${ico(k)}<span>${n}</span></button>`).join('')}</nav>`;
+  // 같은 탭을 다시 그릴 때는 스크롤 위치 유지
+  const ob=$('setup').querySelector('.tabbody'),keep=ob&&SET.tabR===tab?ob.scrollTop:0;SET.tabR=tab;
   $('setup').innerHTML=top+`<div class="tabbody t-${tab}">${body}</div>`+nav+modalHtml();
+  if(keep)$('setup').querySelector('.tabbody').scrollTop=keep;
 }
 function playTab(){
   const c=CAMS.bat,fs=Object.keys(FIELD).filter(k=>k!=='C').map(k=>wp(FIELD[k][2])).sort((a,b)=>b[1]-a[1]).map(([X,Z])=>fig(X,Z,c,TCOL[1],'')).join('');

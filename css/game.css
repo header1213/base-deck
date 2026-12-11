@@ -130,3 +130,10 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 .topinfo .mistag b{color:var(--kia)}.topinfo .mistag.done{border-color:#138a3e;border-left-color:#138a3e}
 .stage .help{top:calc(106px * var(--k))!important;bottom:auto;right:2.5%!important}.stage .legend{top:calc(150px * var(--k))!important;bottom:auto;transform-origin:top right!important}.stage .tick{top:auto!important;bottom:22%;transform-origin:bottom left!important}
 
+/* 즉시 퇴장 버튼(? 왼쪽)과 확인 창 */
+.stage .help.quit{right:calc(2.5% + 44px * var(--k))!important}
+.help.quit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.hmodal[hidden]{display:none}
+.qbox{width:min(100%,340px);text-align:center}.qbox #quitq{font-size:17px;font-weight:700;margin:4px 0 2px}.qbox .muted{margin:0 0 14px;font-size:13px}
+.qbox .row1{display:flex;gap:8px}.qbox .row1 button{flex:1}
+.qbox .danger{background:#d6453a;border-color:#9e2a21;box-shadow:0 3px 0 #9e2a21;color:#fff}
