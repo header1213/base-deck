@@ -23,9 +23,11 @@ function fig(X,Z,c,col,lab,extra='',run=null,wind=null){
   <circle cx="${f1(x)}" cy="${f1(y-k*.94)}" r="${f1(k*.11)}" fill="#e3b98f"/>
   <path d="M${f1(x-k*.12)},${f1(y-k*.95)}a${f1(k*.12)},${f1(k*.12)} 0 0 1 ${f1(k*.24)},0h${f1(k*.06)}z" fill="${col[1]}"/>
   ${wind!=null?(()=>{const w=Math.max(16,k*.7),h=Math.max(4,k*.1),bx=x-w/2,by=y-k*1.22-h;return`<rect x="${f1(bx-1)}" y="${f1(by-1)}" width="${f1(w+2)}" height="${f1(h+2)}" rx="${f1(h/2+1)}" fill="#0d1626" opacity=".75"/><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w*Math.min(1,wind))}" height="${f1(h)}" rx="${f1(h/2)}" fill="${wind>=1?'#7fe39a':'#ffe680'}"/>`})():''}
-  ${lab?`<text x="${f1(x)}" y="${f1(y+k*.32+7)}" text-anchor="middle" font-size="${f1(Math.max(9,k*.28))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`:''}</g>`;
+  ${lab?`<text x="${f1(x)}" y="${f1(y+k*.32+7)}" text-anchor="middle" font-size="${f1(Math.max(8,k*(String(lab).length>2?.22:.28)))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`:''}</g>`;
 }
 
+// 수비수 이름표: 수비 팀 타순에서 그 위치를 맡은 선수 이름(투수·빈칸은 위치 이름)
+const fName=(k,t)=>{const i=G&&G.lpos?G.lpos[t].indexOf(k):-1,P=i>=0&&PLAYERS[G.lu[t][i]];return P?P.n:FIELD[k][0]};
 // 심판: call = null(대기) | 'safe'(양팔 벌림) | 'out'(주먹 들기)
 function ump(X,Z,c,call){
   const[x,y,s]=P3(X,Z,0,c),k=s*.55,bk='#1b1f27';
@@ -116,7 +118,7 @@ function scenePick(fx,t){
   const side=w=>[w[0]+(w[0]>wp(BASES[0])[0]-.1?.14:-.14),w[1]+.1];
   for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]),wind=null,run=null;
     if(k===cov){const f=Math.min(1,t/.8);p=lerp(wp(FIELD[k][2]),side(wp(B)),f);if(f<1)run=t*Math.PI*1.5+1}
-    figs.push([p[1],fig(p[0],p[1],c,fc,FIELD[k][1],'',run,wind)])}
+    figs.push([p[1],fig(p[0],p[1],c,fc,fName(k,fx.ft),'',run,wind)])}
   // 주자: 견제받은 주자는 리드에서 베이스로 돌아옴, 다른 주자는 제자리
   fx.b0.forEach((o,i)=>{if(!o)return;const bb=i+1,L=lerp(wp(BASES[bb]),wp(BASES[(bb+1)%4]),LEAD/BG);
     if(bb!==b){figs.push([L[1]-.01,fig(L[0],L[1],c,rc,'')]);return}
@@ -160,7 +162,7 @@ function sceneDef(df,t){
     for(const th of TH)if(th.cov&&th.cov.k===k){const n=hd(st,BASES[th.b%4]);if(n){const f=vf(n);p=lerp(wp(st),near(BASES[th.b%4]),f);if(f>0&&f<1)run=t*Math.PI*1.5+2}}
     // 공을 들고 직접 뛰는 수비수
     for(const th of TH)if(th.self&&th.who===k&&t>th.ts){const f=(t-th.ts)/Math.max(.1,th.va-th.ts);p=mv(th.from,BASES[th.b%4],f);if(f<1)run=t*Math.PI*1.5}
-    figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],FIELD[k][1],k===fd.who?' class="chase"':'',run,wind)])}
+    figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],fName(k,pt()),k===fd.who?' class="chase"':'',run,wind)])}
   if(pl)for(const x of pl.rs){
     const ld=x.lead||0,rn=x.run||RUN,tot=BG*rn*(x.fin-x.cur)-ld*rn,dd=ld+Math.max(0,Math.min(tot,t-x.st))/rn,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;
     let p=lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f);const arr=x.st+tot,out=x.out&&t>=Math.max(arr,x.outT-.45);

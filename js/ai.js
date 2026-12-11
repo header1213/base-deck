@@ -138,7 +138,11 @@ function applyCall(call,R){
   else{
     const e=R.inplay;
     const hard=G.bsa&&G.bsa.hein;
-    if(e.bunt){end='기습 번트 안타';adv(1)}
+    if(e.bunt){end='기습 번트 안타';
+      // 번개처럼이 함께 켜져 있으면 플래시와 그 앞 주자는 홈까지
+      const fi=G.bsa&&G.bsa.flash?G.bases.findIndex(k=>pX(k)==='flash'):-1;
+      if(fi>=0){for(let i=fi;i<3;i++)if(G.bases[i]){G.bases[i]=0;G.score[bt()]++}R.steps.push('필살기 [번개처럼] 플래시가 홈까지 달림')}
+      adv(1)}
     else if(e.hr){end='홈런';adv(4)}
     else if(e.iff&&!hard){end='내야 플라이 아웃';G.outs++}
     else{
