@@ -83,3 +83,10 @@ html:not(.ingame){scrollbar-width:none}html:not(.ingame)::-webkit-scrollbar{disp
 .dpick button.on{outline:3px solid var(--acc);outline-offset:-1px}.dpick .no{width:30px;height:30px;border-radius:8px;background:var(--pan2);display:grid;place-items:center;font-weight:700}
 .dpick .nm{flex:1;display:flex;flex-direction:column;min-width:0}.dpick small{color:var(--mut);font-size:12px}.dpick em{font-style:normal;font-size:12px;color:var(--ball)}
 
+/* 휴대폰 가로: 홈 화면은 세로로 돌려 달라는 안내로 가림(웹에서는 화면 회전을 강제로 잠글 수 없음) */
+.rotate{display:none}
+@media(orientation:landscape) and (max-height:520px){html:not(.ingame) .rotate{display:flex;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);text-align:center;padding:20px}
+  .rotate div{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:360px}
+  .rotate svg{width:64px;height:64px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:rot 2.4s ease-in-out infinite}
+  .rotate b{font-size:19px}.rotate span{font-size:14px;color:var(--mut)}}
+@keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
