@@ -40,15 +40,20 @@ const OWNED=k=>true;
 const MIS_DAY={t:'AI 대전에서 1승 하기',v:0,n:1}; // 대표 미션(진행도 저장은 추후) // 아직 모든 카드 보유(해금 구조는 추후)
 function modeLabel(){return SET.mode==='ai'?`AI 대전 · ${SET.side==='home'?'▼ 홈':SET.side==='rand'?'무작위':'▲ 원정'} · ${SET.inn}회`:'실시간 대전 · 방 코드'}
 function renderSetup(){
-  const tab=SET.tab||'play';let body='';
-  if(tab==='play')body=playTab();else if(tab==='deck')body=deckTab();else if(tab==='shop')body=shopTab();else if(tab==='soc')body=socTab();else body=setTab();
+  const tab=SET.tab||'play',ti=tabIx(tab),from=SET.tabR!=null?tabIx(SET.tabR):ti;
   const top=`<header class="topbar"><span class="res"><i class="cg"></i>골드 <b>${PROF.gold.toLocaleString()}</b></span><span class="res"><i class="cd"></i>다이아 <b>${PROF.dia}</b></span><span class="res lv">레벨 <b>${PROF.lv}</b></span></header>`;
   const nav=`<nav class="tabbar" aria-label="메뉴">${TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}" aria-current="${tab===k?'page':'false'}">${ico(k)}<span>${n}</span></button>`).join('')}</nav>`;
-  // 같은 탭을 다시 그릴 때는 스크롤 위치 유지
-  const ob=$('setup').querySelector('.tabbody'),keep=ob&&SET.tabR===tab?ob.scrollTop:0;SET.tabR=tab;
-  $('setup').innerHTML=top+`<div class="tabbody t-${tab}">${body}</div>`+nav+modalHtml();
-  if(keep)$('setup').querySelector('.tabbody').scrollTop=keep;
+  // 탭 화면 다섯 개를 옆으로 붙여 두고(트랙), 지금 탭만큼 밀어서 보여줌. 탭마다 스크롤 위치는 따로 기억
+  const sc=SET.sc||(SET.sc={});$('setup').querySelectorAll('.tabbody').forEach(el=>{sc[el.dataset.tab]=el.scrollTop});SET.tabR=tab;
+  const bodies=TABS.map(([k])=>`<div class="tabbody t-${k}" data-tab="${k}"${k===tab?'':' inert'}>${TAB_BODY[k]()}</div>`).join('');
+  // 이전 위치(탭 버튼이면 이전 탭, 스와이프면 손을 뗀 위치)에서 새 탭으로 미끄러지듯 이동
+  const start=SET.slideFrom!=null?SET.slideFrom:-from*100,end=-ti*100;SET.slideFrom=null;
+  $('setup').innerHTML=top+`<div class="tabview"><div class="tabtrack" style="transform:translateX(${start}%)">${bodies}</div></div>`+nav+modalHtml();
+  $('setup').querySelectorAll('.tabbody').forEach(el=>{if(sc[el.dataset.tab])el.scrollTop=sc[el.dataset.tab]});
+  if(start!==end){const tr=$('setup').querySelector('.tabtrack');if(reduced())tr.style.transform=`translateX(${end}%)`;else{void tr.offsetWidth;tr.classList.add('anim');tr.style.transform=`translateX(${end}%)`}}
 }
+const tabIx=k=>Math.max(0,TABS.findIndex(([x])=>x===k));
+const TAB_BODY={play:()=>playTab(),deck:()=>deckTab(),shop:()=>shopTab(),soc:()=>socTab(),set:()=>setTab()};
 function playTab(){
   const c=CAMS.bat,fs=Object.keys(FIELD).filter(k=>k!=='C').map(k=>wp(FIELD[k][2])).sort((a,b)=>b[1]-a[1]).map(([X,Z])=>fig(X,Z,c,TCOL[1],'')).join('');
   const P=myP(),T=myBt();

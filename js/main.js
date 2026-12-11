@@ -1,12 +1,19 @@
 // 렌더 진입점·전역 이벤트·제스처·초기화
 // iOS Safari 등 touch-action을 무시하는 경우 대비: 경기 중 스크롤 영역 밖 터치 이동은 막음
 document.addEventListener('touchmove',e=>{if(G?!e.target.closest('.sheetbody,.side'):!e.target.closest('.tabbody:not(.t-play),.hbox'))e.preventDefault()},{passive:false});
-// 홈 화면: 좌우로 밀어 탭 전환(가로 스크롤 영역·창이 열린 동안은 제외)
-{let sw=null;
-  document.addEventListener('touchstart',e=>{sw=null;if(G||e.touches.length!==1||SET.modal||SET.step==='wait')return;const t=e.target;if(!t.closest('#setup')||t.closest('.hmodal,.strip,.scroll,input,textarea,select'))return;const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
-  document.addEventListener('touchend',e=>{if(!sw||G)return;const p=e.changedTouches[0],dx=p.clientX-sw.x,dy=p.clientY-sw.y,ms=Date.now()-sw.t;sw=null;
-    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8||ms>700)return;
-    const i=TABS.findIndex(([k])=>k===(SET.tab||'play')),j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;setupAct('tab',TABS[j][0])},{passive:true})}
+// 홈 화면: 옆에 붙은 탭 화면을 손가락으로 끌어오듯 전환(가로 스크롤 영역·창이 열린 동안은 제외)
+{let sw=null;const trk=()=>$('setup').querySelector('.tabtrack');
+  document.addEventListener('touchstart',e=>{sw=null;if(G||e.touches.length!==1||SET.modal||SET.step==='wait')return;const t=e.target;if(!t.closest('.tabview')||t.closest('.hmodal,.strip,.scroll,input,textarea,select'))return;const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:performance.now(),ax:null,dx:0,w:$('setup').querySelector('.tabview').clientWidth,i:tabIx(SET.tab||'play')}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!sw||G)return;const p=e.touches[0],dx=p.clientX-sw.x,dy=p.clientY-sw.y;
+    if(!sw.ax){if(Math.hypot(dx,dy)<8)return;sw.ax=Math.abs(dx)>Math.abs(dy)?'x':'y'}
+    if(sw.ax!=='x')return;e.preventDefault();
+    const edge=(dx>0&&sw.i===0)||(dx<0&&sw.i===TABS.length-1);sw.dx=edge?dx/3:dx; // 끝 탭에서는 살짝만 끌림
+    const tr=trk();if(tr){tr.classList.remove('anim');tr.style.transform=`translateX(calc(${-sw.i*100}% + ${sw.dx}px))`}},{passive:false});
+  const end=e=>{if(!sw||G)return;const s=sw;sw=null;if(s.ax!=='x')return;const tr=trk();if(!tr)return;
+    const v=s.dx/Math.max(1,performance.now()-s.t),go=Math.abs(s.dx)>s.w*.22||Math.abs(v)>.45,j=s.i+(s.dx<0?1:-1);
+    if(go&&j>=0&&j<TABS.length){SET.slideFrom=-s.i*100+s.dx/s.w*100;setupAct('tab',TABS[j][0])}
+    else{tr.classList.add('anim');tr.style.transform=`translateX(${-s.i*100}%)`}};
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true})}
 function render(){
   $('setup').hidden=!!G;$('game').hidden=!G;document.documentElement.classList.toggle('ingame',!!G);if(G)scrollTo(0,0);
   if(G){$('setup').innerHTML='';renderGame()}else{cancelAnimationFrame(animT);playField.stop&&playField.stop();clearTimeout(fxT);renderSetup()}
@@ -17,6 +24,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,v=b.dataset.v;
   if(!G)return setupAct(a,v,e,b);
   // 즉시 퇴장: 확인 창을 띄운 뒤 홈으로
+  if(a==='btx'){UI.btx=!UI.btx;return renderBat()}
   if(a==='quit'){$('quitdlg').hidden=false;return}
   if(a==='quitno'){if(e.target.closest('.qbox')&&b.closest('.qbox')==null)return;$('quitdlg').hidden=true;return}
   if(a==='quitok')$('quitdlg').hidden=true;
@@ -57,7 +65,7 @@ $('grid').addEventListener('click',e=>{
      if(swOk(k,r,G.sel.c))c=G.sel.c;else if(swOk(k,G.sel.r,c))r=G.sel.r;else return}
    if(r!==G.sel.r||c!==G.sel.c){G.sel.r=r;G.sel.c=c;renderGrid();renderAct()}};
  const stageEl=$('stage');
- stageEl.addEventListener('pointerdown',e=>{if(!canDrag()||e.target.closest('button,.hand,.hud,.legend'))return;
+ stageEl.addEventListener('pointerdown',e=>{if(!canDrag()||e.target.closest('button,.hand,.hud,.legend,.battag'))return;
    const cell=gridEl.firstElementChild.getBoundingClientRect();const[r0,c0]=cur();drag={x:e.clientX,y:e.clientY,r:r0,c:c0,w:cell.width+2,id:e.pointerId};
    drag.t0=performance.now();drag.moved=false;stageEl.setPointerCapture(e.pointerId);gridEl.classList.add('dragging')});
  stageEl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();

@@ -131,9 +131,23 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 .stage .help{top:calc(106px * var(--k))!important;bottom:auto;right:2.5%!important}.stage .legend{top:calc(150px * var(--k))!important;bottom:auto;transform-origin:top right!important}.stage .tick{top:auto!important;bottom:22%;transform-origin:bottom left!important}
 
 /* 즉시 퇴장 버튼(? 왼쪽)과 확인 창 */
-.stage .help.quit{right:calc(2.5% + 44px * var(--k))!important}
-.help.quit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.topinfo .hud .mid{background:none!important;border:0;padding:0;flex-direction:column;gap:4px;align-items:stretch}
+.topinfo .hud .mid>*{background:rgba(4,40,92,.92);border:1px solid rgba(255,255,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.topinfo .hud .inn{padding:1px 8px;gap:1px}.topinfo .hud .inn b{font-size:18px}.topinfo .hud .inn span{font-size:12px;color:#dfe7f2;font-weight:700}
+.topinfo .hud .dia{width:auto;height:24px;padding:1px 6px}
+.topinfo .hud .quit{pointer-events:auto;flex-direction:column;justify-content:center;gap:1px;min-height:0;padding:4px 10px;color:#fff;font-size:11px;font-weight:700;box-shadow:none;border-radius:10px}
+.topinfo .hud .quit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hmodal[hidden]{display:none}
 .qbox{width:min(100%,340px);text-align:center}.qbox #quitq{font-size:17px;font-weight:700;margin:4px 0 2px}.qbox .muted{margin:0 0 14px;font-size:13px}
 .qbox .row1{display:flex;gap:8px}.qbox .row1 button{flex:1}
 .qbox .danger{background:#d6453a;border-color:#9e2a21;box-shadow:0 3px 0 #9e2a21;color:#fff}
+/* 지금 타자 특성·필살기(미션 아래) */
+.topinfo .battag{pointer-events:auto;cursor:pointer;max-width:calc(100% - 52px);align-self:flex-start;font-size:11.5px;line-height:1.35;color:var(--ink);background:rgba(255,255,255,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 0 6px rgba(255,255,255,.8);border:1px solid var(--line);border-left:4px solid var(--acc);padding:4px 10px;border-radius:8px}
+.topinfo .battag b{color:var(--acc)}.topinfo .battag .more{color:var(--mut);font-size:11px}
+/* 정보: 라인업 */
+.luh{display:flex;align-items:center;gap:6px;margin:10px 0 4px;font-size:14px}.luh i{width:10px;height:10px;border-radius:3px}
+.lulist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lulist li{display:grid;grid-template-columns:20px 30px 1fr;gap:6px;align-items:start;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:12.5px;line-height:1.35}
+.lulist li.now{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.lulist .no{font-weight:700;color:var(--mut);text-align:center}.lulist .ps{font-weight:700;font-size:11px;color:var(--acc)}
+.lulist p{margin:2px 0 0;font-size:12px}.lulist p.lsp{color:var(--mut)}.lulist p b{color:var(--ink)}.lulist em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);padding:0 6px;border-radius:999px}

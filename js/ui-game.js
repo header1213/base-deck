@@ -59,9 +59,9 @@ function renderHud(){
   const base=(x,y,on)=>`<polygon points="${x},${y-6} ${x+6},${y} ${x},${y+6} ${x-6},${y}" fill="${on?'#f5c518':'none'}" stroke="${on?'#f5c518':'#8a97a8'}" stroke-width="1.6"/>`;
   const pips=t=>`<span class="mo${G.mo[t]>=MO_MAX?' full':''}" role="img" aria-label="기세 ${G.mo[t]}/${MO_MAX}"><i style="width:${(G.mo[t]/MO_MAX*100).toFixed(0)}%"></i></span>`;
   $('hud').innerHTML=`<div class="sc"><span><i style="background:${TCOL[0][0]}"></i>원정</span><b>${V.score[0]}</b>${pips(0)}<span><i style="background:${TCOL[1][0]}"></i>홈</span><b>${V.score[1]}</b>${pips(1)}</div>
-  <div class="inn"><b>${G.inning}</b><span class="tb" aria-label="${G.half?'말':'초'}">${G.half?'▼':'▲'}</span></div>
+  <div class="mid"><div class="inn"><b>${G.inning}</b><span>회${G.half?'말':'초'}</span></div><svg class="dia" viewBox="0 0 40 26" role="img" aria-label="주자 상황">${base(20,7,V.bases[1])}${base(8,18,V.bases[2])}${base(32,18,V.bases[0])}</svg></div>
   <div class="cnt"><div><em>B</em>${dots(V.balls,3,'b')}</div><div><em>S</em>${dots(V.strikes,2,'s')}</div><div><em>O</em>${dots(Math.min(2,V.outs),2,'o')}</div></div>
-  <svg class="dia" viewBox="0 0 40 30" role="img" aria-label="주자 상황">${base(20,7,V.bases[1])}${base(8,18,V.bases[2])}${base(32,18,V.bases[0])}</svg>`;
+  <button class="quit" data-act="quit" aria-label="경기 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16 8l4 4-4 4"/></svg><span>나가기</span></button>`;
   const sv=seenSta(),sg=stgOf(sv);
   $('sta').innerHTML=`<span>${TEAM[pt()]} 투수</span><i><b style="width:${sv/STA_MAX*100}%" class="s${sg}"></b></i><span class="s${sg}t">${sv} · ${STG[sg]}</span>`;
   const act=G.over?'경기 종료':G.phase==='pitch'?`${TEAM[pt()]} 투구`:G.phase==='bat'?`${TEAM[bt()]} 타격`:'판정';
@@ -75,6 +75,12 @@ function renderMis(){
   if(G.over||!M||!M.pick){el.hidden=true;return}
   const X=MISSIONS[M.pick],dn=hideP()?G.pv.done:!!M.done;el.hidden=false;el.classList.toggle('done',dn);
   el.innerHTML=`<b>${dn?'미션 달성':'투수 미션'}</b> · ${X.n}<br>${X.d} → ${X.rw}`;
+}
+// ── 지금 타자의 특성·필살기: 미션 아래에. 누르면 필살기 설명을 펼침
+function renderBat(){
+  const el=$('battag'),P=G&&!G.over&&!(G.phase==='result'&&G.res&&G.res.def)&&PLAYERS[batKey()];
+  if(!P){el.hidden=true;return}el.hidden=false;el.classList.toggle('open',!!UI.btx);
+  el.innerHTML=`<b>${P.n}</b> · 특성 <b>[${P.tr}]</b> ${P.td}<br>필살기 <b>[${P.sp}]</b> ${UI.btx?P.sd:'<span class="more">설명 ▾</span>'}`;
 }
 // 이번 타석에 켜진 타자 필살기 이름
 const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=x==='flash'?G.bases.find(b=>pX(b)==='flash'):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/${DOM_WIN}`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};
@@ -119,9 +125,9 @@ function renderAct(){let mo='',sp='';
 // ── 정보: 넓은 화면은 좌우에, 좁은 화면은 아래에서 올라오는 창으로
 const UI={sheet:null};
 const resSteps=()=>{const R=G.res;if(!R||G.phase!=='result')return'<p class="muted">판정이 끝나면 과정이 여기에 나와요.</p>';const all=[...R.steps,...(R.def?R.def.ev:[]),...(R.mo||[])];return`<ol class="steps">${all.map(x=>`<li>${x}</li>`).join('')}</ol>`};
-const INFO={pit:['투수 구종',()=>repBox()],deck:['타자 덱',()=>deckBox()],log:['이번 타석',()=>logBox()]};
+const INFO={pit:['투수 구종',()=>repBox()],deck:['타자 덱',()=>deckBox()],log:['이번 타석',()=>logBox()],lu:['라인업',()=>luBox()]};
 function renderInfo(){
-  $('sideL').innerHTML=`<h3>${TEAM[pt()]} 투수 구종</h3>${repBox()}`;
+  $('sideL').innerHTML=`<h3>${TEAM[pt()]} 투수 구종</h3>${repBox()}<h3>라인업</h3>${luBox()}`;
   $('sideR').innerHTML=`<h3>${TEAM[bt()]} 타자 덱</h3>${deckBox()}<h3>이번 타석 투구</h3>${logBox()}`;
   const sh=$('sheet');sh.hidden=!UI.sheet;if(!UI.sheet)return;
   $('sheetTabs').innerHTML=Object.entries(INFO).map(([k,[n]])=>`<button class="${UI.sheet===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join('');
@@ -136,6 +142,11 @@ function renderOverlay(){
 }
 
 // ── 정보 서랍
+// 라인업: 공격·수비 팀 타순과 수비 위치, 선수마다 특성·필살기. 지금 타자는 강조
+function luBox(){
+  const one=t=>{const cur=t===bt()?G.li[t]%9:-1;return`<h4 class="luh"><i style="background:${TCOL[t][0]}"></i>${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}</h4><ol class="lulist">${G.lu[t].map((k,i)=>{const P=PLAYERS[k];return`<li class="${i===cur?'now':''}"><span class="no">${i+1}</span><span class="ps">${G.lpos[t][i]}</span><div>${P?`<b>${P.n}</b> <small>${P.bat}타</small>${i===cur?' <em>타석</em>':''}<p><b>[${P.tr}]</b> ${P.td}</p><p class="lsp"><b>필살기 [${P.sp}]</b> ${P.sd}</p>`:'<span class="muted">비어 있음</span>'}</div></li>`}).join('')}</ol>`};
+  return one(bt())+one(pt());
+}
 function deckBox(){
   const b=G.bs,cnt=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{}),x=cnt(b.disc),all=G.deck[bt()];
   return`<table><thead><tr><th>카드</th><th>모양</th><th class="n">최초</th><th class="n">사용·버림</th></tr></thead><tbody>${Object.keys(all).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,8)}</td><td class="n">${all[k]}</td><td class="n">${x[k]||0}</td></tr>`).join('')}</tbody></table><p class="muted">덱 ${b.draw.length}장 · 손패 ${b.hand.length}장. 남은 카드 구성은 비공개.${b.draw.length?'':' 덱이 바닥나서 이제부터는 안간힘(진한 칸 1개) 카드만 받아요.'}</p>`;
@@ -280,6 +291,6 @@ function renderGame(){
   if(G.phase==='result'&&G.res&&!G.res.autoSet){G.res.autoSet=1;if(!def)autoNext(1800)}
   if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
   if(!G.over)renderGrid();renderHand();
-  renderMis();renderInfo();
+  renderMis();renderBat();renderInfo();
 }
 

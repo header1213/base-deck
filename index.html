@@ -16,15 +16,15 @@ html[data-theme=dark] .boot .bar{background:rgba(245,197,24,.18)}
 html[data-theme=dark] .boot .bar i{background:#f5c518}
 .boot.out{opacity:0;pointer-events:none}</style>
 <link rel="preload" href="assets/logo-sm.webp" as="image">
-<link rel="stylesheet" href="css/fonts.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/base.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/ui.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/layout.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/home.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/effects.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/game.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.11-11">
-<link rel="stylesheet" href="css/scale.css?v=2026.12.11-11">
+<link rel="stylesheet" href="css/fonts.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/base.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/ui.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/layout.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/home.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/effects.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/game.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.11-12">
+<link rel="stylesheet" href="css/scale.css?v=2026.12.11-12">
 </head><body>
 <div class="boot" id="boot" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/logo-sm.webp" alt="BaseDeck"><div class="bar"><i id="bootbar"></i></div></div>
 <script>
@@ -58,8 +58,7 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
     <div class="stagewrap">
     <section class="stage" id="stage" aria-label="경기 화면">
       <svg id="fieldsvg" viewBox="0 -100 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-      <div class="topinfo"><div class="hud" id="hud"></div><div class="tirow"><div class="sta" id="sta"></div><div class="tag" id="tag"></div></div><div class="mistag" id="mistag" hidden></div></div>
-      <button class="help quit" id="quitBtn" data-act="quit" aria-label="경기 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16 8l4 4-4 4"/></svg></button>
+      <div class="topinfo"><div class="hud" id="hud"></div><div class="tirow"><div class="sta" id="sta"></div><div class="tag" id="tag"></div></div><div class="mistag" id="mistag" hidden></div><div class="battag" id="battag" data-act="btx" hidden></div></div>
       <button class="help" id="helpBtn" aria-expanded="false" aria-controls="legend" aria-label="기호 설명">?</button>
       <div class="spbox" id="spbox" hidden></div>
       <div class="legend" id="legend" hidden>
@@ -150,15 +149,15 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <h3>판정표</h3><div class="scroll" id="rTab"></div>
 </div>
 <div class="curtain" id="curtain" role="dialog" aria-modal="true"></div>
-<script src="js/data.js?v=2026.12.11-11"></script>
-<script src="js/defense.js?v=2026.12.11-11"></script>
-<script src="js/rules.js?v=2026.12.11-11"></script>
-<script src="js/ai.js?v=2026.12.11-11"></script>
-<script src="js/actions.js?v=2026.12.11-11"></script>
-<script src="js/scene.js?v=2026.12.11-11"></script>
-<script src="js/ui-game.js?v=2026.12.11-11"></script>
-<script src="js/team.js?v=2026.12.11-11"></script>
-<script src="js/home.js?v=2026.12.11-11"></script>
-<script src="js/net.js?v=2026.12.11-11"></script>
-<script src="js/main.js?v=2026.12.11-11"></script>
+<script src="js/data.js?v=2026.12.11-12"></script>
+<script src="js/defense.js?v=2026.12.11-12"></script>
+<script src="js/rules.js?v=2026.12.11-12"></script>
+<script src="js/ai.js?v=2026.12.11-12"></script>
+<script src="js/actions.js?v=2026.12.11-12"></script>
+<script src="js/scene.js?v=2026.12.11-12"></script>
+<script src="js/ui-game.js?v=2026.12.11-12"></script>
+<script src="js/team.js?v=2026.12.11-12"></script>
+<script src="js/home.js?v=2026.12.11-12"></script>
+<script src="js/net.js?v=2026.12.11-12"></script>
+<script src="js/main.js?v=2026.12.11-12"></script>
 </body></html>
