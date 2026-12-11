@@ -81,7 +81,7 @@ function resolve(a){
     if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('정확한 눈','2스트라이크 연한 칸 컨택 +2')}
     if(cv&&h1===1&&x==='maxim'){sc+=1;T('한방','손패 1장 컨택 +1')}
     if(cv&&A.julio){sc+=1;S('풀스윙','컨택 +1')}
-    if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`연한 칸 ${A.domN}/10`)}
+    if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`연한 칸 ${A.domN}/${DOM_WIN}`)}
     const dc=c-a.c,edge=dc!==0;
     // 반드시 홈런(필살기): 흔들림·구위와 관계없이
     const hr=cv==='D'&&A.leon?'클러치':cv==='D'&&nx.maxim?'홈런 스윙':cv&&nx.val&&P.t===3?'받아치기':null;
@@ -114,7 +114,7 @@ function resolve(a){
   // 한 수 위(노아): 볼을 골라내면(볼넷 제외) 폭투 → 3루 주자는 그대로, 나머지는 빈 베이스로 한 칸씩
   if(A.noah&&a.type==='take'&&call==='B'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;let m=0;if(b[1]&&!b[2]){b[2]=b[1];b[1]=0;m=1}if(b[0]&&!b[1]){b[1]=b[0];b[0]=0;m=1}R.steps.push(`필살기 [한 수 위] 폭투 → ${m?'주자 진루':'진루할 빈 베이스 없음'}`)}
   // 커트, 커트!(도미니크): 연한 칸 10번이면 투수가 쓰러지고 즉시 승리
-  if(A.dom&&A.domN>=10&&G.win==null){G.win=bt();R.end='투수가 쓰러짐 · 즉시 승리';R.steps.push('필살기 [커트, 커트!] 연한 칸 10번 → 투수가 쓰러졌다!')}
+  if(A.dom&&A.domN>=DOM_WIN&&G.win==null){G.win=bt();R.end='투수가 쓰러짐 · 즉시 승리';R.steps.push(`필살기 [커트, 커트!] 연한 칸 ${DOM_WIN}번 → 투수가 쓰러졌다!`)}
   // 공격 팀이 끝내기 점수를 내면(도루 등) 타석이 이어지던 공이라도 경기 종료
   if(!R.end&&G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0])R.end='끝내기';
   R.runs=G.score[bt()]-before;

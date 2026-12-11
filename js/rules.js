@@ -32,6 +32,7 @@ function bspOpts(){
   return o;
 }
 function useBsp(k){const x=pX(k);if(x==='luca')G.pend.eye=true;else G.bsa[x]=1;G.pend.bsp=k;G.mo[bt()]=0}
+const DOM_WIN=15; // 커트, 커트! 승리 조건(연한 칸 적중 수)
 const BSP_ON=['hawk','clark','julio','leon','val','maxim','dom','noah','hermes','hein','flash'];
 function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX,G.mo[t]+n);const s=`${TEAM[t]} 기세 +${n} (${why})`;if(R)(R.mo=R.mo||[]).push(s);else G.msg=(G.msg?G.msg+' · ':'')+s}
 // 투수 덱 상태: 반 이닝마다 섞어서 3장 들고 시작, 매 투구 직전에 1장 뽑아 4장 중에서 고름
@@ -109,7 +110,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.11-7';
+const VER='2026.12.11-8';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다

@@ -77,7 +77,7 @@ function renderMis(){
   el.innerHTML=`<b>${dn?'미션 달성':'투수 미션'}</b> · ${X.n}<br>${X.d} → ${X.rw}`;
 }
 // 이번 타석에 켜진 타자 필살기 이름
-const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=x==='flash'?G.bases.find(b=>pX(b)==='flash'):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/10`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};
+const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=x==='flash'?G.bases.find(b=>pX(b)==='flash'):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/${DOM_WIN}`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};
 // ── 아래 조작줄: 꼭 필요한 말만
 const infoBtn='<button class="infobtn" data-act="info">정보</button>';
 function renderAct(){let mo='',sp='';
@@ -198,8 +198,9 @@ function playField(df,first){
   if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:(x.min>x.cur||x.tag?o.T:Math.max(x.arr,o.T))+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
 
   // 득점: 주자가 홈을 밟는 순간 점수판이 1점씩 오르고 작은 득점 표시
-  const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>x.st+BG*x.run*(x.fin-x.cur)-(x.lead||0)*x.run).sort((a,b)=>a-b).slice(0,runs):[];
-  let ri=0;const scoreDue=tt=>{while(ri<scorers.length&&tt>=scorers[ri]){ri++;if(HUDV&&first){const s0=[...HUDV.score],s=[...s0];s[bat]++;HUDV={...HUDV,score:s};renderHud();scorePop(bat,s0,s,false)}}};
+  const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>({T:x.st+BG*x.run*(x.fin-x.cur)-(x.lead||0)*x.run,dash:x.dash})).sort((a,b)=>a.T-b.T).map((o,i)=>({...o,ok:i<runs})).filter(o=>o.ok||o.dash):[];
+  // 번개처럼으로 들어온 주자는 홈런처럼 점수 슬롯이 돌다가 멈춤. 3아웃으로 득점이 인정되지 않으면 그대로 멈춤
+  let ri=0;const scoreDue=tt=>{while(ri<scorers.length&&tt>=scorers[ri].T){const o=scorers[ri++];if(HUDV&&first){const s0=[...HUDV.score],s=[...s0];if(o.ok)s[bat]++;HUDV={...HUDV,score:s};renderHud();scorePop(bat,s0,s,!!o.dash)}}};
   let si=0;const stampDue=tt=>{scoreDue(tt);while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}

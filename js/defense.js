@@ -83,9 +83,10 @@ function runPlay(fd,caught){
   let cap=4;
   for(const x of rs){if(x.out){cap=x.fin-1;continue}x.fin=Math.max(x.min,Math.min(x.s,cap));cap=x.fin===4?4:x.fin-1}
   if(!throws.length){const lead=caught?rs.find(x=>x.fin>x.cur):rs[rs.length-1];if(lead)throws.push(first(lead.fin))}
-  // 번개처럼(플래시 필살기): 안타(타자 세이프·아웃 없음)면 플래시와 그 앞 주자는 홈까지
+  // 번개처럼(플래시 필살기): 타구가 바로 잡히지 않으면(땅볼 아웃·야수 선택 포함) 플래시와 그 앞 주자는 홈까지
+  // (포스 아웃으로 3아웃이면 득점은 applyCall에서 취소됨)
   let flash=null;
-  if(!caught&&G.bsa&&G.bsa.flash&&!outs.length){const f=rs.find(x=>!x.bat&&pX(x.k)==='flash');if(f){flash=f.k;for(const x of rs)if(!x.bat&&x.cur>=f.cur&&x.fin<4){x.fin=4;x.dash=1}}}
+  if(!caught&&G.bsa&&G.bsa.flash){const f=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='flash');if(f){flash=f.k;for(const x of rs)if(!x.bat&&x.cur>=f.cur&&!x.out&&x.fin<4){x.fin=4;x.dash=1}}}
   for(const x of rs)x.arr=ARR(x,x.fin);
   return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
 }
