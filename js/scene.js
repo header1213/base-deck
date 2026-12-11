@@ -9,6 +9,10 @@ const f1=n=>n.toFixed(1), pp=a=>f1(a[0])+','+f1(a[1]);
 function poly(pts,c,attr){return`<polygon points="${pts.map(p=>pp(P3(p[0],p[1],p[2]||0,c))).join(' ')}" ${attr}/>`}
 
 // 사람 모양 선수
+// 번개처럼(플래시 필살기) 오라: 몸 둘레 노란 빛과 작은 전기 불꽃. ph가 있으면 그 값으로 깜빡임(재생 중), 없으면 CSS로 깜빡임
+function aura(X,Z,c,ph=null){const[x,y,s]=P3(X,Z,0,c),k=s*.55,a0=ph==null?0:ph*4,op=ph==null?1:.7+.3*Math.abs(Math.sin(ph*7)),sw=f1(Math.max(1,k*.035));
+  const zz=a=>{const cx=x+Math.cos(a)*k*.36,cy=y-k*.55+Math.sin(a)*k*.5;return`<path d="M${f1(cx)},${f1(cy-k*.1)}l${f1(k*.07)},${f1(k*.08)}l${f1(-k*.08)},${f1(k*.02)}l${f1(k*.07)},${f1(k*.1)}" fill="none" stroke="#fff6b0" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`};
+  return`<g${ph==null?' class="aura"':''} opacity="${op.toFixed(2)}"><ellipse cx="${f1(x)}" cy="${f1(y-k*.5)}" rx="${f1(k*.38)}" ry="${f1(k*.64)}" fill="#ffe14d" opacity=".3"/><ellipse cx="${f1(x)}" cy="${f1(y-k*.5)}" rx="${f1(k*.38)}" ry="${f1(k*.64)}" fill="none" stroke="#ffd21a" stroke-width="${sw}" opacity=".75"/>${zz(a0+.6)}${zz(a0+2.9)}${zz(a0+4.6)}</g>`}
 function fig(X,Z,c,col,lab,extra='',run=null,wind=null){
   const[x,y,s]=P3(X,Z,0,c),k=s*.55;
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*10)} ${f1(x)} ${f1(y)})"`;
@@ -87,7 +91,7 @@ function sceneBat(V){
   for(const k in FIELD){if(k==='C')continue;const[X,Z]=wp(FIELD[k][2]);figs.push([Z,fig(X,Z,c,TCOL[pt()],'')])}
   // 주자는 다음 베이스 쪽으로 리드(견제한 공에는 베이스에 붙어 있음)
   // 견제받은 주자는 베이스에 붙되 다음 베이스 쪽으로 반걸음(수비수와 겹치지 않게)
-  bases.forEach((o,i)=>{if(o){const ld=nolead&&pX(o)!=='flash'?NOLEAD_VIS:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,fig(X,Z,c,TCOL[bt()],'')])}});
+  bases.forEach((o,i)=>{if(o){const ld=nolead&&pX(o)!=='flash'?NOLEAD_VIS:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,(!V&&G.bsa&&G.bsa.flash&&pX(o)==='flash'?aura(X,Z,c):'')+fig(X,Z,c,TCOL[bt()],'')])}});
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
   return s+batterFig();
 }
@@ -164,8 +168,12 @@ function sceneDef(df,t){
     for(const th of TH)if(th.self&&th.who===k&&t>th.ts){const f=(t-th.ts)/Math.max(.1,th.va-th.ts);p=mv(th.from,BASES[th.b%4],f);if(f<1)run=t*Math.PI*1.5}
     figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],fName(k,pt()),k===fd.who?' class="chase"':'',run,wind)])}
   if(pl)for(const x of pl.rs){
-    const ld=x.lead||0,rn=x.run||RUN,tot=BG*rn*(x.fin-x.cur)-ld*rn,dd=ld+Math.max(0,Math.min(tot,t-x.st))/rn,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;
-    let p=lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f);const arr=x.st+tot,out=x.out&&t>=Math.max(arr,x.outT-.45);
+    const ld=x.lead||0,rn=x.run||RUN,tot=BG*rn*(x.fin-x.cur)-ld*rn,at=tt=>{const dd=ld+Math.max(0,Math.min(tot,tt-x.st))/rn,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;return lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f)};
+    let p=at(t);const arr=x.st+tot,out=x.out&&t>=Math.max(arr,x.outT-.45);
+    // 번개처럼: 플래시 둘레 오라, 달리는 동안 뒤로 노란 잔상
+    const isF=pX(x.k)==='flash'&&(x.dash||G.bsa&&G.bsa.flash)&&!x.bat;
+    if(x.dash&&t>x.st&&t<arr+.3){const d=Math.max(.04,(arr-x.st)/9);for(let i=5;i>=1;i--){const q=at(t-d*i);if(t-d*i<x.st)continue;figs.push([p[1]-.005+i*.001,fig(q[0],q[1],c,['#ffd21a','#fff3a0'],'',` opacity="${(.42-i*.07).toFixed(2)}"`)])}}
+    if(isF&&!out&&!(x.fin>=4&&t>arr))figs.push([p[1]-.009,aura(p[0],p[1],c,t)]);
     // 홈인한 주자: 덕아웃(3루 쪽 뒤) 방향으로 걸어 나가며 사라짐
     if(x.fin>=4&&!x.out&&t>arr){const g=(t-arr)/1.1;if(g>=1)continue;const H=wp(BASES[0]),D=wp(BASES[3]);p=[H[0]+(D[0]-H[0])*.22*g,H[1]+(D[1]-H[1])*.22*g-.25*g];
       figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],'',` opacity="${(1-g).toFixed(2)}"`,t*Math.PI*1.2)]);continue}

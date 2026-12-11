@@ -30,7 +30,7 @@ function defend(d,tk,fly,hard){
 // 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
 const BAT_MAX=2;
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2; // 하드 히트 줍는 시간, 민첩(헤르메스) 주루, 강견(하인리히) 송구 +2
+const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3; // 번개처럼 질주 시간 배율, 하드 히트 줍는 시간, 민첩(헤르메스) 주루, 강견(하인리히) 송구 +2
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
@@ -86,7 +86,7 @@ function runPlay(fd,caught){
   // 번개처럼(플래시 필살기): 타구가 바로 잡히지 않으면(땅볼 아웃·야수 선택 포함) 플래시와 그 앞 주자는 홈까지
   // (포스 아웃으로 3아웃이면 득점은 applyCall에서 취소됨)
   let flash=null;
-  if(!caught&&G.bsa&&G.bsa.flash){const f=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='flash');if(f){flash=f.k;for(const x of rs)if(!x.bat&&x.cur>=f.cur&&!x.out&&x.fin<4){x.fin=4;x.dash=1}}}
+  if(!caught&&G.bsa&&G.bsa.flash){const f=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='flash');if(f){flash=f.k;for(const x of rs)if(!x.bat&&x.cur>=f.cur&&!x.out&&x.fin<4){x.fin=4;x.dash=1;x.run*=DASH_K}}}
   for(const x of rs)x.arr=ARR(x,x.fin);
   return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
 }
