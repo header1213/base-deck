@@ -45,3 +45,4 @@ html[data-theme=dark] .lrow.on{background:var(--pan2)}html[data-theme=dark] .lno
 html[data-theme=dark] .qbox .danger{background:#d6453a;border-color:#9e2a21;box-shadow:0 3px 0 #9e2a21;color:#fff}
 html[data-theme=dark] .topinfo .hud .mid>*{background:rgba(21,34,58,.95)}
 html[data-theme=dark] .topinfo .battag{border-left-color:var(--acc);background:rgba(21,34,58,.62);text-shadow:0 0 6px rgba(0,0,0,.8)}html[data-theme=dark] .topinfo .battag b{color:var(--acc)}html[data-theme=dark] .lulist em{color:#1b1600}
+html[data-theme=dark] .visbox button{background:rgba(21,34,58,.95);color:#fff}

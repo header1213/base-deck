@@ -86,7 +86,7 @@ function renderBat(){
 const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=x==='flash'?G.bases.find(b=>pX(b)==='flash'):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/${DOM_WIN}`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};
 // ── 아래 조작줄: 꼭 필요한 말만
 const infoBtn='<button class="infobtn" data-act="info">정보</button>';
-function renderAct(){let mo='',sp='';
+function renderAct(){let mo='',sp='',vis='';
   let h='';
   const waitP=G.mode==='online'&&!G.over&&((G.phase==='pitch'&&!human(pt()))||(G.phase==='bat'&&!human(bt())));
   if(waitP){
@@ -103,7 +103,9 @@ function renderAct(){let mo='',sp='';
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
 `;
       if(G.mo[pt()]>=MO_MAX)sp=`<span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
-      h+=`      <div class="row1">${G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':''}<span style="flex:1"></span>${infoBtn}</div>`;
+      const vb=G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':'';
+      // 가로 화면은 마운드 방문을 무대 아래 여백에 띄워 오른쪽 패널(손패) 자리를 확보
+      if(LAND.matches)vis=vb;else h+=`      <div class="row1">${vb}<span style="flex:1"></span>${infoBtn}</div>`;
     }
   }else if(G.phase==='bat'){
     const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c,pd=G.pend;
@@ -120,6 +122,7 @@ function renderAct(){let mo='',sp='';
   $('act').innerHTML=h;
   // 필살기 버튼은 무대 위에 띄운다(조작줄 높이가 늘어 무대가 작아지지 않게)
   const sb=$('spbox');sb.innerHTML=sp;sb.hidden=!sp;
+  const vx=$('visbox');vx.innerHTML=vis;vx.hidden=!vis;
   const ov=$('misov');ov.innerHTML=mo;ov.hidden=!mo;
 }
 // ── 정보: 넓은 화면은 좌우에, 좁은 화면은 아래에서 올라오는 창으로

@@ -17,12 +17,13 @@
   .stage .grid{top:32%!important}
   .topinfo .hud *,.topinfo .tag{white-space:nowrap}
   .panel{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
-  .ptop{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;gap:6px;padding:8px 10px 0;overflow:hidden;--k:.8}
+  .ptop{flex:1 1 auto;min-height:172px;display:flex!important;flex-direction:column;gap:6px;padding:8px 10px 0;overflow:hidden;--k:.8}
   .ptop .mistag,.ptop .battag{position:static!important;transform:none!important;max-width:none!important;align-self:stretch;font-size:12px!important;line-height:1.35;opacity:1;color:var(--ink);background:var(--pan);text-shadow:none;border:1px solid var(--line);border-left:4px solid var(--kia);padding:5px 10px;border-radius:8px;pointer-events:auto}
   .ptop .mistag b{color:var(--kia)}.ptop .battag{border-left-color:var(--acc);cursor:pointer}.ptop .battag b{color:var(--acc)}
   .ptop .hand{position:relative;margin-top:auto;height:132px;flex:none;left:auto;right:auto;bottom:auto}
   .ptop .hc{width:24%;margin-left:-12%;bottom:2px}
-  .panel .act{flex:none;width:auto;height:auto;min-height:0;overflow:visible;padding:6px 10px 8px;gap:4px}
+  .ptop .mistag,.ptop .battag{flex:0 1 auto;min-height:0;overflow:hidden}
+  .panel .act{flex:0 1 auto;min-height:0;overflow:hidden;width:auto;height:auto;padding:6px 10px 8px;gap:4px}
   .panel .act .hint{font-size:12px}
   .sheet{position:static!important;display:flex!important;order:-1;flex:0 0 clamp(200px,28vw,290px);background:none!important;align-items:stretch;z-index:auto}
   .sheetin{width:100%;height:100%!important;border-radius:0;border-width:0 1px 0 0;padding-bottom:0}
