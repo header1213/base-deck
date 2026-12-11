@@ -65,8 +65,8 @@ $('grid').addEventListener('click',e=>{
      if(swOk(k,r,G.sel.c))c=G.sel.c;else if(swOk(k,G.sel.r,c))r=G.sel.r;else return}
    if(r!==G.sel.r||c!==G.sel.c){G.sel.r=r;G.sel.c=c;renderGrid();renderAct()}};
  const stageEl=$('stage');
- // 가로 화면에서는 오른쪽 패널의 빈 곳을 밀어도 공·카드 위치를 옮김(탭으로 던지지는 않음)
- const down=(el,pad)=>e=>{if(!canDrag()||e.target.closest('button,.hand,.hud,.legend,.battag,.sheet'))return;if(pad&&!LAND.matches)return;
+ // 가로 화면에서는 오른쪽 패널의 빈 곳(카드 사이 여백 포함)을 밀면 위치 조정, 짧게 탭하면 스윙·투구
+ const down=(el,pad)=>e=>{if(!canDrag()||e.target.closest('button,.hc,.hud,.legend,.battag,.sheet'))return;if(pad&&!LAND.matches)return;
    const cell=gridEl.firstElementChild.getBoundingClientRect();const[r0,c0]=cur();drag={x:e.clientX,y:e.clientY,r:r0,c:c0,w:cell.width+2,id:e.pointerId,pad};
    drag.t0=performance.now();drag.moved=false;el.setPointerCapture(e.pointerId);gridEl.classList.add('dragging')};
  stageEl.addEventListener('pointerdown',down(stageEl,false));
@@ -103,7 +103,7 @@ $('grid').addEventListener('click',e=>{
  document.addEventListener('keydown',e=>{if(!canDrag())return;const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!d)return;e.preventDefault();const[r0,c0]=cur();moveTo(r0+d[0],c0+d[1])});
 }
 // 무대 크기 비율(--k)
-{const st=$('stage'),fit=()=>{const w=st.clientWidth;if(w)st.style.setProperty('--k',Math.max(.5,Math.min(1.35,w/390)).toFixed(3))};new ResizeObserver(fit).observe(st);fit()}
+{const st=$('stage'),fit=()=>{const w=st.clientWidth;if(w)st.style.setProperty('--k',Math.max(.5,Math.min(1.35,w/(LAND.matches?345:390))).toFixed(3))};new ResizeObserver(fit).observe(st);fit()}
 // 손패 카드에 포커스가 가면 브라우저가 무대를 스크롤해 화면이 밀리는 것을 막음
 $('stage').addEventListener('scroll',e=>{e.currentTarget.scrollTop=0;e.currentTarget.scrollLeft=0});
 const help=$('helpBtn'),leg=$('legend');

@@ -12,14 +12,15 @@
 @media(orientation:landscape) and (max-height:520px){
   .game{gap:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .center{flex-direction:row;width:auto;flex:1 1 auto;min-width:0}
-  .stagewrap{flex:none;width:74dvh;height:100%}
-  .stage{width:min(100cqw,74cqh)!important;height:100cqh!important;border-radius:0!important}
-  .stage .grid{top:29%!important}
+  .stagewrap{flex:none;width:80dvh;height:100%}
+  .stage{width:min(100cqw,80cqh)!important;height:100cqh!important;border-radius:0!important}
+  .stage .grid{top:32%!important}
+  .topinfo .hud *,.topinfo .tag{white-space:nowrap}
   .panel{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
   .ptop{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;gap:6px;padding:8px 10px 0;overflow:hidden;--k:.8}
   .ptop .mistag,.ptop .battag{position:static!important;transform:none!important;max-width:none!important;align-self:stretch;font-size:12px!important;line-height:1.35;opacity:1;color:var(--ink);background:var(--pan);text-shadow:none;border:1px solid var(--line);border-left:4px solid var(--kia);padding:5px 10px;border-radius:8px;pointer-events:auto}
   .ptop .mistag b{color:var(--kia)}.ptop .battag{border-left-color:var(--acc);cursor:pointer}.ptop .battag b{color:var(--acc)}
-  .ptop .hand{position:relative;margin-top:auto;height:112px;flex:none;left:auto;right:auto;bottom:auto}
+  .ptop .hand{position:relative;margin-top:auto;height:132px;flex:none;left:auto;right:auto;bottom:auto}
   .ptop .hc{width:24%;margin-left:-12%;bottom:2px}
   .panel .act{flex:none;width:auto;height:auto;min-height:0;overflow:visible;padding:6px 10px 8px;gap:4px}
   .panel .act .hint{font-size:12px}
