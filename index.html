@@ -4,17 +4,51 @@
 <title>BaseDeck</title>
 <link rel="icon" href="assets/icon-1024.png"><link rel="apple-touch-icon" href="assets/icon-1024.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/fonts.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/base.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/ui.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/layout.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/home.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/effects.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/game.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.10-15">
-<link rel="stylesheet" href="css/scale.css?v=2026.12.10-15">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>/* 로딩 화면: 다른 CSS보다 먼저, 테마에 맞는 배경 */
+.boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#f2f5fa;transition:opacity .35s}
+html[data-theme=dark] .boot{background:#0c1524}
+.boot img{width:min(72vw,360px);height:auto}
+.boot .bar{width:min(60vw,240px);height:6px;border-radius:3px;background:rgba(7,76,161,.15);overflow:hidden}
+html[data-theme=dark] .boot .bar{background:rgba(245,197,24,.18)}
+.boot .bar i{display:block;height:100%;width:0;border-radius:3px;background:#074CA1;transition:width .25s ease-out}
+html[data-theme=dark] .boot .bar i{background:#f5c518}
+.boot.out{opacity:0;pointer-events:none}</style>
+<link rel="preload" href="assets/logo-sm.webp" as="image">
+<link rel="stylesheet" href="css/fonts.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/base.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/ui.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/layout.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/home.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/effects.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/game.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.11-1">
+<link rel="stylesheet" href="css/scale.css?v=2026.12.11-1">
 </head><body>
+<div class="boot" id="boot" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/logo-sm.webp" alt="BaseDeck"><div class="bar"><i id="bootbar"></i></div></div>
+<script>
+// 로딩 화면: 웹폰트 4개를 직접 받아(받은 바이트로 진행바) 등록하고, 페이지 전체가 준비되면 닫음. 늦어도 10초 뒤에는 닫음
+(function(){var el=document.getElementById('boot'),bar=document.getElementById('bootbar'),shut=0,fr=0,ld=0;
+ function show(){var v=Math.round((fr*.9+ld*.1)*100);bar.style.width=v+'%';el.setAttribute('aria-valuenow',v)}
+ function close(){if(shut)return;shut=1;fr=ld=1;show();setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},400)},200)}
+ var F=[['Isamanru','700','GongGothicBold'],['Isamanru','500','GongGothicMedium'],['GMarketSans','700','GmarketSansBold'],['GMarketSans','500','GmarketSansMedium']];
+ var got=F.map(function(){return 0}),tot=F.map(function(){return 640000});
+ function prog(){var g=0,t=0;for(var i=0;i<F.length;i++){g+=got[i];t+=tot[i]}fr=Math.min(1,g/t);show()}
+ function add(f,src){var ff=new FontFace(f[0],src,{weight:f[1],display:'swap'});document.fonts.add(ff);return ff.load()}
+ function one(f,i){var url='fonts/'+f[2]+'.woff';
+  // 받는 양을 보여줄 수 없는 환경(파일로 열기 등)이면 주소로 바로 등록
+  var plain=function(){return add(f,'url('+url+')').catch(function(){}).then(function(){got[i]=tot[i];prog()})};
+  if(!window.fetch||!window.ReadableStream||location.protocol==='file:')return plain();
+  return fetch(url).then(function(r){if(!r.ok||!r.body)throw 0;var n=+r.headers.get('content-length');if(n)tot[i]=n;prog();
+   var rd=r.body.getReader(),parts=[];
+   function pump(){return rd.read().then(function(x){if(x.done)return;parts.push(x.value);got[i]+=x.value.length;prog();return pump()})}
+   return pump().then(function(){tot[i]=got[i];prog();return new Blob(parts).arrayBuffer()})}).then(function(buf){return add(f,buf)}).catch(plain)}
+ var fonts=document.fonts&&window.FontFace?Promise.all(F.map(one)):Promise.resolve();
+ var loaded=new Promise(function(r){if(document.readyState==='complete')r();else addEventListener('load',function(){r()})}).then(function(){ld=1;show()});
+ Promise.all([fonts,loaded]).then(function(){return document.fonts&&document.fonts.ready}).then(close,close);
+ setTimeout(close,10000)})();
+</script>
 
 <main class="setup" id="setup"></main>
 
@@ -113,15 +147,15 @@
 <h3>판정표</h3><div class="scroll" id="rTab"></div>
 </div>
 <div class="curtain" id="curtain" role="dialog" aria-modal="true"></div>
-<script src="js/data.js?v=2026.12.10-15"></script>
-<script src="js/defense.js?v=2026.12.10-15"></script>
-<script src="js/rules.js?v=2026.12.10-15"></script>
-<script src="js/ai.js?v=2026.12.10-15"></script>
-<script src="js/actions.js?v=2026.12.10-15"></script>
-<script src="js/scene.js?v=2026.12.10-15"></script>
-<script src="js/ui-game.js?v=2026.12.10-15"></script>
-<script src="js/team.js?v=2026.12.10-15"></script>
-<script src="js/home.js?v=2026.12.10-15"></script>
-<script src="js/net.js?v=2026.12.10-15"></script>
-<script src="js/main.js?v=2026.12.10-15"></script>
+<script src="js/data.js?v=2026.12.11-1"></script>
+<script src="js/defense.js?v=2026.12.11-1"></script>
+<script src="js/rules.js?v=2026.12.11-1"></script>
+<script src="js/ai.js?v=2026.12.11-1"></script>
+<script src="js/actions.js?v=2026.12.11-1"></script>
+<script src="js/scene.js?v=2026.12.11-1"></script>
+<script src="js/ui-game.js?v=2026.12.11-1"></script>
+<script src="js/team.js?v=2026.12.11-1"></script>
+<script src="js/home.js?v=2026.12.11-1"></script>
+<script src="js/net.js?v=2026.12.11-1"></script>
+<script src="js/main.js?v=2026.12.11-1"></script>
 </body></html>

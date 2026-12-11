@@ -58,7 +58,7 @@ function aiBat(){
 function resolve(a){
   const P=PITCHES[G.pend.pk],{r,c}=G.pend,b=G.bs,z=inZ(r,c);
   const ck=b.hand.splice(a.ci,1)[0];b.disc.push(ck);
-  const pd=G.pend,R={s0:[...G.score],a,ck,pk:pd.pk,z,steps:[],psp:pd.sp,bsp:pd.eye?'eye':pd.full?'full':null,bspShown:pd.bspShown},firstPitch=!G.log.length;let call;
+  const pd=G.pend,R={s0:[...G.score],a,ck,pk:pd.pk,z,steps:[],psp:pd.sp,bsp:pd.eye?'eye':pd.full?'full':null,bspShown:pd.bspShown,pre:{outs:G.outs,score:[...G.score],bases:[...G.bases],balls:G.balls,strikes:G.strikes,nolead:G.nolead}},firstPitch=!G.log.length;let call;
   if(pd.sp){G.mo[pt()]=0;R.steps.push(`투수 필살기 · ${SP[pd.sp].n}: ${SP[pd.sp].d}`)}
   if(a.type==='take'){call=z?'S':'B';G.skip=z?1:0;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':'볼 존'}에 도착`);R.steps.push(z?'볼을 노렸지만 스트라이크 · 버린 카드는 채우지 못함 (다음 공에 안 뽑음)':'볼을 골라냄 · 버린 카드만큼 다음 공에 새로 뽑음');if(pd.full)R.steps.push('풀스윙을 준비했지만 기다려서 무효')}
   else{

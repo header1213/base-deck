@@ -77,11 +77,12 @@ function stadium(c,id='g'){
 }
 
 // 투구·타격 장면 (타자 시점)
-function sceneBat(){
-  const c=CAMS.bat;let s=stadium(c);const figs=[];
+// V: 그릴 상태(없으면 지금 상태). 타격 직후 연출 중에는 판정 전 주자 위치를 그린다
+function sceneBat(V){
+  const c=CAMS.bat,bases=V?V.bases:G.bases,nolead=V?V.nolead:G.nolead;let s=stadium(c);const figs=[];
   for(const k in FIELD){if(k==='C')continue;const[X,Z]=wp(FIELD[k][2]);figs.push([Z,fig(X,Z,c,TCOL[pt()],'')])}
   // 주자는 다음 베이스 쪽으로 리드(견제한 공에는 베이스에 붙어 있음)
-  G.bases.forEach((o,i)=>{if(o){const ld=G.nolead?0:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,fig(X+(ld?0:.12),Z-(ld?0:.12),c,TCOL[bt()],'')])}});
+  bases.forEach((o,i)=>{if(o){const ld=nolead?0:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,fig(X+(ld?0:.12),Z-(ld?0:.12),c,TCOL[bt()],'')])}});
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
   return s+batterFig();
 }

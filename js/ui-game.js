@@ -228,16 +228,17 @@ function impact(R,done){
 function renderGame(){
   const R=G.phase==='result'&&G.res;
   if(R&&!R.cutDone&&(R.psp||(R.bsp&&!R.bspShown))&&!reduced()){
-    R.cutDone=true;renderHud();$('resov').hidden=true;$('act').innerHTML='<p class="muted">…</p>';$('hand').hidden=true;$('grid').hidden=false;$('fieldsvg').innerHTML=sceneBat();renderGrid();
+    R.cutDone=true;HUDV=R.pre||null;renderHud();$('resov').hidden=true;$('act').innerHTML='<p class="muted">…</p>';$('hand').hidden=true;$('grid').hidden=false;$('fieldsvg').innerHTML=sceneBat(R.pre);renderGrid();
     const q=[];if(R.bsp&&!R.bspShown)q.push([bt(),R.bsp]);if(R.psp)q.push([pt(),R.psp]);
     const go=()=>{const x=q.shift();if(!x){if(G&&G.res===R)renderGame();return}cutin(x[0],SP[x[1]].n,SP[x[1]].d,go)};
     return go();
   }
   if(R&&!R.fxDone&&(R.call==='X'||R.call==='F')&&!reduced()){
-    R.fxDone=true;renderHud();$('resov').hidden=true;$('act').innerHTML='<p class="muted">…</p>';$('hand').hidden=true;$('grid').hidden=false;$('fieldsvg').innerHTML=sceneBat();renderGrid();
+    R.fxDone=true;HUDV=R.pre||null;renderHud();$('resov').hidden=true;$('act').innerHTML='<p class="muted">…</p>';$('hand').hidden=true;$('grid').hidden=false;$('fieldsvg').innerHTML=sceneBat(R.pre);renderGrid();
     return impact(R,()=>{if(G&&G.res===R){R.cut=true;renderGame()}});
   }
-  renderHud();renderOverlay();renderAct();
+  // 연출이 끝나면 HUD는 실제 상태로(수비 연출은 playField가 다시 정함)
+  HUDV=null;renderHud();renderOverlay();renderAct();
   const def=G.phase==='result'&&G.res.def;
   $('stage').classList.toggle('def',!!def);$('stage').classList.toggle('bat',G.phase==='bat'&&human(bt()));$('grid').hidden=!!def||G.over;$('sta').hidden=!!def||G.over;$('hand').hidden=!(G.phase==='pitch'||G.phase==='bat');
   cancelAnimationFrame(animT);playField.stop&&playField.stop();

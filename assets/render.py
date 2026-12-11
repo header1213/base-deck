@@ -16,3 +16,5 @@ H=W.height;S=S.resize((round(S.width*H*1.02/S.height),round(H*1.02)),Image.LANCZ
 gap=60;pad=30;out=Image.new('RGBA',(pad*2+S.width+gap+W.width,pad*2+max(S.height,W.height)),(0,0,0,0))
 out.paste(S,(pad,pad+(out.height-2*pad-S.height)//2),S);out.paste(W,(pad+S.width+gap,pad+(out.height-2*pad-W.height)//2),W)
 out.save(A+'logo.png');print(out.size)
+# 로딩 화면용 작은 로고(600px, webp)
+out.resize((600,round(600*out.height/out.width)),Image.LANCZOS).save(A+'logo-sm.webp',quality=88,method=6)
