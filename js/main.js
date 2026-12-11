@@ -1,6 +1,6 @@
 // 렌더 진입점·전역 이벤트·제스처·초기화
 // iOS Safari 등 touch-action을 무시하는 경우 대비: 경기 중 스크롤 영역 밖 터치 이동은 막음
-document.addEventListener('touchmove',e=>{if(G?!e.target.closest('.sheetbody,.side'):!e.target.closest('.tabbody:not(.t-play),.hbox'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(G?!e.target.closest('.sheetbody,.sheethd,.side'):!e.target.closest('.tabbody:not(.t-play),.hbox'))e.preventDefault()},{passive:false});
 // 홈 화면: 옆에 붙은 탭 화면을 손가락으로 끌어오듯 전환(가로 스크롤 영역·창이 열린 동안은 제외)
 {let sw=null;const trk=()=>$('setup').querySelector('.tabtrack');
   document.addEventListener('touchstart',e=>{sw=null;if(G||e.touches.length!==1||SET.modal||SET.step==='wait')return;const t=e.target;if(!t.closest('.tabview')||t.closest('.hmodal,.strip,.scroll,input,textarea,select'))return;const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:performance.now(),ax:null,dx:0,w:$('setup').querySelector('.tabview').clientWidth,i:tabIx(SET.tab||'play')}},{passive:true});
@@ -72,7 +72,8 @@ $('grid').addEventListener('click',e=>{
  stageEl.addEventListener('pointerdown',down(stageEl,false));
  const padEl=$('panel');padEl.addEventListener('pointerdown',down(padEl,true));
  padEl.addEventListener('pointermove',e=>{if(!drag||!drag.pad||e.pointerId!==drag.id)return;e.preventDefault();if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;moveTo(drag.r+Math.round((e.clientY-drag.y)/drag.w),drag.c+Math.round((e.clientX-drag.x)/drag.w))});
- const padUp=e=>{if(drag&&drag.pad&&e.pointerId===drag.id){drag=null;gridEl.classList.remove('dragging')}};padEl.addEventListener('pointerup',padUp);padEl.addEventListener('pointercancel',padUp);
+ // 오른쪽 패널도 밀지 않고 짧게 탭하면 투구·스윙
+ const padUp=e=>{if(drag&&drag.pad&&e.pointerId===drag.id){const tap=!drag.moved&&performance.now()-drag.t0<500&&e.type==='pointerup';drag=null;gridEl.classList.remove('dragging');if(tap&&canDrag())fire()}};padEl.addEventListener('pointerup',padUp);padEl.addEventListener('pointercancel',padUp);
  stageEl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;
    moveTo(drag.r+Math.round((e.clientY-drag.y)/drag.w),drag.c+Math.round((e.clientX-drag.x)/drag.w))});
@@ -85,8 +86,10 @@ $('grid').addEventListener('click',e=>{
  handEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.hc');if(!b||!G)return;const bat=G.phase==='bat'&&human(bt()),pk=G.phase==='pitch'&&human(pt())&&canPick();if(!bat&&!pk)return;
    cd={b,bat,ci:+b.dataset.v,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,thr:stageEl.getBoundingClientRect().height*.2};b.setPointerCapture(e.pointerId)});
  handEl.addEventListener('pointermove',e=>{if(!cd||e.pointerId!==cd.id)return;const dx=e.clientX-cd.x,dy=e.clientY-cd.y;
-   if(!cd.moved&&Math.hypot(dx,dy)>10){cd.moved=true;cd.b.classList.add('drag');if(!$('droptip'))stageEl.insertAdjacentHTML('beforeend',`<div class="droptip" id="droptip">여기까지 던지면 ${cd.bat?'기다리기':'견제'}</div>`)}
-   if(cd.moved){e.preventDefault();cd.b.style.translate=`${dx}px ${dy}px`;handEl.classList.toggle('drop',dy<-cd.thr)}});
+   // 카드를 집으면 연한 안내가 뜨고, 버려지는 높이에 가까울수록 진해짐. 넘으면 '카드를 버려서 기다리기(견제)'
+   if(!cd.moved&&Math.hypot(dx,dy)>10){cd.moved=true;cd.b.classList.add('drag');if(!$('droptip'))(LAND.matches?$('ptop'):stageEl).insertAdjacentHTML('beforeend','<div class="droptip" id="droptip"></div>')}
+   if(cd.moved){e.preventDefault();cd.b.style.translate=`${dx}px ${dy}px`;const go=dy<-cd.thr,p=Math.max(0,Math.min(1,-dy/cd.thr)),v=cd.bat?'기다리기':'견제',tip=$('droptip');handEl.classList.toggle('drop',go);
+     if(tip){tip.classList.toggle('go',go);tip.style.opacity=go?1:(.3+.55*p).toFixed(2);tip.textContent=go?`카드를 버려서 ${v}`:`위로 더 던지면 카드를 버리고 ${v}`}}});
  const cup=e=>{if(!cd||e.pointerId!==cd.id)return;const c=cd;cd=null;const dy=e.clientY-c.y;const tip=$('droptip');if(tip)tip.remove();handEl.classList.remove('drop');
    if(!c.moved)return;eatClick=true;setTimeout(()=>eatClick=false,0);
    if(e.type==='pointerup'&&dy<-c.thr&&G&&c.bat&&G.phase==='bat')act({t:'take',ci:c.ci});else if(e.type==='pointerup'&&dy<-c.thr&&!c.bat&&canPick())act({t:'pick',i:c.ci});else{c.b.classList.remove('drag');c.b.style.translate=''}};

@@ -132,8 +132,10 @@ function renderInfo(){
   $('sideR').innerHTML=`<h3>${TEAM[bt()]} 타자 덱</h3>${deckBox()}<h3>이번 타석 투구</h3>${logBox()}`;
   if(LAND.matches&&!UI.sheet)UI.sheet='lu'; // 가로 화면은 정보 창을 늘 펼침
   const sh=$('sheet');sh.hidden=!UI.sheet;if(!UI.sheet)return;
-  $('sheetTabs').innerHTML=Object.entries(INFO).map(([k,[n]])=>`<button class="${UI.sheet===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join('');
-  $('sheetBody').innerHTML=INFO[UI.sheet][1]();
+  // 내용이 같으면 다시 그리지 않음(누르는 도중 버튼이 바뀌어 탭이 씹히지 않게)
+  const set=(id,h)=>{const el=$(id);if(el._h!==h){el._h=h;el.innerHTML=h}};
+  set('sheetTabs',Object.entries(INFO).map(([k,[n]])=>`<button class="${UI.sheet===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join(''));
+  set('sheetBody',INFO[UI.sheet][1]());
 }
 function renderOverlay(){
   let t='',sub='';
@@ -144,9 +146,9 @@ function renderOverlay(){
 }
 
 // ── 정보 서랍
-// 라인업: 공격·수비 팀 타순과 수비 위치, 선수마다 특성·필살기. 지금 타자는 강조
+// 라인업: 지금 타자(수비 팀은 다음 타자)부터 차례로. 공격·수비 팀 타순과 수비 위치, 선수마다 특성·필살기. 지금 타자는 강조
 function luBox(){
-  const one=t=>{const cur=t===bt()?G.li[t]%9:-1;return`<h4 class="luh"><i style="background:${TCOL[t][0]}"></i>${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}</h4><ol class="lulist">${G.lu[t].map((k,i)=>{const P=PLAYERS[k];return`<li class="${i===cur?'now':''}"><span class="no">${i+1}</span><span class="ps">${G.lpos[t][i]}</span><div>${P?`<b>${P.n}</b> <small>${P.bat}타</small>${i===cur?' <em>타석</em>':''}<p><b>[${P.tr}]</b> ${P.td}</p><p class="lsp"><b>필살기 [${P.sp}]</b> ${P.sd}</p>`:'<span class="muted">비어 있음</span>'}</div></li>`}).join('')}</ol>`};
+  const one=t=>{const cur=t===bt()?G.li[t]%9:-1;return`<h4 class="luh"><i style="background:${TCOL[t][0]}"></i>${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}</h4><ol class="lulist">${Array.from({length:9},(_,j)=>(G.li[t]+j)%9).map(i=>{const k=G.lu[t][i],P=PLAYERS[k];return`<li class="${i===cur?'now':''}"><span class="no">${i+1}</span><span class="ps">${G.lpos[t][i]}</span><div>${P?`<b>${P.n}</b> <small>${P.bat}타</small>${i===cur?' <em>타석</em>':''}<p><b>[${P.tr}]</b> ${P.td}</p><p class="lsp"><b>필살기 [${P.sp}]</b> ${P.sd}</p>`:'<span class="muted">비어 있음</span>'}</div></li>`}).join('')}</ol>`};
   return one(bt())+one(pt());
 }
 function deckBox(){
