@@ -68,7 +68,7 @@ function resolve(a){
   else if(nx.hermes){
     // 기습 번트: 공이 가장 바깥 줄(맨 위·아래 줄, 맨 왼쪽·오른쪽 줄)이면 실패
     if(r===0||r===N-1||c===0||c===N-1){call='S';G.skip=1;S('기습 번트','공이 가장 바깥 줄 → 번트 실패, 스트라이크')}
-    else{call='X';R.inplay={bunt:1};R.tr='G';S('기습 번트','성공 → 타자 한 베이스 출루, 주자도 한 베이스씩')}
+    else{call='X';R.inplay={bunt:1};R.tr='G';S('기습 번트','성공 → 모든 주자가 한 베이스 출루')}
   }
   else{
     const cv=cover(ck,a.r,a.c,r,c), tn=tunnel(G.pend);
