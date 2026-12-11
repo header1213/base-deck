@@ -12,16 +12,17 @@ function poly(pts,c,attr){return`<polygon points="${pts.map(p=>pp(P3(p[0],p[1],p
 function fig(X,Z,c,col,lab,extra='',run=null,wind=null){
   const[x,y,s]=P3(X,Z,0,c),k=s*.55;
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*10)} ${f1(x)} ${f1(y)})"`;
-  // 송구 준비: 통~통 두 번 가볍게 뛰며 내딛기
+  // 송구 준비(wind 0→1): 통~통 두 번 가볍게 뛰며 내딛고, 머리 위 막대가 차오름
   else if(wind!=null&&wind<1)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(wind*Math.PI*2))*k*.1)})"`;
   return`<g${extra}><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".35"/>
   <rect x="${f1(x-k*.12)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" rx="${f1(k*.04)}" fill="#e8ebef"/>
   <rect x="${f1(x+k*.02)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" rx="${f1(k*.04)}" fill="#d5d9de"/>
   <rect x="${f1(x-k*.24)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.3)}" rx="${f1(k*.04)}" fill="${col[0]}"/>
-  ${wind==null?`<rect x="${f1(x+k*.16)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.3)}" rx="${f1(k*.04)}" fill="${col[0]}"/>`:`<g transform="rotate(${f1(-40-130*wind)} ${f1(x+k*.2)} ${f1(y-k*.76)})"><rect x="${f1(x+k*.16)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.34)}" rx="${f1(k*.04)}" fill="${col[0]}"/><circle cx="${f1(x+k*.2)}" cy="${f1(y-k*.42)}" r="${f1(k*.07)}" fill="#fff" stroke="#c33" stroke-width="${f1(k*.015)}"/></g>`}
+  <rect x="${f1(x+k*.16)}" y="${f1(y-k*.78)}" width="${f1(k*.08)}" height="${f1(k*.3)}" rx="${f1(k*.04)}" fill="${col[0]}"/>
   <rect x="${f1(x-k*.17)}" y="${f1(y-k*.82)}" width="${f1(k*.34)}" height="${f1(k*.42)}" rx="${f1(k*.09)}" fill="${col[0]}"/>
   <circle cx="${f1(x)}" cy="${f1(y-k*.94)}" r="${f1(k*.11)}" fill="#e3b98f"/>
   <path d="M${f1(x-k*.12)},${f1(y-k*.95)}a${f1(k*.12)},${f1(k*.12)} 0 0 1 ${f1(k*.24)},0h${f1(k*.06)}z" fill="${col[1]}"/>
+  ${wind!=null?(()=>{const w=Math.max(16,k*.7),h=Math.max(4,k*.1),bx=x-w/2,by=y-k*1.22-h;return`<rect x="${f1(bx-1)}" y="${f1(by-1)}" width="${f1(w+2)}" height="${f1(h+2)}" rx="${f1(h/2+1)}" fill="#0d1626" opacity=".75"/><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w*Math.min(1,wind))}" height="${f1(h)}" rx="${f1(h/2)}" fill="${wind>=1?'#7fe39a':'#ffe680'}"/>`})():''}
   ${lab?`<text x="${f1(x)}" y="${f1(y+k*.32+7)}" text-anchor="middle" font-size="${f1(Math.max(9,k*.28))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`:''}</g>`;
 }
 
@@ -115,7 +116,6 @@ function scenePick(fx,t){
   const side=w=>[w[0]+(w[0]>wp(BASES[0])[0]-.1?.14:-.14),w[1]+.1];
   for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]),wind=null,run=null;
     if(k===cov){const f=Math.min(1,t/.8);p=lerp(wp(FIELD[k][2]),side(wp(B)),f);if(f<1)run=t*Math.PI*1.5+1}
-    if(k==='P'&&t<t0+.15)wind=Math.min(1,t/t0);
     figs.push([p[1],fig(p[0],p[1],c,fc,FIELD[k][1],'',run,wind)])}
   // 주자: 견제받은 주자는 리드에서 베이스로 돌아옴, 다른 주자는 제자리
   fx.b0.forEach((o,i)=>{if(!o)return;const bb=i+1,L=lerp(wp(BASES[bb]),wp(BASES[(bb+1)%4]),LEAD/BG);
