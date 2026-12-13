@@ -33,6 +33,11 @@ const my=()=>{const P=myP(),T=myBt();return{name:`${P.name} · ${T.name}`,hand:P
 const pOk=d=>!!d&&Array.isArray(d.pit)&&d.pit.every(k=>PITCHES[k])&&pdOk(d.pit,d.pdeck);
 const bOk=d=>!!d&&!!d.deck&&Object.keys(d.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&d.deck[k]>=1&&d.deck[k]<=MAX_COPY)&&deckN(d.deck)===DECK_N&&deckC(d.deck)<=DECK_COST;
 const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}catch(e){}};
+// 타순·수비 위치 바꾸기(끌어다 놓기·두 칸 차례로 누르기). ord: 타순 i↔j(수비 위치도 선수를 따라감), pos: 두 위치의 선수 맞바꿈
+function luSwap(g,a,b){const T=myBt(),lu=[...lineupOf(T)],lp=[...posOf(T)];
+  if(g==='ord'){const i=+a,j=+b;[lu[i],lu[j]]=[lu[j],lu[i]];[lp[i],lp[j]]=[lp[j],lp[i]]}
+  else{const i=lp.indexOf(a),j=lp.indexOf(b);if(i<0||j<0)return;lp[i]=b;lp[j]=a}
+  T.lineup=lu;T.pos=lp;SET.lmsg='';saveMy();render()}
 const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
 const deckSlots=(act,kd)=>{const L=decks()[kd],cur=kd==='p'?decks().pcur:decks().bcur,ok=kd==='p'?pOk:bOk;return`<div class="slots">${L.map((d,i)=>`<button class="${cur===i?'on':''}${ok(d)?'':' inc'}" data-act="${act}" data-v="${i}" aria-label="${esc(d.name)}${ok(d)?'':' (미완성)'}">${i+1}</button>`).join('')}</div>`};
 const cellsOf=k=>{const s=CARDS[k].p.join('');return{d:[...s].filter(x=>x==='D').length,l:[...s].filter(x=>x==='L').length}};
@@ -81,11 +86,16 @@ function deckTab(){
   }
   const bv=SET.bv||'cards',sub=`<div class="seg3"><button class="${bv==='cards'?'on':''}" data-act="bv" data-v="cards">스윙 카드</button><button class="${bv==='order'?'on':''}" data-act="bv" data-v="order">타순 1~9번</button></div>`;
   if(bv==='order'){
-    const lu=lineupOf(B),lp=posOf(B),sel=SET.lsel==null?null:SET.lsel,used=new Set(lu.filter(Boolean));
-    return sw+sub+`<section class="lineup">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<button class="lrow${sel===i?' on':''}" data-act="lsel" data-v="${i}"><span class="lno">${i+1}</span><span class="lpos">${lp[i]}</span>${P?`<span class="lnm"><b>${P.n}</b><small>${P.bat}타 · ${P.tr}</small></span>`:'<span class="lnm muted">비어 있음</span>'}</button>`}).join('')}</section>
-    ${sel!=null?`<div class="posbar"><span>${sel+1}번 수비 위치</span>${POS.map(p=>`<button class="${lp[sel]===p?'on':''}" data-act="lpos" data-v="${p}" title="${POSN[p]}">${p}</button>`).join('')}</div>`:''}
-    <p class="muted lhint">${sel==null?'타순을 누르면 그 칸의 수비 위치와 선수를 바꿀 수 있어요.':`${sel+1}번: 위에서 수비 위치(이미 쓰인 위치면 서로 바뀜), 아래에서 선수를 고르세요.`}</p>
-    <div class="ppool">${Object.entries(PLAYERS).map(([k,P])=>`<button class="pcard${used.has(k)?' used':''}" data-act="lput" data-v="${k}"${sel==null?' disabled':''}><span class="pp"><b>${P.n}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]}`:''}</small></span><span class="tr"><b>${P.tr}</b> ${P.td}</span><span class="spn"><b>필살기 · ${P.sp}</b> ${P.sd}</span></button>`).join('')}</div>
+    const lu=lineupOf(B),lp=posOf(B),used=new Set(lu.filter(Boolean)),gs=SET.gsel||null,emp=lu.filter(k=>!k).length;
+    // 수비 위치 격자: 가운데는 투수 자리, 지명타자는 아래 줄
+    const cell=p=>{if(!p)return'<div class="fgc mound" aria-hidden="true"></div>';const i=lp.indexOf(p),k=lu[i],P=k&&PLAYERS[k];
+      return`<button class="fgc${p==='DH'?' dh':''}${gs===p?' on':''}${P?'':' emp'}" data-act="gsel" data-v="${p}" data-drag="pos" data-dv="${p}" aria-label="${POSN[p]} ${P?P.n:'비어 있음'}"><span class="fp">${p}</span><b>${P?P.n:'비어 있음'}</b><small>${i+1}번</small></button>`};
+    return sw+sub+`<section class="lued">
+    <ol class="bord">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<li><span class="bno">${i+1}</span>${P?`<button class="bnm" data-act="lout" data-v="${i}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 ${P.n} 빼기"><b>${P.n}</b><small>${lp[i]}</small></button>`:`<span class="bnm emp" data-drag="ord" data-dv="${i}">비어 있음<small>${lp[i]}</small></span>`}</li>`}).join('')}</ol>
+    <div class="fgrid">${['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].map(cell).join('')}</div></section>
+    <p class="muted lhint">선수 목록에서 누르면 타순 빈칸에 들어가고, 타순의 선수를 누르면 빠져요. 타순은 끌어다 놓으면 서로 바뀌어요. 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.${emp?` <b class="red">빈 타순 ${emp}칸은 이름 없는 타자가 대신 나와요.</b>`:''}</p>
+    ${SET.lmsg?`<p class="toast">${SET.lmsg}</p>`:''}
+    <div class="ppool">${Object.entries(PLAYERS).map(([k,P])=>`<button class="pcard${used.has(k)?' used':''}" data-act="ladd" data-v="${k}"><span class="pp"><b>${P.n}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]} (누르면 빠짐)`:''}</small></span><span class="tr"><b>${P.tr}</b> ${P.td}</span><span class="spn"><b>필살기 · ${P.sp}</b> ${P.sd}</span></button>`).join('')}</div>
     <p class="muted">특성은 타석에 있는 동안 늘 적용돼요(리드오프·민첩은 주자일 때, 강견은 수비 위치에 있을 때). 필살기는 공격 중 기세가 가득 차면 타석의 타자(주자 플래시 포함)가 쓸 수 있어요.</p>`;
   }
   const n=deckN(B.deck),cst=deckC(B.deck),flt=SET.flt||'all',srt=SET.srt||'cost';
@@ -171,10 +181,12 @@ function setupAct(a,v,ev,el){
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
   else if(a==='phand'){P.hand=v;saveMy()}
-  else if(a==='bv'){SET.bv=v;SET.lsel=null}
-  else if(a==='lsel')SET.lsel=SET.lsel===+v?null:+v;
-  else if(a==='lput'&&SET.lsel!=null){const lu=[...lineupOf(T)],j=lu.indexOf(v),i=SET.lsel;if(j>=0)lu[j]=lu[i];lu[i]=v;T.lineup=lu;saveMy();SET.lsel=i}
-  else if(a==='lpos'&&SET.lsel!=null){const lp=[...posOf(T)],i=SET.lsel,j=lp.indexOf(v);if(j>=0)lp[j]=lp[i];lp[i]=v;T.pos=lp;saveMy()}
+  else if(a==='bv'){SET.bv=v;SET.gsel=null;SET.lmsg=''}
+  else if(a==='lout'){const lu=[...lineupOf(T)];lu[+v]=null;T.lineup=lu;saveMy();SET.lmsg=''}
+  else if(a==='ladd'){const lu=[...lineupOf(T)],j=lu.indexOf(v);SET.lmsg='';
+    if(j>=0)lu[j]=null;else{const i=lu.findIndex(k=>!k);if(i<0)SET.lmsg='타순이 가득 찼어요. 타순에서 선수를 먼저 빼 주세요.';else lu[i]=v}
+    T.lineup=lu;saveMy()}
+  else if(a==='gsel'){if(!SET.gsel||SET.gsel===v)SET.gsel=SET.gsel===v?null:v;else{luSwap('pos',SET.gsel,v);SET.gsel=null}}
   else if(a==='resetdeck'){if(confirm(`지금 선택된 투수 덱(${P.name})과 타자 덱(${T.name})을 기본값으로 되돌릴까요? 되돌릴 수 없어요.`)){const z=blank();Object.assign(P,pPart(z,P.name));Object.assign(T,bPart(z,T.name));saveMy()}}
   else if(a==='auto'){try{localStorage.setItem('sbb-auto',autoOn()?'0':'1')}catch(e){}}
   else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}

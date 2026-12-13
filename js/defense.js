@@ -86,7 +86,8 @@ function runPlay(fd,caught){
   // 번개처럼(플래시 필살기): 타구가 바로 잡히지 않으면(땅볼 아웃·야수 선택 포함) 플래시와 그 앞 주자는 홈까지
   // (포스 아웃으로 3아웃이면 득점은 applyCall에서 취소됨)
   let flash=null;
-  if(!caught&&G.bsa&&G.bsa.flash){const f=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='flash');if(f){flash=f.k;for(const x of rs)if(!x.bat&&x.cur>=f.cur&&!x.out&&x.fin<4){x.fin=4;x.dash=1;x.run*=DASH_K}}}
+  if(!caught&&G.bsa&&G.bsa.flash){const f=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='flash');if(f){flash=f.k;const Tb=first(1).at;// 낙구한 공이 1루에 닿을 수 있는 가장 이른 시각보다 먼저 홈에 들어오는 속도
+    for(const x of rs)if(!x.bat&&x.cur>=f.cur&&!x.out&&x.fin<4){x.fin=4;x.dash=1;x.run=Math.max(.02,Math.min(x.run*DASH_K,(Tb-.15-x.st)/(BG*(4-x.cur)-(x.lead||0))))}}}
   for(const x of rs)x.arr=ARR(x,x.fin);
   return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
 }

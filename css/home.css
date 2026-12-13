@@ -90,3 +90,19 @@ html:not(.ingame){scrollbar-width:none}html:not(.ingame)::-webkit-scrollbar{disp
   .rotate svg{width:64px;height:64px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:rot 2.4s ease-in-out infinite}
   .rotate b{font-size:19px}.rotate span{font-size:14px;color:var(--mut)}}
 @keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+/* 타순(왼쪽 1~9번)과 수비 위치 격자(오른쪽) */
+.lued{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;align-items:start}
+.bord{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.bord li{display:flex;align-items:stretch;gap:5px}
+.bno{flex:none;width:26px;display:grid;place-items:center;border-radius:8px;background:var(--acc);color:#fff;font-weight:700;font-size:13px}
+.bnm{flex:1;min-width:0;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px;text-align:left;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--pan);touch-action:none;-webkit-user-select:none;user-select:none}
+.bnm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bnm small{flex:none;font-size:11px;font-weight:700;color:var(--kia)}
+.bnm.emp{color:var(--mut);border-style:dashed;background:none}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.fgc{min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--pan);touch-action:none;-webkit-user-select:none;user-select:none;font-size:13px}
+.fgc .fp{font-size:11px;font-weight:700;color:var(--kia)}.fgc b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fgc small{font-size:11px;color:var(--mut)}
+.fgc.emp b{color:var(--mut);font-weight:400}.fgc.on{outline:3px solid var(--acc);outline-offset:-1px;background:#eef4fc}
+.fgc.dh{grid-column:1/-1;min-height:44px;flex-direction:row;gap:8px}
+.fgc.mound{background:repeating-linear-gradient(-45deg,var(--pan2) 0 6px,transparent 6px 12px);border-style:dashed}
+.dgsrc{opacity:.35}.dgover{outline:3px dashed var(--acc);outline-offset:-2px}
+.dghost{opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:scale(1.05)}

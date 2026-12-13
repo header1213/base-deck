@@ -1,9 +1,24 @@
 // 렌더 진입점·전역 이벤트·제스처·초기화
 // iOS Safari 등 touch-action을 무시하는 경우 대비: 경기 중 스크롤 영역 밖 터치 이동은 막음
 document.addEventListener('touchmove',e=>{if(G?!e.target.closest('.sheetbody,.sheethd,.side'):!e.target.closest('.tabbody:not(.t-play),.hbox'))e.preventDefault()},{passive:false});
+// 홈 화면 끌어다 놓기(타순·수비 위치): 같은 data-drag 묶음끼리 놓은 자리와 맞바꿈. 짧게 누르면 평소 버튼 동작
+{let dg=null;const clr=()=>document.querySelectorAll('.dgover').forEach(x=>x.classList.remove('dgover'));
+  const over=(e,g)=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.closest(`[data-drag="${g}"]`)};
+  document.addEventListener('pointerdown',e=>{if(G||dg||e.button>0)return;const el=e.target.closest('[data-drag]');if(!el)return;dg={el,g:el.dataset.drag,x:e.clientX,y:e.clientY,id:e.pointerId,on:false}});
+  document.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;
+    if(!dg.on){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<8)return;dg.on=true;const r=dg.el.getBoundingClientRect(),gh=dg.el.cloneNode(true);
+      gh.classList.add('dghost');gh.removeAttribute('data-drag');gh.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:99`;
+      document.body.append(gh);dg.gh=gh;dg.ox=dg.x-r.left;dg.oy=dg.y-r.top;dg.el.classList.add('dgsrc')}
+    e.preventDefault();dg.gh.style.left=e.clientX-dg.ox+'px';dg.gh.style.top=e.clientY-dg.oy+'px';
+    const tg=over(e,dg.g);clr();if(tg&&tg!==dg.el)tg.classList.add('dgover')});
+  const up=e=>{if(!dg||e.pointerId!==dg.id)return;const d=dg;dg=null;if(!d.on)return;d.gh.remove();d.el.classList.remove('dgsrc');clr();
+    // 끌고 난 직후 따라오는 click은 버튼 동작으로 치지 않음
+    const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',kill,true);setTimeout(()=>document.removeEventListener('click',kill,true),60);
+    const tg=e.type==='pointerup'&&over(e,d.g);if(tg&&tg!==d.el){SET.gsel=null;luSwap(d.g,d.el.dataset.dv,tg.dataset.dv)}};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 // 홈 화면: 옆에 붙은 탭 화면을 손가락으로 끌어오듯 전환(가로 스크롤 영역·창이 열린 동안은 제외)
 {let sw=null;const trk=()=>$('setup').querySelector('.tabtrack');
-  document.addEventListener('touchstart',e=>{sw=null;if(G||e.touches.length!==1||SET.modal||SET.step==='wait')return;const t=e.target;if(!t.closest('.tabview')||t.closest('.hmodal,.strip,.scroll,input,textarea,select'))return;const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:performance.now(),ax:null,dx:0,w:$('setup').querySelector('.tabview').clientWidth,i:tabIx(SET.tab||'play')}},{passive:true});
+  document.addEventListener('touchstart',e=>{sw=null;if(G||e.touches.length!==1||SET.modal||SET.step==='wait')return;const t=e.target;if(!t.closest('.tabview')||t.closest('.hmodal,.strip,.scroll,input,textarea,select,[data-drag]'))return;const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:performance.now(),ax:null,dx:0,w:$('setup').querySelector('.tabview').clientWidth,i:tabIx(SET.tab||'play')}},{passive:true});
   document.addEventListener('touchmove',e=>{if(!sw||G)return;const p=e.touches[0],dx=p.clientX-sw.x,dy=p.clientY-sw.y;
     if(!sw.ax){if(Math.hypot(dx,dy)<8)return;sw.ax=Math.abs(dx)>Math.abs(dy)?'x':'y'}
     if(sw.ax!=='x')return;e.preventDefault();
