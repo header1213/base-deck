@@ -107,9 +107,9 @@ html:not(.ingame){scrollbar-width:none}html:not(.ingame)::-webkit-scrollbar{disp
 .dgsrc{opacity:.35}.dgover{outline:3px dashed var(--acc);outline-offset:-2px}
 .dghost{opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:scale(1.05)}
 /* 역할군: 제트(파랑)·캐논(빨강)·드릴(노랑)·레이저(초록). 선수 카드 테두리와 이름 옆 꼬리표 */
-.cb-jet{--cc:#2f6fed}.cb-cannon{--cc:#e5484d}.cb-drill{--cc:#e0a100}.cb-laser{--cc:#16a35a}
+.cb-jet{--cc:#2f6fed}.cb-cannon{--cc:#e5484d}.cb-drill{--cc:#d49400}.cb-laser{--cc:#16a35a}
 .cls{display:inline-block;vertical-align:1px;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1.6;color:#fff;white-space:nowrap}
-.cls-jet{background:#2f6fed}.cls-cannon{background:#e5484d}.cls-drill{background:#e0a100;color:#2a1f00}.cls-laser{background:#16a35a}
+.cls-jet{background:#2f6fed}.cls-cannon{background:#e5484d}.cls-drill{background:#d49400;text-shadow:0 0 2px rgba(80,50,0,.7)}.cls-laser{background:#16a35a}
 .pcard[class*=cb-],.bnm[class*=cb-],.fgc[class*=cb-]{border:2px solid var(--cc)}
 .clsbox{display:grid;gap:6px;margin:6px 0 8px}.clsbox p{margin:0;padding:6px 10px;font-size:12px;line-height:1.45;border-left:4px solid var(--cc);background:var(--pan);border-radius:8px}
 .lulist li[class*=cb-]{border-left:4px solid var(--cc)}
