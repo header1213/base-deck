@@ -80,7 +80,7 @@ function renderMis(){
 function renderBat(){
   const el=$('battag'),P=G&&!G.over&&!(G.phase==='result'&&G.res&&G.res.def)&&PLAYERS[batKey()];
   if(!P){el.hidden=true;return}el.hidden=false;el.classList.toggle('open',!!UI.btx);
-  el.innerHTML=`<b>${P.n}</b> · 특성 <b>[${P.tr}]</b> ${P.td}<br>필살기 <b>[${P.sp}]</b> ${UI.btx?P.sd:'<span class="more">설명 ▾</span>'}`;
+  const C=CLS[P.c];el.innerHTML=`<b>${P.n}</b> ${clsTag(batKey())}${P.tr?` · 특성 ${trLine(P)}`:''}${UI.btx&&C?`<br><b>[${C.n}]</b> 타격: ${C.bat} 수비: ${C.def}`:''}<br>필살기 <b>[${P.sp}]</b> ${UI.btx?P.sd:'<span class="more">설명 ▾</span>'}`;
 }
 // 이번 타석에 켜진 타자 필살기 이름
 const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=x==='flash'?G.bases.find(b=>pX(b)==='flash'):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/${DOM_WIN}`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};
@@ -151,7 +151,7 @@ function renderOverlay(){
 // ── 정보 서랍
 // 라인업: 지금 타자(수비 팀은 다음 타자)부터 차례로. 공격·수비 팀 타순과 수비 위치, 선수마다 특성·필살기. 지금 타자는 강조
 function luBox(){
-  const one=t=>{const cur=t===bt()?G.li[t]%9:-1;return`<h4 class="luh"><i style="background:${TCOL[t][0]}"></i>${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}</h4><ol class="lulist">${Array.from({length:9},(_,j)=>(G.li[t]+j)%9).map(i=>{const k=G.lu[t][i],P=PLAYERS[k];return`<li class="${i===cur?'now':''}"><span class="no">${i+1}</span><span class="ps">${G.lpos[t][i]}</span><div>${P?`<b>${P.n}</b> <small>${P.bat}타</small>${i===cur?' <em>타석</em>':''}<p><b>[${P.tr}]</b> ${P.td}</p><p class="lsp"><b>필살기 [${P.sp}]</b> ${P.sd}</p>`:'<span class="muted">비어 있음</span>'}</div></li>`}).join('')}</ol>`};
+  const one=t=>{const cur=t===bt()?G.li[t]%9:-1;return`<h4 class="luh"><i style="background:${TCOL[t][0]}"></i>${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}</h4><ol class="lulist">${Array.from({length:9},(_,j)=>(G.li[t]+j)%9).map(i=>{const k=G.lu[t][i],P=PLAYERS[k];return`<li class="${i===cur?'now':''}${P?' cb-'+P.c:''}"><span class="no">${i+1}</span><span class="ps">${G.lpos[t][i]}</span><div>${P?`<b>${P.n}</b> ${clsTag(k)} <small>${P.bat}타</small>${i===cur?' <em>타석</em>':''}${P.tr?`<p>${trLine(P)}</p>`:''}<p class="lsp"><b>필살기 [${P.sp}]</b> ${P.sd}</p>`:'<span class="muted">비어 있음</span>'}</div></li>`}).join('')}</ol>`};
   return one(bt())+one(pt());
 }
 function deckBox(){

@@ -21,22 +21,30 @@ function defend(d,tk,fly,hard){
   // 땅볼은 내야를 틱당 GSPD칸으로 빠르게 지나가고(수비수 정면이 아니면 빠져나감), 외야에서는 틱당 1칸으로 느려짐
   const roll=t=>{const k=Math.max(0,t-tk);if(fly)return d+Math.min(k,FLY_ROLL);const inf=Math.max(0,Math.ceil((OF_START-d)/GSPD));return k<=inf?d+GSPD*k:d+GSPD*inf+(k-inf)};
   const at=t=>path[Math.min(FS,Math.max(0,Math.round(roll(t))))], land=path[d];
+  // 제트 수비수: 타구마다 JET_P 확률로 한 칸 더 멀리까지 닿음(조금 일찍 출발하는 셈)
+  const ext={};for(const k in FIELD)if(k!=='C'&&fcX(k)==='jet'&&rnd()<JET_P)ext[k]=1;
   for(let t=tk;t<40;t++){
     const pos=at(t);let who=null,bd=99;
-    for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT&&dd<bd){bd=dd;who=k}}
-    if(who){const c0=fly&&t===tk,caught=c0&&!hard,pick=c0&&hard?HARD_PICK:fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+pick+wall}}
+    for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT+(ext[k]||0)&&dd<bd){bd=dd;who=k}}
+    if(who){const c0=fly&&t===tk,caught=c0&&!hard,pick=c0&&hard?HARD_PICK:fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;const hold=holdOf(who,pick+wall);return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+hold,ext:ext[who]||0,tag:holdOf(who,TAG_HOLD)}}
   }
 }
 // 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
 const BAT_MAX=2;
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3; // 번개처럼 질주 시간 배율, 하드 히트 줍는 시간, 민첩(헤르메스) 주루, 강견(하인리히) 송구 +2
+const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5;
+// 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱)
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
-const runOf=k=>pX(k)==='hermes'?RUN_FAST:RUN;
-// 송구 속도: 수비 팀 타순에서 그 수비 위치를 맡은 선수가 강견이면 +2
-const thrOf=who=>{if(!G||!G.lu||!G.lpos)return THROW;const t=1-G.half,i=G.lpos[t].indexOf(who);return i>=0&&pX(G.lu[t][i])==='hein'?THROW+ARM_UP:THROW};
+const cX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].c:null; // 역할군
+// 수비 위치(FIELD 키)를 맡은 수비 팀 선수의 역할군. 투수·시뮬레이터는 없음
+const fcX=who=>{if(!G||!G.lu||!G.lpos)return null;const t=1-G.half,i=G.lpos[t].indexOf(who);return i>=0?cX(G.lu[t][i]):null};
+const runOf=k=>cX(k)==='jet'?RUN_FAST:RUN;
+// 송구 속도: 그 수비 위치의 선수가 캐논이면 +2
+const thrOf=who=>fcX(who)==='cannon'?THROW+ARM_UP:THROW;
+// 잡고 던지기까지 더 걸리는 시간: 레이저는 LASER_Q만큼 짧게(0 아래로는 안 내려감)
+const holdOf=(who,h)=>fcX(who)==='laser'?Math.max(0,h-LASER_Q):h;
 // 플래시(리드오프)는 견제 뒤에도 리드 유지
 const leadOf=k=>G.nolead&&pX(k)!=='flash'?0:LEAD;
 const CLOSE_SAFE=.3, CLOSE_W=.5, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
@@ -58,7 +66,7 @@ function runPlay(fd,caught){
   // 주자는 기본 리드 1칸(견제구를 던진 공에는 리드 없음). 잡힌 뜬공은 태그업이라 리드 없음
   for(let i=3;i>=1;i--)if(occ(i)){const k=occ(i);rs.push({cur:i,k,run:runOf(k),st:caught?fd.t:RUN_LEAD,tag:caught?1:0,lead:caught?0:leadOf(k)})}
   if(!caught){const k=batKey();rs.push({cur:0,k,run:runOf(k),st:BAT_DELAY,bat:1})}
-  const src={pos:fd.pos,t:caught?fd.t+TAG_HOLD:fd.tt,who:fd.who},ARR=(x,b)=>x.st+BG*x.run*(b-x.cur)-(x.lead||0)*x.run;
+  const src={pos:fd.pos,t:caught?fd.t+(fd.tag!=null?fd.tag:TAG_HOLD):fd.tt,who:fd.who},ARR=(x,b)=>x.st+BG*x.run*(b-x.cur)-(x.lead||0)*x.run;
   const first=b=>ballTo(src,b,[fd.who]);
   for(const x of rs){
     x.min=!caught&&(x.bat||x.cur===1||(x.cur===2&&occ(1))||(x.cur===3&&occ(1)&&occ(2)))?x.cur+1:x.cur;
@@ -66,18 +74,19 @@ function runPlay(fd,caught){
   }
   const outs=[],closes=[],throws=[];
   // 클로스 플레이: 공과 주자 도착 차이가 CLOSE_W 이내면 확률 판정. 동시면 CLOSE_SAFE, 공이 앞설수록 세이프 확률이 0으로, 주자가 앞설수록 1로
-  const judge=(x,b,T)=>{const a=ARR(x,b),m=T-a;if(m<-CLOSE_W)return true;if(m>CLOSE_W)return false;
-    const ps=m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W,safe=rnd()<ps;closes.push({x,safe,T,base:b});return!safe};
+  const judge=(x,b,T,rc)=>{const a=ARR(x,b),m=T-a;if(m<-CLOSE_W)return true;if(m>CLOSE_W)return false;
+    // rc: 공을 받아 태그·포스하는 수비수. 드릴이면 세이프 확률을 줄임
+    const ps=(m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W)*(fcX(rc)==='drill'?DRILL_SAFE:1),safe=rnd()<ps;closes.push({x,safe,T,base:b});return!safe};
   let tgt=caught?null:rs.find(x=>x.s<x.min);
   const outsBefore=G.outs;
   if(tgt){
     const b1=caught?tgt.s:tgt.min,th=first(b1);throws.push(th);
-    if(judge(tgt,b1,th.at)){outs.push({x:tgt,base:b1,T:th.at});tgt.out=1;tgt.fin=b1;tgt.outT=th.at}
+    if(judge(tgt,b1,th.at,th.self?th.who:th.cov.k)){outs.push({x:tgt,base:b1,T:th.at});tgt.out=1;tgt.fin=b1;tgt.outT=th.at}
     // 병살: 첫 포스 아웃을 잡은 수비수가 이어서 다른 포스 주자에게 송구
     if(!caught&&tgt.out&&outsBefore+1<3){
-      const recv=th.self?fd.who:th.cov.k,src2={pos:BASES[b1%4],t:th.at+RELAY+rnd()*RELAY_VAR,who:recv};let best=null;
+      const recv=th.self?fd.who:th.cov.k,src2={pos:BASES[b1%4],t:th.at+holdOf(recv,RELAY+rnd()*RELAY_VAR),who:recv};let best=null;
       for(const y of rs){if(y===tgt||y.min<=y.cur||y.min===b1)continue;const h2=ballTo(src2,y.min,[fd.who,recv]),m=ARR(y,y.min)-h2.at;if(m>=0&&(!best||m>best.m))best={y,h2,m}}
-      if(best){throws.push(best.h2);if(judge(best.y,best.y.min,best.h2.at)){outs.push({x:best.y,base:best.y.min,T:best.h2.at});best.y.out=1;best.y.fin=best.y.min;best.y.outT=best.h2.at}}
+      if(best){throws.push(best.h2);if(judge(best.y,best.y.min,best.h2.at,best.h2.self?best.h2.who:best.h2.cov.k)){outs.push({x:best.y,base:best.y.min,T:best.h2.at});best.y.out=1;best.y.fin=best.y.min;best.y.outT=best.h2.at}}
     }
   }
   let cap=4;

@@ -94,7 +94,7 @@ function tunnel(pend){
     return{m:0,t:'이전 공과 보이는 위치가 다름 · 보정 없음 (0)'}}
   if(!d)return{m:1,t:`이전 공(${Q.n})과 같은 위치·같은 구속 · 눈에 익음 (+1)`};
   if(d===1)return{m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 1단계 차이 · 보정 없음 (0)`};
-  if(x==='noah')return{m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 2단계 차이 · [집중력] 흔들리지 않음 (0)`};
+  if(cX(batKey())==='laser')return{m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 2단계 차이 · [레이저] 흔들리지 않음 (0)`};
   return{m:-1,t:`이전 공(${Q.n})과 같은 위치, 구속 2단계 차이 · 타이밍 흔들림 (맞혀도 파울)`};
 }
 
@@ -110,7 +110,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.13-1';
+const VER='2026.12.13-2';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다

@@ -62,9 +62,9 @@ function resolve(a){
   const T=(n,d)=>R.steps.push(`특성 [${n}] ${d}`),S=(n,d)=>R.steps.push(`필살기 [${n}] ${d}`);
   // '다음 스윙' 필살기는 스윙하면 소모
   const nx={hawk:A.hawk,val:A.val,maxim:A.maxim,hermes:A.hermes};if(a.type!=='take')A.hawk=A.val=A.maxim=A.hermes=0;
-  if(a.type==='take'){call=z?'S':'B';const keep=z&&x==='luca';G.skip=z&&!keep?1:0;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':'볼 존'}에 도착`);
+  if(a.type==='take'){call=z?'S':'B';const keep=z&&cX(batKey())==='drill';G.skip=z&&!keep?1:0;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':'볼 존'}에 도착`);
     R.steps.push(!z?'볼을 골라냄 · 버린 카드만큼 다음 공에 새로 뽑음':keep?'볼을 노렸지만 스트라이크':'볼을 노렸지만 스트라이크 · 버린 카드는 채우지 못함 (다음 공에 안 뽑음)');
-    if(keep)T('인내심','스트라이크를 기다려도 손패를 잃지 않음')}
+    if(keep)R.steps.push('[드릴] 공통 특성 · 스트라이크를 기다려도 손패를 잃지 않음')}
   else if(nx.hermes){
     // 기습 번트: 공이 가장 바깥 줄(맨 위·아래 줄, 맨 왼쪽·오른쪽 줄)이면 실패
     if(r===0||r===N-1||c===0||c===N-1){call='S';G.skip=1;S('기습 번트','공이 가장 바깥 줄 → 번트 실패, 스트라이크')}
@@ -99,7 +99,7 @@ function resolve(a){
       R.steps.push(`${sc>=4?'완벽한 타구':sc===3?'정타':'약한 타구'} · ${height(r)} 공 → ${TRJ[tr]} · ${cellTxt(e)}`);
       // 파워(거리) 보정
       if(!e.hr&&!e.iff){let pw=0;
-        if(cv==='D'&&x==='julio'){pw++;T('거포','진한 칸 파워 +1')}
+        if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 진한 칸 파워 +1')}
         if((G.bases[1]||G.bases[2])&&x==='leon'){pw++;T('해결사','득점권 파워 +1')}
         if(pw)e={...e,d:Math.min(FS,e.d+pw)}}
       call='X';R.inplay=e;R.tr=tr;

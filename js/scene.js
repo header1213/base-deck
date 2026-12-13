@@ -158,9 +158,9 @@ function sceneDef(df,t){
   const S0=fd.tk?.3:-PRE*.6,vf=n=>n?Math.min(1,Math.max(0,(t-S0)/(REACT+n-S0))):1;
   for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]),run=null;const st=FIELD[k][2];
     let wind=null;
-    if(k===fd.who){const n=hd(st,fd.pos),f=vf(n);p=lerp(wp(st),wp(fd.pos),f);if(n&&f>0&&f<1)run=t*Math.PI*1.5;
+    if(k===fd.who){const n=hd(st,fd.pos),f=vf(Math.max(0,n-(fd.ext||0)));p=lerp(wp(st),wp(fd.pos),f);if(n&&f>0&&f<1)run=t*Math.PI*1.5;
       // 송구 준비 동작: 공을 잡은 뒤 던지기 전까지 던질 쪽으로 한두 걸음 내딛으며 팔을 뒤로 뺌(판정 시각은 그대로)
-      const w0=fd.t,w1=fd.caught?fd.t+TAG_HOLD:fd.tt,th=TH.find(x=>x.who===k&&!x.self);
+      const w0=fd.t,w1=fd.caught?fd.t+(fd.tag!=null?fd.tag:TAG_HOLD):fd.tt,th=TH.find(x=>x.who===k&&!x.self);
       if(th&&w1-w0>.2&&t>=w0&&t<w1+.15){const g=Math.min(1,(t-w0)/(w1-w0));p=lerp(wp(fd.pos),wp(BASES[th.b%4]),.07*g);wind=g;run=null}}
     // 커버하러 가는 수비수
     for(const th of TH)if(th.cov&&th.cov.k===k){const n=hd(st,BASES[th.b%4]);if(n){const f=vf(n);p=lerp(wp(st),near(BASES[th.b%4]),f);if(f>0&&f<1)run=t*Math.PI*1.5+2}}
