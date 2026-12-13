@@ -184,7 +184,7 @@ function sceneDef(df,t){
     if(!pl){const b0=df.b0||[0,0,0],ret=Math.max(0,Math.min(1,(t-fd.t)/2));
       for(let i=1;i<=3;i++)if(b0[i-1]){const lead=.22*(t<fd.t?Math.min(1,t/2):1-ret),p=lerp(wp(BASES[i]),wp(BASES[(i+1)%4]),lead);
         figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],'',' ',t>fd.t&&ret<1?t*Math.PI*1.5+i:null)])}}
-    const bt_=Math.min(Math.max(0,t-BAT_DELAY),fd.t-BAT_DELAY)/(BG*runOf(batKey())),p=lerp(wp(BASES[0]),wp(BASES[1]),Math.max(0,Math.min(1,bt_))),out=t>=fd.t;
+    const bt_=Math.min(Math.max(0,t-BAT_DELAY),fd.t-BAT_DELAY)/(BG*RUN),p=lerp(wp(BASES[0]),wp(BASES[1]),Math.max(0,Math.min(1,bt_))),out=t>=fd.t;
     figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',!out&&t>BAT_DELAY?t*Math.PI*1.5:null)]);
   }
   if(pl)for(const cp of pl.closes)if(t>=cp.T-2.4){const B0=wp(BASES[cp.base%4]),U=[B0[0]+(B0[0]>.1?.55:-.55),B0[1]-.08];
