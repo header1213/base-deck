@@ -220,14 +220,14 @@ function playField(df,first){
   const show=t=>{dyn.innerHTML=sceneDef(df,t)};
   $('resov').hidden=true;
   if(reduced()){$('resov').hidden=false;return show(end)}
-  const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=1,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?cl.T:0;let t=t0,last=null,hold=0;
+  const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=1,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?(cl.x?closeCall(cl):cl.T):0;let t=t0,last=null,hold=0;
   const end2=cl?Math.max(end,T+1.2):end;
   if(cl){const bp=P3(...wp(cg?df.fd.pos:BASES[cl.base%4]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`}
   // 아웃이 확정되는 순간에 큰 '아웃!' 도장
   // 아웃마다 도장: 잡힌 뜬공 → 태그업 아웃(더블 플레이), 포스 아웃 → 병살
   const F=FIELD[df.fd.who][0],stamps=[];
   if(df.fd.caught)stamps.push({T:tf,big:'아웃!',sub:`${F} ${df.tr==='N'?'직선타':'플라이'} 아웃`});
-  if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:(x.min>x.cur||x.tag?o.T:Math.max(x.arr,o.T))+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
+  if(pl)pl.outs.forEach((o,i)=>{const n=stamps.length,x=o.x;stamps.push({T:outVis(pl,x)+.02,big:n?(df.fd.caught?'더블 플레이!':'병살!'):'아웃!',sub:x.bat?`${BN[o.base%4]} · 타자 아웃`:df.fd.caught?`${BN[o.base%4]} · 태그업 주자 아웃`:`${BN[o.base%4]} 포스 아웃`})});
 
   // 득점: 주자가 홈을 밟는 순간 점수판이 1점씩 오르고 작은 득점 표시
   const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>({T:x.st+BG*x.run*(x.fin-x.cur)-(x.lead||0)*x.run,dash:x.dash})).sort((a,b)=>a.T-b.T).map((o,i)=>({...o,ok:i<runs})).filter(o=>o.ok||o.dash):[];

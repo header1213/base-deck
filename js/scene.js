@@ -192,6 +192,9 @@ const PRE=1.6; // 0틱 타구가 홈에서 낙구 지점까지 날아가는 연�
 // 송구 연출 시각: 클로스 플레이는 판정과 맞게 공 도착을 살짝 당기거나(아웃) 늦춤(세이프)
 function throwVis(pl,th){const c=pl.closes.find(c=>c.base===th.b&&Math.abs(c.T-th.at)<1e-6),va=th.at+(c?(c.safe?.45:-.45):0),
   dur=th.self?hd(th.from,BASES[th.b%4]):hd(th.from,BASES[th.b%4])/thrOf(th.who),ts=Math.max(th.ft,va-dur);return{va,ts}}
+// 아웃이 결정되어 보이는 순간: 공이 베이스에 (화면상) 닿는 때. 클로스 플레이 아웃은 공이 판정 시각보다 .45 먼저 닿게 그림
+const closeCall=c=>c.safe?c.T:c.T-.45;
+const outVis=(pl,x)=>{const c=pl.closes.find(c=>c.x===x);return c?closeCall(c):x.outT};
 function sceneDef(df,t){
   const c=CAMS.def,fd=df.fd,pl=df.pl;let s='';
   const TH=pl?pl.throws.map(th=>({...th,...throwVis(pl,th)})):[];
@@ -204,20 +207,22 @@ function sceneDef(df,t){
   const figs=[],mv=(a,b,f)=>lerp(wp(a),wp(b),Math.max(0,Math.min(1,f))),near=B=>{const w=wp(B);return[w[0]+(w[0]>wp(BASES[0])[0]-.1?.12:-.12),w[1]+.08]};
   // 연출용 출발: 판정상 반응(REACT) 뒤 도착 시각은 그대로 두고, 공이 뜨는 순간부터 천천히 움직이기 시작
   const S0=fd.tk?.3:-PRE*.6,vf=n=>n?Math.min(1,Math.max(0,(t-S0)/(REACT+n-S0))):1;
-  for(const k in FIELD){if(k==='C')continue;let p=wp(FIELD[k][2]),run=null;const st=FIELD[k][2];
+  for(const k in FIELD){const isC=k==='C',CB=[wp(BASES[0])[0]+.2,wp(BASES[0])[1]-.26];let p=isC?CB:wp(FIELD[k][2]),run=null;const st=FIELD[k][2];
     let wind=null;
     if(k===fd.who){const n=hd(st,fd.pos),f=vf(Math.max(0,n-(fd.ext||0)));p=lerp(wp(st),wp(fd.pos),f);if(n&&f>0&&f<1)run=t*Math.PI*1.5;
       // 송구 준비 동작: 공을 잡은 뒤 던지기 전까지 던질 쪽으로 한두 걸음 내딛으며 팔을 뒤로 뺌(판정 시각은 그대로)
       const w0=fd.t,w1=fd.caught?fd.t+(fd.tag!=null?fd.tag:TAG_HOLD):fd.tt,th=TH.find(x=>x.who===k&&!x.self);
       if(th&&w1-w0>.2&&t>=w0&&t<w1+.15){const g=Math.min(1,(t-w0)/(w1-w0));p=lerp(wp(fd.pos),wp(BASES[th.b%4]),.07*g);wind=g;run=null}}
     // 커버하러 가는 수비수
-    for(const th of TH)if(th.cov&&th.cov.k===k){const n=hd(st,BASES[th.b%4]);if(n){const f=vf(n);p=lerp(wp(st),near(BASES[th.b%4]),f);if(f>0&&f<1)run=t*Math.PI*1.5+2}}
+    // 포수: 홈 송구를 받으러 홈 플레이트 앞쪽으로 나옴
+    if(isC)for(const th of TH)if(th.cov&&th.cov.k==='C'&&th.b%4===0){const f=Math.max(0,Math.min(1,(t-(th.va-1.3))/.8)),H=wp(BASES[0]);p=lerp(CB,[H[0]+.14,H[1]-.1],f);if(f>0&&f<1)run=t*Math.PI*1.5+2}
+    for(const th of TH)if(!isC&&th.cov&&th.cov.k===k){const n=hd(st,BASES[th.b%4]);if(n){const f=vf(n);p=lerp(wp(st),near(BASES[th.b%4]),f);if(f>0&&f<1)run=t*Math.PI*1.5+2}}
     // 공을 들고 직접 뛰는 수비수
-    for(const th of TH)if(th.self&&th.who===k&&t>th.ts){const f=(t-th.ts)/Math.max(.1,th.va-th.ts);p=mv(th.from,BASES[th.b%4],f);if(f<1)run=t*Math.PI*1.5}
+    for(const th of TH)if(th.self&&th.who===k&&t>th.ts){const f=(t-th.ts)/Math.max(.1,th.va-th.ts);p=isC&&th.from===BASES[0]?lerp([wp(BASES[0])[0]+.14,wp(BASES[0])[1]-.1],wp(BASES[th.b%4]),Math.min(1,f)):mv(th.from,BASES[th.b%4],f);if(f<1)run=t*Math.PI*1.5}
     figs.push([p[1],fig(p[0],p[1],c,TCOL[pt()],fName(k,pt()),k===fd.who?' class="chase"':'',run,wind,roleAt(k,pt()))])}
   if(pl)for(const x of pl.rs){
     const ld=x.lead||0,rn=x.run||RUN,tot=BG*rn*(x.fin-x.cur)-ld*rn,at=tt=>{const dd=ld+Math.max(0,Math.min(tot,tt-x.st))/rn,k=Math.min(Math.floor(dd/BG),3),f=(dd-BG*k)/BG;return lerp(wp(BASES[(x.cur+k)%4]),wp(BASES[(x.cur+k+1)%4]),f)};
-    let p=at(t);const arr=x.st+tot,out=x.out&&t>=Math.max(arr,x.outT-.45);
+    const ov=x.out?outVis(pl,x)+.02:1e9,out=t>=ov;let p=at(Math.min(t,ov));const arr=x.st+tot;
     // 번개처럼: 플래시 둘레 오라, 달리는 동안 뒤로 노란 잔상
     const isF=pX(x.k)==='flash'&&(x.dash||G.bsa&&G.bsa.flash)&&!x.bat;
     if(x.dash&&t>x.st&&t<arr+.3){const d=Math.max(.04,(arr-x.st)/9);for(let i=5;i>=1;i--){const q=at(t-d*i);if(t-d*i<x.st)continue;figs.push([p[1]-.005+i*.001,fig(q[0],q[1],c,['#ffd21a','#fff3a0'],'',` opacity="${(.42-i*.07).toFixed(2)}"`)])}}
@@ -225,7 +230,7 @@ function sceneDef(df,t){
     // 홈인한 주자: 덕아웃(3루 쪽 뒤) 방향으로 걸어 나가며 사라짐. 장면 끝(마지막 도착 +0.6)보다 먼저 완전히 사라지게 0.5 동안
     if(x.fin>=4&&!x.out&&t>arr){const g=(t-arr)/.5;if(g>=1)continue;const H=wp(BASES[0]),D=wp(BASES[3]);p=[H[0]+(D[0]-H[0])*.22*g,H[1]+(D[1]-H[1])*.22*g-.25*g];
       figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],'',` opacity="${(1-g).toFixed(2)}"`,t*Math.PI*1.2,null,cX(x.k))]);continue}
-    figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',t>x.st&&t<arr?t*Math.PI*1.5+x.cur:null,null,cX(x.k))]);
+    figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',!out&&t>x.st&&t<arr?t*Math.PI*1.5+x.cur:null,null,cX(x.k))]);
   }
   if(fd.caught){
     // 잡힌 공: 타자는 1루로 뛰다가 잡히는 순간 아웃. 태그업이 없으면 주자는 리드했다가 귀루
@@ -236,7 +241,7 @@ function sceneDef(df,t){
     figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',!out&&t>BAT_DELAY?t*Math.PI*1.5:null,null,cX(batKey()))]);
   }
   if(pl)for(const cp of pl.closes)if(t>=cp.T-2.4){const B0=wp(BASES[cp.base%4]),U=[B0[0]+(B0[0]>.1?.55:-.55),B0[1]-.08];
-    figs.push([U[1],ump(U[0],U[1],c,t>=cp.T+.02?(cp.safe?'safe':'out'):null)])}
+    figs.push([U[1],ump(U[0],U[1],c,t>=closeCall(cp)+.02?(cp.safe?'safe':'out'):null)])}
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
   // 공
   let bp,Y=0;
