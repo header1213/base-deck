@@ -23,8 +23,6 @@ function defend(d,tk,fly,hard){
   const at=t=>path[Math.min(FS,Math.max(0,Math.round(roll(t))))], land=path[d];
   // 제트 수비수: 타구마다 JET_P 확률로 한 칸 더 멀리까지 닿음(조금 일찍 출발하는 셈)
   const ext={};for(const k in FIELD)if(k!=='C'&&fcX(k)==='jet'&&rnd()<JET_P)ext[k]=1;
-  // 강타(하인리히 특성): 수비수마다 HEIN_P 확률로 한 칸 덜 닿음(하드 히트 중에는 어차피 뜬공을 못 잡으므로 생략)
-  if(!hard&&pX(batKey())==='hein')for(const k in FIELD)if(k!=='C'&&rnd()<HEIN_P)ext[k]=(ext[k]||0)-1;
   for(let t=tk;t<40;t++){
     const pos=at(t);let who=null,bd=99;
     for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT+(ext[k]||0)&&dd<bd){bd=dd;who=k}}
@@ -34,14 +32,15 @@ function defend(d,tk,fly,hard){
 // 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
 const BAT_MAX=2;
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1, HERMES_OUT=.5, HEIN_P=.1;
-// 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱, 민첩(헤르메스) 클로스 플레이 아웃 확률 배율, 강타(하인리히) 수비수가 한 칸 덜 닿을 확률
+const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1, HERMES_OUT=.5;
+// 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱, 민첩(헤르메스) 클로스 플레이 아웃 확률 배율
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
 const cX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].c:null; // 역할군
 // 수비 위치(FIELD 키)를 맡은 수비 팀 선수의 역할군. 투수·시뮬레이터는 없음
-const fcX=who=>{if(!G||!G.lu||!G.lpos)return null;const t=1-G.half,i=G.lpos[t].indexOf(who);return i>=0?cX(G.lu[t][i]):null};
+// 강타(하인리히): 하인리히의 타구에는 수비 팀 역할군 수비 특성이 발동하지 않음
+const fcX=who=>{if(!G||!G.lu||!G.lpos||pX(batKey())==='hein')return null;const t=1-G.half,i=G.lpos[t].indexOf(who);return i>=0?cX(G.lu[t][i]):null};
 const runOf=k=>cX(k)==='jet'?RUN_FAST:RUN; // 베이스에 있던 주자만. 타자 주자는 RUN
 // 송구 속도: 그 수비 위치의 선수가 캐논이면 +2
 const thrOf=who=>fcX(who)==='cannon'?THROW+ARM_UP:THROW;

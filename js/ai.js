@@ -45,7 +45,7 @@ function aiBat(){
   // 필살기: 쓸 수 있으면 대체로 바로 쓴다(동체 시력은 득점권이나 2스트라이크에서)
   {const o=bspOpts();if(o.length){const k=o[rnd()*o.length|0],x=pX(k);
     if(x!=='luca'||G.bases[1]||G.bases[2]||G.strikes===2)if(rnd()<.7)useBsp(k)}}
-  // 인내심(루카): 스트라이크·볼을 알면 그쪽 후보만 보고, 볼이면 기다림
+  // 정확한 눈(루카): 스트라이크·볼을 알면 그쪽 후보만 보고, 볼이면 기다림
   let gh=ghostsOf(G.pend).filter(o=>inG(o.r,o.c));const zB=pd.zk==='B'&&!pd.eye;if(pd.zk==='S'&&!pd.eye){const f=gh.filter(g=>inZ(g.r,g.c));if(f.length)gh=f}
   const b=G.bs,n=gh.length||1,two=G.strikes===2,wl=two?.6:.12;let best=null;
   b.hand.forEach((k,ci)=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(!swOk(k,r,c))continue;let v=0;for(const g of gh){const x=cover(k,r,c,g.r,g.c);v+=x==='D'?1:x==='L'?wl:0}v/=n;if(!best||v>best.v||(v===best.v&&rnd()<.3))best={v,ci,r,c}}});
@@ -80,7 +80,7 @@ function resolve(a){
     if(cv&&pd.pow)R.steps.push(`구위 −${pd.pow}${pd.sp==='win'?' (위닝샷)':''}${pd.mis==='slow'?' (미션: 완급 조절)':''}`);
     // 컨택 보정(특성·필살기)
     if(cv==='L'&&r>=4&&x==='hawk'){sc+=2;T('기술적 타격','낮은 공 연한 칸 컨택 +2')}
-    if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('정확한 눈','2스트라이크 연한 칸 컨택 +2')}
+    if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('인내심','2스트라이크 연한 칸 컨택 +2')}
     if(cv&&A.julio){sc+=1;S('풀스윙','컨택 +1')}
     if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`연한 칸 ${A.domN}/${DOM_WIN}`)}
     const dc=c-a.c,edge=dc!==0;
@@ -142,8 +142,8 @@ function applyCall(call,R){
   else if(call==='F'){if(G.strikes<2)G.strikes++;}
   else{
     const e=R.inplay;
-    // 하드 히트(하인리히 필살기): 뜬공·직선타 모두. 강타(특성): 직선타만
-    const hard=(G.bsa&&G.bsa.hein)||(pX(batKey())==='hein'&&R.tr==='N');
+    // 하드 히트(하인리히 필살기): 뜬공·직선타
+    const hard=!!(G.bsa&&G.bsa.hein);
     if(e.bunt){end='기습 번트 안타';
       // 번개처럼이 함께 켜져 있으면 플래시와 그 앞 주자는 홈까지
       const fi=G.bsa&&G.bsa.flash?G.bases.findIndex(k=>pX(k)==='flash'):-1;

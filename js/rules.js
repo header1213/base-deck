@@ -66,7 +66,7 @@ function commitPitch(pk,r,c,sp){
   G.pv={sta:G.sta[t],disc:G.pc[t].disc.slice(),hand:G.pc[t].hand.length,done:!!(G.mis&&G.mis.done)};
   // 이번 공이 아닌 구종 하나 공개: 투수가 지쳤을 때(2단계 이상)
   const hideOn=un.length&&stg>=2;
-  // 인내심(루카): 타석에서 처음 볼을 골라낸 바로 다음 공은 스트라이크인지 볼인지 보임
+  // 정확한 눈(루카): 타석에서 처음 볼을 골라낸 바로 다음 공은 스트라이크인지 볼인지 보임
   const zk=pX(batKey())==='luca'&&G.balls===1&&G.log.length&&G.log[G.log.length-1].txt==='볼'?(inZ(r,c)?'S':'B'):null;
   G.pend={pk,r,c,e,stg,poss,zk,hide:hideOn?un[rnd()*un.length|0]:null,cost:pitchCost(pk),sp:sp||null,pow:sp==='win'?2:0};
   const hd_=G.pc[t].hand,i=hd_.indexOf(pk);if(i>=0)G.pc[t].disc.push(hd_.splice(i,1)[0]);
@@ -114,7 +114,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.14-8';
+const VER='2026.12.14-9';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
