@@ -32,7 +32,7 @@ function defend(d,tk,fly,hard){
 // 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
 const BAT_MAX=2;
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.3, IF_PICK=1;
+const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1;
 // 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
@@ -51,7 +51,7 @@ const CLOSE_SAFE=.3, CLOSE_W=.5, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, 
 // 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
 // 커버하러 가는 수비수는 타구를 쫓지 않고 정해진 베이스로 가므로 반응이 빠름(COVER_REACT). 거리가 같으면 유격수·2루수 우선, 투수는 마지막
-const COVER_REACT=1;
+const COVER_REACT=2;
 function coverOf(b,excl){
   const B=BASES[b%4];let k=BASE_MAN[b%4];
   if(excl.includes(k)){let bd=99;for(const x of ['SS','2B','1B','3B','P']){if(excl.includes(x))continue;const d=hd(FIELD[x][2],B);if(d<bd){bd=d;k=x}}}
