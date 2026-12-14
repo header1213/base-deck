@@ -43,8 +43,8 @@ const fcX=who=>{if(!G||!G.lu||!G.lpos)return null;const t=1-G.half,i=G.lpos[t].i
 const runOf=k=>cX(k)==='jet'?RUN_FAST:RUN; // 베이스에 있던 주자만. 타자 주자는 RUN
 // 송구 속도: 그 수비 위치의 선수가 캐논이면 +2
 const thrOf=who=>fcX(who)==='cannon'?THROW+ARM_UP:THROW;
-// 잡고 던지기까지 더 걸리는 시간: 내야수 레이저는 LASER_Q만큼 짧게(0 아래로는 안 내려감). 외야수는 효과 없음
-const holdOf=(who,h)=>fcX(who)==='laser'&&!OFS.includes(who)?Math.max(0,h-LASER_Q):h; // 레이저는 내야수(투수 제외 내야·포수)일 때만
+// 잡고 던지기까지 더 걸리는 시간: 레이저는 짧게(0 아래로는 안 내려감)
+const holdOf=(who,h)=>fcX(who)==='laser'?Math.max(0,h-LASER_Q*(OFS.includes(who)?.5:1)):h; // 레이저: 내야수는 LASER_Q, 외야수는 절반
 // 플래시(리드오프)는 견제 뒤에도 리드 유지
 const leadOf=k=>G.nolead&&pX(k)!=='flash'?0:LEAD;
 const CLOSE_SAFE=.3, CLOSE_W=.5, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
