@@ -26,14 +26,14 @@ function defend(d,tk,fly,hard){
   for(let t=tk;t<40;t++){
     const pos=at(t);let who=null,bd=99;
     for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT+(ext[k]||0)&&dd<bd){bd=dd;who=k}}
-    if(who){const c0=fly&&t===tk,caught=c0&&!hard,pick=c0&&hard?HARD_PICK:fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;const hold=holdOf(who,pick+wall);return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+hold,ext:ext[who]||0,tag:holdOf(who,TAG_HOLD)}}
+    if(who){const c0=fly&&t===tk,caught=c0&&!hard,pick=c0&&hard?HARD_PICK:fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:!caught?IF_PICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;const hold=holdOf(who,pick+wall);return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+hold,ext:ext[who]||0,tag:holdOf(who,TAG_HOLD)}}
   }
 }
 // 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
 const BAT_MAX=2;
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5;
-// 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱)
+const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.3, IF_PICK=.3;
+// 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
