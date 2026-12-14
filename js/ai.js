@@ -76,7 +76,7 @@ function resolve(a){
     const cv=cover(ck,a.r,a.c,r,c), tn=tunnel(G.pend);
     R.steps.push(`위치: ${cv==='D'?'진한 칸 적중 (+3)':cv==='L'?'연한 칸 적중 (+1)':'빗나감'}`);
     if(cv)R.steps.push(`구속 변화: ${tn.t}`);
-    let sc=cv?(cv==='D'?3:1)+tn.m-pd.pow:0;const shaken=cv&&tn.m<0;
+    let sc=cv?(cv==='D'?3:1)+tn.m-pd.pow:0;const shaken=cv&&tn.m<0;R.cv=cv;R.sh=shaken;
     if(cv&&pd.pow)R.steps.push(`구위 −${pd.pow}${pd.sp==='win'?' (위닝샷)':''}${pd.mis==='slow'?' (미션: 완급 조절)':''}`);
     // 컨택 보정(특성·필살기)
     if(cv==='L'&&r>=4&&x==='hawk'){sc+=2;T('기술적 타격','낮은 공 연한 칸 컨택 +2')}
@@ -133,6 +133,7 @@ function resolve(a){
   }
   if(pd.mis){if(pd.mis==='tunnel')gain(t,3,'미션',R);R.mis=pd.mis;(R.mo=R.mo||[]).unshift(`${TEAM[t]} 미션 달성: ${MISSIONS[pd.mis].n} → ${MISSIONS[pd.mis].rw}`)}
   G.log.push({pk:R.pk,r,c,txt:R.inplay?R.end:call==='S'?(a.type==='take'?'루킹 스트라이크':'헛스윙'):call==='B'?'볼':'파울'});
+  recAB({pk:R.pk,r,c,a:a.type,cv:R.cv||null,sh:!!R.sh,bunt:!!(nx.hermes&&a.type!=='take'),call,end:R.end||null,runs:R.runs,sp:[pd.sp?SP[pd.sp].n:null,R.bsp&&PLAYERS[R.bsp]?PLAYERS[R.bsp].sp:null].filter(Boolean)});
   G.res=R;G.phase='result';render();
 }
 function applyCall(call,R){

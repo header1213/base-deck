@@ -43,6 +43,7 @@ function doPick(t,i){
   const fi=G.bases.findIndex(x=>pX(x)==='flash'),b=fi>=0?fi+1:G.bases[0]?1:G.bases[1]?2:3,out=rnd()<PICK_OUT;
   // 견제 연출(화면 전용): 판정 전 주자 상태와 수비 팀을 기억해 두면 다음 그리기 때 재생
   G.pickFx={b,out,b0:[...G.bases],ft:t,o0:G.outs,s0:[...G.score]};
+  recAB({pick:1,b,out,pk:k});
   if(out){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;if(G.outs>=3){try{inningCut(finNow()?'end':'half',reduced()?0:PICK_MS)}catch(e){}return endHalf()}}
   else G.msg=`견제 · 주자 리드 없음 · 버린 공 ${PITCHES[k].n}`;
 }
@@ -114,17 +115,21 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.14-9';
+const VER='2026.12.14-10';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
 function newGame(mode,inn,B,seed){
   let me=0;if(mode==='ai'){me=SET.side==='home'?1:SET.side==='rand'?(Math.random()<.5?0:1):0;if(me)B=[B[1],B[0]]}
   rnd=mode==='online'?seeded(seed):Math.random;
-  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],phand:[B[0].hand==='L'?'L':'R',B[1].hand==='L'?'L':'R'],lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],bsa:{},win:null,li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
+  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],phand:[B[0].hand==='L'?'L':'R',B[1].hand==='L'?'L':'R'],lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],bsa:{},win:null,li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,hist:[],cur:null,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
   initP(pt());startAB();
 }
+// 타석 기록(화면 전용): G.cur는 이번 타석, G.hist는 끝난 타석들. 판정에는 쓰지 않음
+const recAB=e=>{if(G.cur)G.cur.ev.push(e)};
 function startAB(){
+  if(G.cur&&G.cur.ev.length)(G.hist=G.hist||[]).push(G.cur);
+  G.cur={inn:G.inning,half:G.half,bk:batKey(),no:G.li[G.half]%9+1,ev:[]};
   const deck=[];
   for(const[k,n] of Object.entries(G.deck[bt()]))for(let i=0;i<n;i++)deck.push(k);
   G.bs={draw:shuffle(deck),hand:[],disc:[]};G.aiRec=[];
