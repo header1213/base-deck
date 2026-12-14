@@ -45,10 +45,12 @@ function aiBat(){
   // 필살기: 쓸 수 있으면 대체로 바로 쓴다(동체 시력은 득점권이나 2스트라이크에서)
   {const o=bspOpts();if(o.length){const k=o[rnd()*o.length|0],x=pX(k);
     if(x!=='luca'||G.bases[1]||G.bases[2]||G.strikes===2)if(rnd()<.7)useBsp(k)}}
-  const b=G.bs,gh=ghostsOf(G.pend).filter(o=>inG(o.r,o.c)),n=gh.length||1,two=G.strikes===2,wl=two?.6:.12;let best=null;
+  // 인내심(루카): 스트라이크·볼을 알면 그쪽 후보만 보고, 볼이면 기다림
+  let gh=ghostsOf(G.pend).filter(o=>inG(o.r,o.c));const zB=pd.zk==='B'&&!pd.eye;if(pd.zk==='S'&&!pd.eye){const f=gh.filter(g=>inZ(g.r,g.c));if(f.length)gh=f}
+  const b=G.bs,n=gh.length||1,two=G.strikes===2,wl=two?.6:.12;let best=null;
   b.hand.forEach((k,ci)=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(!swOk(k,r,c))continue;let v=0;for(const g of gh){const x=cover(k,r,c,g.r,g.c);v+=x==='D'?1:x==='L'?wl:0}v/=n;if(!best||v>best.v||(v===best.v&&rnd()<.3))best={v,ci,r,c}}});
   const zs=gh.filter(g=>inZ(g.r,g.c)).length/n,takeP=(1-zs)*(two?.2:.75)+(G.balls===3?.1:0);
-  if(!best||(best.v<.25&&!two&&rnd()<.85)||rnd()<takeP*(best.v<.5?1:.3)){
+  if(zB||!best||(best.v<.25&&!two&&rnd()<.85)||rnd()<takeP*(best.v<.5?1:.3)){
     const val=k=>CARDS[k].p.join('').split('').reduce((a,ch)=>a+(ch==='D'?3:ch==='L'?1:0),0);
     let wi=0;b.hand.forEach((k,i)=>{if(val(k)<val(b.hand[wi]))wi=i});return{type:'take',ci:wi}}
   return{type:'swing',ci:best.ci,r:best.r,c:best.c};
@@ -79,19 +81,17 @@ function resolve(a){
     // 컨택 보정(특성·필살기)
     if(cv==='L'&&r>=4&&x==='hawk'){sc+=2;T('기술적 타격','낮은 공 연한 칸 컨택 +2')}
     if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('정확한 눈','2스트라이크 연한 칸 컨택 +2')}
-    // 거포(훌리오): 유리한 카운트 컨택 +1. 풀스윙(필살기)이 켜져 있으면 겹쳐서 한 번만
-    if(cv&&A.julio){sc+=1;S('풀스윙','컨택 +1')}else if(cv&&x==='julio'&&G.balls>G.strikes){sc+=1;T('거포','유리한 카운트 컨택 +1')}
+    if(cv&&A.julio){sc+=1;S('풀스윙','컨택 +1')}
     if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`연한 칸 ${A.domN}/${DOM_WIN}`)}
     const dc=c-a.c,edge=dc!==0;
     // 반드시 홈런(필살기): 흔들림·구위와 관계없이
     const hr=cv==='D'&&A.leon?'클러치':cv==='D'&&nx.maxim?'홈런 스윙':cv&&nx.val&&P.t===3?'받아치기':null;
     if(hr){call='X';R.inplay={hr:1};R.tr='F';S(hr,cv==='D'?'진한 칸 적중 → 홈런!':'느린 공 적중 → 홈런!')}
-    // 한방(막심): 2스트라이크에서 높은 공을 진한 칸에 맞히면 홈런(홈런 스윙의 좁은 판)
-    else if(cv==='D'&&x==='maxim'&&G.strikes===2&&r<=2){call='X';R.inplay={hr:1};R.tr='F';T('한방','2스트라이크 높은 공 진한 칸 → 홈런!')}
     else if(shaken){call='F';R.steps.push('타이밍이 흔들려 앞으로 보내지 못함 → 파울')}
     else if(cv==='D'&&x==='dom'){call='F';T('끈질김','진한 칸이어도 파울')}
     else if(sc<=0){
       if(A.clark&&!A.clarkUsed){A.clarkUsed=1;call=z?'F':'B';S('선구안',`헛스윙을 ${z?'파울':'볼'}로 바꿈`)}
+      else if(x==='julio'){call='S';G.skip=0;R.steps.push('헛스윙');T('거포','헛스윙해도 다음 공에 카드를 뽑음')}
       else{call='S';G.skip=1;R.steps.push('헛스윙 · 다음 공에 카드를 뽑지 않음')}}
     else if(sc===1){call='F';R.steps.push('합계 1 → 파울')}
     else if(sc===2&&edge){call='F';R.steps.push('약한 접촉이 카드 옆 열(배트 끝)에 맞음 → 파울')}
@@ -103,20 +103,21 @@ function resolve(a){
       if(!e.hr&&!e.iff){let pw=0;
         if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 진한 칸 파워 +1')}
         if((G.bases[1]||G.bases[2])&&x==='leon'){pw++;T('해결사','득점권 파워 +1')}
+        if(cv==='D'&&x==='maxim'&&!G.swung){pw+=2;T('한방','타석 첫 스윙 진한 칸 파워 +2')}
         if(pw)e={...e,d:Math.min(FS,e.d+pw)}}
       call='X';R.inplay=e;R.tr=tr;
     }
   }
-  R.call=call;
+  R.call=call;if(a.type!=='take')G.swung=1;
+  // 집중력(노아): 주자가 있을 때 볼을 골라내면 투수 체력 −1 (볼넷 포함)
+  if(a.type==='take'&&call==='B'&&x==='noah'&&R.pre.bases.some(Boolean)){const t=pt();G.sta[t]=Math.max(0,G.sta[t]-1);T('집중력','주자가 있을 때 볼을 골라냄 → 투수 체력 −1')}
   {const s=shownOf(G.pend),pv=G.prev;G.tun=pv&&pv.pk!==G.pend.pk&&pv.s.r===s.r&&pv.s.c===s.c?(G.tun||0)+1:0}
   G.prev={pk:G.pend.pk,s:shownOf(G.pend),r:G.pend.r};
   const before=G.score[bt()],o0=G.outs;applyCall(call,R);
   // 특급 작전(호크): 스윙했는데 인플레이도 아웃도 아니고 타석이 이어지면 모든 주자 도루
   if(nx.hawk&&a.type!=='take'&&call!=='X'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;if(b[2])G.score[bt()]++;G.bases=[0,b[0],b[1]];R.steps.push(`필살기 [특급 작전] 모든 주자 도루 성공${b[2]?' · 3루 주자 홈스틸':''}`)}
   // 한 수 위(노아): 볼을 골라내면(볼넷 제외) 폭투 → 3루 주자는 그대로, 나머지는 빈 베이스로 한 칸씩
-  // 집중력(노아 특성)은 같은 폭투를 NOAH_WP 확률로. 필살기가 켜져 있으면 늘
-  if(a.type==='take'&&call==='B'&&!R.end&&G.bases.some(Boolean)){const wp=A.noah?'필살기 [한 수 위]':x==='noah'&&rnd()<NOAH_WP?'특성 [집중력]':null;
-    if(wp){const b=G.bases;let m=0;if(b[1]&&!b[2]){b[2]=b[1];b[1]=0;m=1}if(b[0]&&!b[1]){b[1]=b[0];b[0]=0;m=1}R.steps.push(`${wp} 폭투 → ${m?'주자 진루':'진루할 빈 베이스 없음'}`)}}
+  if(A.noah&&a.type==='take'&&call==='B'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;let m=0;if(b[1]&&!b[2]){b[2]=b[1];b[1]=0;m=1}if(b[0]&&!b[1]){b[1]=b[0];b[0]=0;m=1}S('한 수 위',`폭투 → ${m?'주자 진루':'진루할 빈 베이스 없음'}`)}
   // 커트, 커트!(도미니크): 연한 칸 10번이면 투수가 쓰러지고 즉시 승리
   if(A.dom&&A.domN>=DOM_WIN&&G.win==null){G.win=bt();R.end='투수가 쓰러짐 · 즉시 승리';R.steps.push(`필살기 [커트, 커트!] 연한 칸 ${DOM_WIN}번 → 투수가 쓰러졌다!`)}
   // 공격 팀이 끝내기 점수를 내면(도루 등) 타석이 이어지던 공이라도 경기 종료

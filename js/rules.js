@@ -64,9 +64,11 @@ function commitPitch(pk,r,c,sp){
   const t=pt(),stg=curStg(),poss=possible(t),un=poss.filter(k=>k!==pk),e=effFor(pk,stg,sp);
   // 타자가 스윙하기 전까지 보여줄 '던지기 전' 투수 상태
   G.pv={sta:G.sta[t],disc:G.pc[t].disc.slice(),hand:G.pc[t].hand.length,done:!!(G.mis&&G.mis.done)};
-  // 이번 공이 아닌 구종 하나 공개: 투수가 지쳤을 때(2단계 이상), 또는 인내심(루카) 타자의 2스트라이크
-  const hideOn=un.length&&(stg>=2||(pX(batKey())==='luca'&&G.strikes===2));
-  G.pend={pk,r,c,e,stg,poss,hide:hideOn?un[rnd()*un.length|0]:null,cost:pitchCost(pk),sp:sp||null,pow:sp==='win'?2:0};
+  // 이번 공이 아닌 구종 하나 공개: 투수가 지쳤을 때(2단계 이상)
+  const hideOn=un.length&&stg>=2;
+  // 인내심(루카): 타석에서 처음 볼을 골라낸 바로 다음 공은 스트라이크인지 볼인지 보임
+  const zk=pX(batKey())==='luca'&&G.balls===1&&G.log.length&&G.log[G.log.length-1].txt==='볼'?(inZ(r,c)?'S':'B'):null;
+  G.pend={pk,r,c,e,stg,poss,zk,hide:hideOn?un[rnd()*un.length|0]:null,cost:pitchCost(pk),sp:sp||null,pow:sp==='win'?2:0};
   const hd_=G.pc[t].hand,i=hd_.indexOf(pk);if(i>=0)G.pc[t].disc.push(hd_.splice(i,1)[0]);
   G.sta[t]=Math.max(0,G.sta[t]-G.pend.cost);
   const M=G.mis;
@@ -112,7 +114,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.14-7';
+const VER='2026.12.14-8';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -127,7 +129,7 @@ function startAB(){
   for(const[k,n] of Object.entries(G.deck[bt()]))for(let i=0;i<n;i++)deck.push(k);
   G.bs={draw:shuffle(deck),hand:[],disc:[]};G.aiRec=[];
   for(let i=0;i<3;i++)drawCard();
-  G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.bsa={};G.prev=null;G.skip=0;G.foul2=0;G.tun=0;
+  G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.bsa={};G.prev=null;G.skip=0;G.foul2=0;G.tun=0;G.swung=0;
   const mk=shuffle(Object.keys(MISSIONS)).slice(0,2);G.mis={offer:mk,pick:G.mode==='ai'&&!human(pt())?mk[rnd()*2|0]:null,done:false};
   beginPitch();
 }
