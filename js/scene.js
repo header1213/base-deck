@@ -16,7 +16,7 @@ function aura(X,Z,c,ph=null){const[x,y,s]=P3(X,Z,0,c),k=s*.55,a0=ph==null?0:ph*4
 // 선수 모델: 보드게임 말(받침·종 모양 몸) + 꼬마 얼굴 + 스티커 흰 테두리
 // role: 역할군(jet·laser·cannon·drill). 표시 방식은 적용한 스킨(skinOn): label(이름표 색, 기본) | hat(머리 장식) | ring(받침 색) | chest(가슴 엠블럼)
 const RCOL={jet:'#2f6fed',laser:'#16a35a',cannon:'#e5484d',drill:'#d49400'};
-const SKINS={label:{n:'이름표 색',d:'이름 글자 테두리가 역할군 색',price:0},hat:{n:'머리 장식',d:'모자 장식: 제트 날개 · 레이저 고글 · 캐논 포신 · 드릴 뿔',price:0},ring:{n:'받침 색',d:'말 받침 윗면이 역할군 색',price:0},chest:{n:'가슴 엠블럼',d:'몸 가운데 역할군 색 아이콘',price:0}};
+const SKINS={label:{n:'이름표 색',d:'이름판 왼쪽 끝에 역할군 색 띠',price:0},hat:{n:'머리 장식',d:'모자 장식: 제트 날개 · 레이저 고글 · 캐논 포신 · 드릴 뿔',price:0},ring:{n:'받침 색',d:'말 받침 윗면이 역할군 색',price:0},chest:{n:'가슴 엠블럼',d:'몸 가운데 역할군 색 아이콘',price:0}};
 const SKIN={own:['label'],on:'label'};
 try{const v=JSON.parse(localStorage.getItem('sbb-skin'));if(v&&Array.isArray(v.own)){SKIN.own=[...new Set(['label',...v.own.filter(k=>SKINS[k])])];if(SKINS[v.on]&&SKIN.own.includes(v.on))SKIN.on=v.on}}catch(e){}
 const skinSave=()=>{try{localStorage.setItem('sbb-skin',JSON.stringify(SKIN))}catch(e){}};
@@ -54,9 +54,13 @@ function fig(X,Z,c,col,lab,extra='',run=null,wind=null,role=null){
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*8)} ${f1(x)} ${f1(y)})"`;
   else if(wind!=null&&wind<1)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(wind*Math.PI*2))*k*.1)})"`;
   const bar=wind!=null?(()=>{const w=Math.max(16,k*.7),h=Math.max(4,k*.1),bx=x-w/2,by=y-k*1.28-h;return`<rect x="${f1(bx-1)}" y="${f1(by-1)}" width="${f1(w+2)}" height="${f1(h+2)}" rx="${f1(h/2+1)}" fill="#0d1626" opacity=".75"/><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w*Math.min(1,wind))}" height="${f1(h)}" rx="${f1(h/2)}" fill="${wind>=1?'#7fe39a':'#ffe680'}"/>`})():'';
-  // 이름표: 이름표 색 스킨이면 이름(아웃 표시 제외) 테두리를 역할군 색으로
-  const lc=mode==='label'&&role&&RCOL[role]&&lab&&lab!=='아웃'?RCOL[role]:'#0d1626';
-  const tx=lab?`<text x="${f1(x)}" y="${f1(y+k*.32+7)}" text-anchor="middle" font-size="${f1(Math.max(8,k*(String(lab).length>2?.22:.28)))}" font-weight="700" fill="#fff" stroke="${lc}" stroke-width="${lc==='#0d1626'?3:4}" paint-order="stroke">${lab}</text>`:'';
+  // 이름표: 어두운 반투명 이름판. 이름표 색 스킨이면 왼쪽 끝에 역할군 색 띠
+  // 글자 크기는 이름 길이와 관계없이, 원근에 따라서도 9~11로만 조금 변함. '아웃' 표시는 이름판 없이 글자만
+  let tx='';const ty=y+k*.32+7;
+  if(lab&&lab!=='아웃'){const fs=Math.min(11,Math.max(9,9+(k-14)*.05)),n=String(lab).length,rc=mode==='label'&&role&&RCOL[role],sw=rc?fs*.3:0,
+      w=fs*n+fs*.9+sw,h=fs*1.4,X=x-w/2,Y=ty-fs*1.02;
+    tx=`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h*.3)}" fill="#0d1626" fill-opacity=".78"/>${rc?`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(sw)}" height="${f1(h)}" rx="${f1(sw*.45)}" fill="${rc}"/>`:''}<text x="${f1(x+sw/2)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(fs)}" font-weight="700" fill="#fff">${lab}</text>`}
+  else if(lab)tx=`<text x="${f1(x)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(Math.max(8,k*.28))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`;
   return`<g${extra}><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".3"/>${pawn(x,y,k,col,role,mode)}${bar}${tx}</g>`;
 }
 // 그 팀에서 수비 위치 k를 맡은 선수의 역할군(그림용. 판정의 fcX와 달리 강타와 관계없이)
