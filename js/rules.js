@@ -18,20 +18,20 @@ const mvOf=k=>effMv(k,curStg());
 const shownOf=p=>{const e=p.e||mvOf(p.pk);return{r:p.r-e.up,c:p.c-e.arm}};
 const pitchCost=pk=>1+(G.prev&&Math.abs(PITCHES[pk].t-PITCHES[G.prev.pk].t)===2?1:0);
 // ── 기세와 필살기: 팀마다 기세 5칸. 가득 차면 수비 때는 투수 필살기, 공격 때는 타자 필살기를 한 번 쓸 수 있음
-const MO_MAX=15; // 수비 때 아웃 1개 = +1, 공격 때 출루 1번 = +1
+const MO_NEED=10,MO_MAX=25; // 기세: 수비 때 아웃 1개 = +1, 공격 때 출루 1번 = +1. 필살기 한 번에 10 소모, 최대 25까지 모아 둠
 const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'맞혀도 앞으로 못 보내는 공 (타격 결과 −2)'}};
 // ── 타자 필살기: 선수마다 하나(PLAYERS의 sp·sd). 지금 쓸 수 있는 것 = 타석 타자의 필살기(조건 충족 시) + 주자 플래시의 번개처럼
 // G.bsa: 이번 타석에 켜진 필살기. hawk·val·maxim·hermes는 다음 스윙 한 번, 나머지는 타석 끝까지. luca는 이번 공(pend.eye)
 const flashOn=()=>G.bases.some(k=>pX(k)==='flash');
 function bspOpts(){
-  if(!G||G.phase!=='bat'||!G.pend||G.mo[bt()]<MO_MAX)return[];
+  if(!G||G.phase!=='bat'||!G.pend||G.mo[bt()]<MO_NEED)return[];
   const A=G.bsa,k=batKey(),x=pX(k),run=G.bases.some(Boolean),o=[];
   const ok={hawk:run,clark:!A.clarkUsed,julio:1,leon:G.balls===3&&G.strikes===2,val:1,maxim:1,dom:!G.log.length,noah:run,hermes:1,luca:!G.pend.eye,hein:1}[x];
   if(ok&&!A[x])o.push(k);
   const f=G.bases.find(b=>pX(b)==='flash');if(f&&!A.flash)o.push(f);
   return o;
 }
-function useBsp(k){const x=pX(k);if(x==='luca')G.pend.eye=true;else G.bsa[x]=1;G.pend.bsp=k;G.mo[bt()]=0}
+function useBsp(k){const x=pX(k);if(x==='luca')G.pend.eye=true;else G.bsa[x]=1;G.pend.bsp=k;G.mo[bt()]-=MO_NEED}
 const DOM_WIN=15; // 커트, 커트! 승리 조건(연한 칸 적중 수)
 const BSP_ON=['hawk','clark','julio','leon','val','maxim','dom','noah','hermes','hein','flash'];
 function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX,G.mo[t]+n);const s=`${TEAM[t]} 기세 +${n} (${why})`;if(R)(R.mo=R.mo||[]).push(s);else G.msg=(G.msg?G.msg+' · ':'')+s}
@@ -110,7 +110,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.14-2';
+const VER='2026.12.14-3';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다

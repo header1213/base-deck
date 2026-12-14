@@ -9,7 +9,7 @@ function aiPitch(){
   if(G.visit[pt()]&&new Set(G.pc[pt()].hand).size<=1&&G.inning>1)doVisit(pt()); // 손패가 한 구종뿐이면 방문
   const rep=[...new Set(G.pc[pt()].hand)],stg=curStg(),types=Object.keys(G.deck[bt()]),cands=[];
   {const h=G.pc[pt()].hand,dup=h.findIndex((k,i)=>h.indexOf(k)!==i);if((G.bases[0]||G.bases[1])&&!G.nolead&&h.length>=4&&dup>=0&&rnd()<.2){const hv=G.half,iv=G.inning;doPick(pt(),dup);if(G.half!==hv||G.inning!==iv||G.over)return false}}
-  const full=G.mo[pt()]>=MO_MAX,sp=full&&G.strikes===2&&rnd()<.8?'win':full&&(G.bases[1]||G.bases[2])&&rnd()<.6?'rise':null;
+  const full=G.mo[pt()]>=MO_NEED,sp=full&&G.strikes===2&&rnd()<.8?'win':full&&(G.bases[1]||G.bases[2])&&rnd()<.6?'rise':null;
   const M=G.mis;
   for(const pk of rep)for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const e0=effFor(pk,stg,sp);if(!valid(pk,r,c,e0))continue;
@@ -58,7 +58,7 @@ function resolve(a){
   const P=PITCHES[G.pend.pk],{r,c}=G.pend,b=G.bs,z=inZ(r,c),A=G.bsa,x=pX(batKey()),h1=b.hand.length;
   const ck=b.hand.splice(a.ci,1)[0];b.disc.push(ck);
   const pd=G.pend,R={s0:[...G.score],a,ck,pk:pd.pk,z,steps:[],psp:pd.sp,bsp:pd.bsp||null,bspShown:pd.bspShown,pre:{outs:G.outs,score:[...G.score],bases:[...G.bases],balls:G.balls,strikes:G.strikes,nolead:G.nolead}},firstPitch=!G.log.length;let call;
-  if(pd.sp){G.mo[pt()]=0;R.steps.push(`투수 필살기 · ${SP[pd.sp].n}: ${SP[pd.sp].d}`)}
+  if(pd.sp){G.mo[pt()]-=MO_NEED;R.steps.push(`투수 필살기 · ${SP[pd.sp].n}: ${SP[pd.sp].d}`)}
   const T=(n,d)=>R.steps.push(`특성 [${n}] ${d}`),S=(n,d)=>R.steps.push(`필살기 [${n}] ${d}`);
   // '다음 스윙' 필살기는 스윙하면 소모
   const nx={hawk:A.hawk,val:A.val,maxim:A.maxim,hermes:A.hermes};if(a.type!=='take')A.hawk=A.val=A.maxim=A.hermes=0;

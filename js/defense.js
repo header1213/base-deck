@@ -50,10 +50,12 @@ const leadOf=k=>G.nolead&&pX(k)!=='flash'?0:LEAD;
 const CLOSE_SAFE=.3, CLOSE_W=.5, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=2, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
 // 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
+// 커버하러 가는 수비수는 타구를 쫓지 않고 정해진 베이스로 가므로 반응이 빠름(COVER_REACT). 거리가 같으면 유격수·2루수 우선, 투수는 마지막
+const COVER_REACT=1;
 function coverOf(b,excl){
   const B=BASES[b%4];let k=BASE_MAN[b%4];
-  if(excl.includes(k)){let bd=99;for(const x of ['P','1B','2B','3B','SS']){if(excl.includes(x))continue;const d=hd(FIELD[x][2],B);if(d<bd){bd=d;k=x}}}
-  const d=hd(FIELD[k][2],B);return{k,at:d?REACT+d:0};
+  if(excl.includes(k)){let bd=99;for(const x of ['SS','2B','1B','3B','P']){if(excl.includes(x))continue;const d=hd(FIELD[x][2],B);if(d<bd){bd=d;k=x}}}
+  const d=hd(FIELD[k][2],B);return{k,at:d?COVER_REACT+d:0};
 }
 // 공이 베이스에 닿는 시각: 공을 든 수비수가 직접 뛰기 vs 커버하러 온 수비수에게 송구 중 빠른 쪽
 function ballTo(src,b,excl){

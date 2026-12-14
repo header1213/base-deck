@@ -57,7 +57,7 @@ function renderHud(){
   const V=HUDV||{outs:G.outs,score:G.score,bases:G.bases,balls:G.balls,strikes:G.strikes};
   const dots=(n,m,cl)=>Array.from({length:m},(_,i)=>`<i class="${cl}${i<n?' on':''}"></i>`).join('');
   const base=(x,y,on)=>`<polygon points="${x},${y-6} ${x+6},${y} ${x},${y+6} ${x-6},${y}" fill="${on?'#f5c518':'none'}" stroke="${on?'#f5c518':'#8a97a8'}" stroke-width="1.6"/>`;
-  const pips=t=>`<span class="mo${G.mo[t]>=MO_MAX?' full':''}" role="img" aria-label="기세 ${G.mo[t]}/${MO_MAX}"><i style="width:${(G.mo[t]/MO_MAX*100).toFixed(0)}%"></i></span>`;
+  const pips=t=>`<span class="mo${G.mo[t]>=MO_NEED?' full':''}" role="img" aria-label="기세 ${G.mo[t]}/${MO_MAX} (필살기 ${MO_NEED}마다 한 번)"><i style="width:${(G.mo[t]/MO_MAX*100).toFixed(0)}%"></i></span>`;
   $('hud').innerHTML=`<div class="sc"><span><i style="background:${TCOL[0][0]}"></i>원정</span><b>${V.score[0]}</b>${pips(0)}<span><i style="background:${TCOL[1][0]}"></i>홈</span><b>${V.score[1]}</b>${pips(1)}</div>
   <div class="mid"><div class="inn"><b>${G.inning}</b><span>회${G.half?'말':'초'}</span></div><svg class="dia" viewBox="0 0 40 26" role="img" aria-label="주자 상황">${base(20,7,V.bases[1])}${base(8,18,V.bases[2])}${base(32,18,V.bases[0])}</svg></div>
   <div class="cnt"><div><em>B</em>${dots(V.balls,3,'b')}</div><div><em>S</em>${dots(V.strikes,2,'s')}</div><div><em>O</em>${dots(Math.min(2,V.outs),2,'o')}</div></div>
@@ -102,7 +102,7 @@ function renderAct(){let mo='',sp='',vis='';
       const tip=!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${pkTip}${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b class="grn">터널링</b>은 맞혀도 파울 (체력 −2)</small>':''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
 `;
-      if(G.mo[pt()]>=MO_MAX)sp=`<span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
+      if(G.mo[pt()]>=MO_NEED)sp=`<span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
       const vb=G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':'';
       // 가로 화면은 마운드 방문을 무대 아래 여백에 띄워 오른쪽 패널(손패) 자리를 확보
       if(LAND.matches)vis=vb;else h+=`      <div class="row1">${vb}<span style="flex:1"></span>${infoBtn}</div>`;
