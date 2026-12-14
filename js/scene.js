@@ -134,7 +134,7 @@ function sceneBat(V){
 }
 // 타석의 타자(포수 뒤 시점): 우타는 화면 왼쪽, 좌타는 오른쪽 타석
 function batterFig(){
-  if(!G)return'';const R=rhb(),col=TCOL[bt()],role=cX(batKey()),mode=SKIN.on,rc=role&&RCOL[role],no=G.li[bt()]%9+1;
+  if(!G)return'';const R=rhb(),col=TCOL[bt()],role=cX(batKey()),mode=SKIN.on,rc=role&&RCOL[role];
   // 타석에 선 말(포수 뒤에서 본 등 쪽). 좌표는 원래 타자 그림의 기준 칸(아래에서 2.15배로 키움). 우타 기준, 좌타는 좌우 반전
   const body=lighten(col[0],.0),shade='rgba(0,0,0,.18)',BAT='#c8955a',BAT2='#9b6a35';
   // 배트: 손잡이(손 아래 노브)에서 위쪽 머리 뒤로 굵어지는 모양
@@ -157,10 +157,8 @@ function batterFig(){
     `<path d="${`M${P(.5,-1).map(f1)}L${P(.93,-4).map(f1)}`}" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>`+
     (mode==='chest'&&rc?`<circle cx="46" cy="478" r="9" fill="${rc}" stroke="#0d1626" stroke-width="1.5"/>${roleIcon(role,46,478,7.5)}`:'');
   const g=`<g opacity=".97" transform="translate(42 562) scale(.8) translate(-46 -562)"><ellipse cx="48" cy="562" rx="58" ry="11" fill="rgba(0,0,0,.25)"/><g stroke="#fff" stroke-width="6" stroke-linejoin="round">${shapes}</g><g stroke="#0d1626" stroke-width="2.2" stroke-linejoin="round">${shapes}</g>${det}</g>`;
-  // 등번호(타순): 좌우 반전 뒤에도 글자가 바로 보이게 따로 그림
-  const nX=-79+2.15*(42+12*.8),nY=-580+2.15*(562-46*.8),num=`<text x="${f1(R?nX:400-nX)}" y="${f1(nY)}" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" stroke="#0d1626" stroke-width="5" paint-order="stroke" opacity=".95">${no}</text>`;
   const big=`<g transform="translate(-79 -580) scale(2.15)">${g}</g>`;
-  return(R?big:`<g transform="translate(400 0) scale(-1 1)">${big}</g>`)+num;
+  return R?big:`<g transform="translate(400 0) scale(-1 1)">${big}</g>`;
 }
 // 견제 장면(높은 시점): 투수가 베이스로 던지고, 리드하던 주자는 걸어서(슬라이딩 없이) 귀루. 클로스 플레이처럼 심판이 판정
 // fx={b,out,b0,ft}, t는 초. 공 도착 PICK_T, 주자 도착은 아웃이면 조금 늦게, 세이프면 조금 빨리
@@ -224,8 +222,8 @@ function sceneDef(df,t){
     const isF=pX(x.k)==='flash'&&(x.dash||G.bsa&&G.bsa.flash)&&!x.bat;
     if(x.dash&&t>x.st&&t<arr+.3){const d=Math.max(.04,(arr-x.st)/9);for(let i=5;i>=1;i--){const q=at(t-d*i);if(t-d*i<x.st)continue;figs.push([p[1]-.005+i*.001,fig(q[0],q[1],c,['#ffd21a','#fff3a0'],'',` opacity="${(.42-i*.07).toFixed(2)}"`)])}}
     if(isF&&!out&&!(x.fin>=4&&t>arr))figs.push([p[1]-.009,aura(p[0],p[1],c,t)]);
-    // 홈인한 주자: 덕아웃(3루 쪽 뒤) 방향으로 걸어 나가며 사라짐
-    if(x.fin>=4&&!x.out&&t>arr){const g=(t-arr)/1.1;if(g>=1)continue;const H=wp(BASES[0]),D=wp(BASES[3]);p=[H[0]+(D[0]-H[0])*.22*g,H[1]+(D[1]-H[1])*.22*g-.25*g];
+    // 홈인한 주자: 덕아웃(3루 쪽 뒤) 방향으로 걸어 나가며 사라짐. 장면 끝(마지막 도착 +0.6)보다 먼저 완전히 사라지게 0.5 동안
+    if(x.fin>=4&&!x.out&&t>arr){const g=(t-arr)/.5;if(g>=1)continue;const H=wp(BASES[0]),D=wp(BASES[3]);p=[H[0]+(D[0]-H[0])*.22*g,H[1]+(D[1]-H[1])*.22*g-.25*g];
       figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],'',` opacity="${(1-g).toFixed(2)}"`,t*Math.PI*1.2,null,cX(x.k))]);continue}
     figs.push([p[1]-.01,fig(p[0],p[1],c,TCOL[bt()],out?'아웃':'',out?' opacity=".55"':'',t>x.st&&t<arr?t*Math.PI*1.5+x.cur:null,null,cX(x.k))]);
   }

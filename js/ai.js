@@ -104,8 +104,8 @@ function resolve(a){
         if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 진한 칸 파워 +1')}
         if((G.bases[1]||G.bases[2])&&x==='leon'){pw++;T('해결사','득점권 파워 +1')}
         if(cv==='D'&&x==='maxim'&&!G.swung){pw+=2;T('한방','타석 첫 스윙 진한 칸 파워 +2')}
-        if(pw)e={...e,d:Math.min(FS,e.d+pw)}}
-      call='X';R.inplay=e;R.tr=tr;
+        if(pw){if(e.d+pw>FS){e={hr:1};R.steps.push('파워 보정으로 타구가 담장을 넘어감 → 홈런!')}else e={...e,d:e.d+pw}}}
+      call='X';R.inplay=e;R.tr=e.hr?'F':tr;
     }
   }
   R.call=call;if(a.type!=='take')G.swung=1;
