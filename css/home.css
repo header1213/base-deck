@@ -113,3 +113,5 @@ html:not(.ingame){scrollbar-width:none}html:not(.ingame)::-webkit-scrollbar{disp
 .pcard[class*=cb-],.bnm[class*=cb-],.fgc[class*=cb-]{border:2px solid var(--cc)}
 .clsbox{display:grid;gap:6px;margin:6px 0 8px}.clsbox p{margin:0;padding:6px 10px;font-size:12px;line-height:1.45;border-left:4px solid var(--cc);background:var(--pan);border-radius:8px}
 .lulist li[class*=cb-]{border-left:4px solid var(--cc)}
+.shopit.skin .skp{width:100%;max-width:200px;height:auto;background:#2f7d45;border-radius:10px;margin-bottom:4px}
+.shopit.skin.on{border-color:#074CA1;box-shadow:0 0 0 2px rgba(7,76,161,.25)}.shopit.skin button .cd{width:10px;height:10px;display:inline-block;background:linear-gradient(135deg,#a6f0ff,#4aa8ff);border-radius:2px;transform:rotate(45deg) scale(.85);margin-right:2px}
