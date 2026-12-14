@@ -32,14 +32,16 @@ function defend(d,tk,fly,hard){
 // 타자는 인플레이 타구로 2루까지만(3루타는 추후 선수 특성으로만)
 const BAT_MAX=2;
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1;
-// 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱
+const HARD_PICK=1, RUN_FAST=2/3, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1, HERMES_JUMP=.3, NOAH_WP=.25;
+// 민첩(헤르메스) 타자 출발 앞당김, 집중력(노아) 폭투 확률 / 하드 히트 줍는 시간, 제트 주루(틱/칸), 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
 const cX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].c:null; // 역할군
 // 수비 위치(FIELD 키)를 맡은 수비 팀 선수의 역할군. 투수·시뮬레이터는 없음
 const fcX=who=>{if(!G||!G.lu||!G.lpos)return null;const t=1-G.half,i=G.lpos[t].indexOf(who);return i>=0?cX(G.lu[t][i]):null};
+// 타자가 1루로 출발하는 시각: 민첩(헤르메스)은 내야수가 처리하는 타구에서 빨리 출발(내야 안타용)
+const batDelay=(k,fd)=>pX(k)==='hermes'&&fd&&!OFS.includes(fd.who)?BAT_DELAY-HERMES_JUMP:BAT_DELAY;
 const runOf=k=>cX(k)==='jet'?RUN_FAST:RUN; // 베이스에 있던 주자만. 타자 주자는 RUN
 // 송구 속도: 그 수비 위치의 선수가 캐논이면 +2
 const thrOf=who=>fcX(who)==='cannon'?THROW+ARM_UP:THROW;
@@ -67,7 +69,7 @@ function runPlay(fd,caught){
   const occ=b=>G.bases[b-1],rs=[];
   // 주자는 기본 리드 1칸(견제구를 던진 공에는 리드 없음). 잡힌 뜬공은 태그업이라 리드 없음
   for(let i=3;i>=1;i--)if(occ(i)){const k=occ(i);rs.push({cur:i,k,run:runOf(k),st:caught?fd.t:RUN_LEAD,tag:caught?1:0,lead:caught?0:leadOf(k)})}
-  if(!caught){const k=batKey();rs.push({cur:0,k,run:RUN,st:BAT_DELAY,bat:1})} // 제트 주루는 주자일 때만(타자 주자는 기본 속도)
+  if(!caught){const k=batKey();rs.push({cur:0,k,run:RUN,st:batDelay(k,fd),bat:1})} // 제트 주루는 주자일 때만(타자 주자는 기본 속도)
   const src={pos:fd.pos,t:caught?fd.t+(fd.tag!=null?fd.tag:TAG_HOLD):fd.tt,who:fd.who},ARR=(x,b)=>x.st+BG*x.run*(b-x.cur)-(x.lead||0)*x.run;
   const first=b=>ballTo(src,b,[fd.who]);
   for(const x of rs){

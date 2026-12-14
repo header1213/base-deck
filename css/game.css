@@ -66,8 +66,8 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 @keyframes cut{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
 .log{margin-top:10px;background:none;border:0;padding:0}.log summary{min-height:40px;color:var(--mut);font-weight:500;font-size:14px}
 .sc{grid-template-columns:auto auto auto!important}
-.mo{display:block;position:relative;width:50px;height:7px;margin-left:2px;border-radius:4px;background:#2b4a78;overflow:hidden;background-image:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#04285c calc(20% - 1px) 20%)}
-/* 기세 25칸 중 필살기 10칸(40%)·20칸(80%) 자리 표시 */.mo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(40% - 1px),#fff calc(40% - 1px) calc(40% + 1px),transparent calc(40% + 1px) calc(80% - 1px),#fff calc(80% - 1px) calc(80% + 1px),transparent calc(80% + 1px));opacity:.7;pointer-events:none}.mo i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.mo{display:block;position:relative;width:50px;height:7px;margin-left:2px;border-radius:2px;transform:skewX(-25deg);background:#2b4a78;overflow:hidden;background-image:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#04285c calc(20% - 1px) 20%)}
+/* 기세 25칸 중 필살기 10칸(40%)·20칸(80%) 자리 표시 */.mo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(40% - 1px),#fff calc(40% - 1px) calc(40% + 1px),transparent calc(40% + 1px) calc(80% - 1px),#fff calc(80% - 1px) calc(80% + 1px),transparent calc(80% + 1px));opacity:.7;pointer-events:none}.mo i{display:block;height:100%;background:var(--gold);border-radius:1px}
 .mo.full{box-shadow:0 0 8px #ffd23f;animation:glow 1s ease-in-out infinite}.mo.full i{background:#ffe680}
 .misline{margin:6px 0 0!important;font-size:14px;color:var(--mut)}
 @keyframes glow{50%{box-shadow:0 0 1px #ffd23f}}

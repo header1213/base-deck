@@ -64,7 +64,9 @@ function commitPitch(pk,r,c,sp){
   const t=pt(),stg=curStg(),poss=possible(t),un=poss.filter(k=>k!==pk),e=effFor(pk,stg,sp);
   // 타자가 스윙하기 전까지 보여줄 '던지기 전' 투수 상태
   G.pv={sta:G.sta[t],disc:G.pc[t].disc.slice(),hand:G.pc[t].hand.length,done:!!(G.mis&&G.mis.done)};
-  G.pend={pk,r,c,e,stg,poss,hide:stg>=2&&un.length?un[rnd()*un.length|0]:null,cost:pitchCost(pk),sp:sp||null,pow:sp==='win'?2:0};
+  // 이번 공이 아닌 구종 하나 공개: 투수가 지쳤을 때(2단계 이상), 또는 인내심(루카) 타자의 2스트라이크
+  const hideOn=un.length&&(stg>=2||(pX(batKey())==='luca'&&G.strikes===2));
+  G.pend={pk,r,c,e,stg,poss,hide:hideOn?un[rnd()*un.length|0]:null,cost:pitchCost(pk),sp:sp||null,pow:sp==='win'?2:0};
   const hd_=G.pc[t].hand,i=hd_.indexOf(pk);if(i>=0)G.pc[t].disc.push(hd_.splice(i,1)[0]);
   G.sta[t]=Math.max(0,G.sta[t]-G.pend.cost);
   const M=G.mis;
@@ -110,7 +112,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.14-6';
+const VER='2026.12.14-7';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
