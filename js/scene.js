@@ -66,13 +66,14 @@ const roleAt=(k,t)=>{if(!G||!G.lpos)return null;const i=G.lpos[t].indexOf(k);ret
 const fName=(k,t)=>{const i=G&&G.lpos?G.lpos[t].indexOf(k):-1,P=i>=0&&PLAYERS[G.lu[t][i]];return P?P.n:FIELD[k][0]};
 // 심판: call = null(대기) | 'safe'(양팔 벌림) | 'out'(주먹 들기)
 function ump(X,Z,c,call){
-  const[x,y,s]=P3(X,Z,0,c),k=s*.55,bk='#1b1f27';
-  const arm=(dx,ang,len)=>`<rect x="${f1(x+dx-k*.04)}" y="${f1(y-k*.8)}" width="${f1(k*.08)}" height="${f1(k*len)}" rx="${f1(k*.04)}" fill="${bk}" transform="rotate(${ang} ${f1(x+dx)} ${f1(y-k*.76)})"/>`;
-  const arms=call==='safe'?arm(-k*.16,90,.42)+arm(k*.16,-90,.42):call==='out'?arm(-k*.2,10,.3)+arm(k*.16,-160,.36)+`<circle cx="${f1(x+k*.22)}" cy="${f1(y-k*1.1)}" r="${f1(k*.06)}" fill="#e3b98f"/>`:arm(-k*.2,10,.3)+arm(k*.2,-10,.3);
-  return`<g><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".35"/>
-  <rect x="${f1(x-k*.12)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" fill="#8a8f99"/><rect x="${f1(x+k*.02)}" y="${f1(y-k*.44)}" width="${f1(k*.1)}" height="${f1(k*.44)}" fill="#7b808a"/>
-  ${arms}<rect x="${f1(x-k*.17)}" y="${f1(y-k*.82)}" width="${f1(k*.34)}" height="${f1(k*.42)}" rx="${f1(k*.09)}" fill="${bk}"/>
-  <circle cx="${f1(x)}" cy="${f1(y-k*.94)}" r="${f1(k*.11)}" fill="#e3b98f"/><path d="M${f1(x-k*.12)},${f1(y-k*.95)}a${f1(k*.12)},${f1(k*.12)} 0 0 1 ${f1(k*.24)},0h${f1(k*.06)}z" fill="${bk}"/>
+  const[x,y,s]=P3(X,Z,0,c),k=s*.55,col=['#2b303b','#15181f'],W=f1(Math.min(6,Math.max(1.6,k*.1))),w=f1(Math.min(2.4,Math.max(.7,k*.03)));
+  // 팔(몸 뒤에서 나옴): 각도 0 = 아래로. 세이프는 양팔 수평, 아웃은 오른팔(화면 오른쪽)을 들어 주먹
+  const arm=(g,ang,L=k*.3)=>{const sx=x+g*k*.12,sy=y-k*.5;return`<g transform="rotate(${ang} ${f1(sx)} ${f1(sy)})"><rect x="${f1(sx-k*.05)}" y="${f1(sy-k*.04)}" width="${f1(k*.1)}" height="${f1(L)}" rx="${f1(k*.05)}" fill="${col[0]}"/><circle cx="${f1(sx)}" cy="${f1(sy+L)}" r="${f1(k*.055)}" fill="${PSKIN}"/></g>`};
+  const arms=call==='safe'?arm(-1,90)+arm(1,-90):call==='out'?arm(-1,18)+arm(1,-138,k*.4):arm(-1,16)+arm(1,-16);
+  // 마스크: 얼굴 앞 철망
+  const mk=`<path d="M${f1(x-k*.12)},${f1(y-k*.75)}H${f1(x+k*.12)}M${f1(x-k*.11)},${f1(y-k*.69)}H${f1(x+k*.11)}M${f1(x-k*.035)},${f1(y-k*.79)}V${f1(y-k*.63)}M${f1(x+k*.035)},${f1(y-k*.79)}V${f1(y-k*.63)}" stroke="#15181f" stroke-width="${f1(Math.max(.6,k*.022))}" stroke-linecap="round" fill="none"/>`;
+  return`<g><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".3"/>
+  <g stroke="#fff" stroke-width="${W}" stroke-linejoin="round">${arms}</g><g stroke="#0d1626" stroke-width="${w}">${arms}</g>${pawn(x,y,k,col,null,'none')}${mk}
   ${call?`<text x="${f1(x)}" y="${f1(y-k*1.35)}" text-anchor="middle" font-size="${f1(Math.max(11,k*.34))}" font-weight="700" fill="${call==='safe'?'#7fe39a':'#ff8a80'}" stroke="#0d1626" stroke-width="3" paint-order="stroke">${call==='safe'?'세이프':'아웃'}</text>`:''}</g>`;
 }
 // 경기장: 하늘, 관중석, 펜스, 육각 필드, 베이스
@@ -129,13 +130,33 @@ function sceneBat(V){
 }
 // 타석의 타자(포수 뒤 시점): 우타는 화면 왼쪽, 좌타는 오른쪽 타석
 function batterFig(){
-  if(!G)return'';const R=rhb(),col=TCOL[bt()],x=46,y=562,k=170,role=cX(batKey()),ln=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-  // 뒤에서 본 말 + 배트(손잡이 쪽을 어깨 앞에 쥐고 위로 세움)
-  const bat=ln(88,455,62,342,'#fff',16)+ln(88,455,62,342,'#0d1626',10)+ln(88,455,62,342,'#b07a3c',7)+ln(88,455,82,430,'#1d2433',7);
-  const hand=`<ellipse cx="80" cy="462" rx="15" ry="11" fill="${col[0]}" stroke="#0d1626" stroke-width="3"/><circle cx="89" cy="452" r="7" fill="${PSKIN}" stroke="#0d1626" stroke-width="2"/>`;
-  const g=`<g opacity=".97"><ellipse cx="${x}" cy="${y+4}" rx="54" ry="10" fill="rgba(0,0,0,.25)"/>${pawn(x,y,k,col,role,SKIN.on,true)}${bat}${hand}</g>`;
+  if(!G)return'';const R=rhb(),col=TCOL[bt()],role=cX(batKey()),mode=SKIN.on,rc=role&&RCOL[role],no=G.li[bt()]%9+1;
+  // 타석에 선 말(포수 뒤에서 본 등 쪽). 좌표는 원래 타자 그림의 기준 칸(아래에서 2.15배로 키움). 우타 기준, 좌타는 좌우 반전
+  const body=lighten(col[0],.0),shade='rgba(0,0,0,.18)',BAT='#c8955a',BAT2='#9b6a35';
+  // 배트: 손잡이(손 아래 노브)에서 위쪽 머리 뒤로 굵어지는 모양
+  const bx0=92,by0=446,bx1=54,by1=318,dx=bx1-bx0,dy=by1-by0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,P=(t,wd)=>[bx0+dx*t+nx*wd,by0+dy*t+ny*wd];
+  const bp=[P(0,3),P(.45,3.6),P(.75,6.5),P(.97,7),P(.97,-7),P(.75,-6.5),P(.45,-3.6),P(0,-3)],bpath=`M${bp.map(q=>q.map(f1).join(',')).join('L')}Z`,tip=P(.97,0);
+  const sh=[];
+  sh.push(`<ellipse cx="46" cy="556" rx="50" ry="13" fill="${col[1]}"/><rect x="-4" y="541" width="100" height="15" fill="${col[1]}"/><ellipse cx="46" cy="541" rx="50" ry="13" fill="${mode==='ring'&&rc?rc:lighten(col[0],.15)}"/>`);
+  sh.push(`<path d="M6,541 C10,500 18,462 34,444 L58,444 C74,462 82,500 86,541 Z" fill="${body}"/>`);
+  sh.push(`<path d="M86,541 C82,500 74,462 58,444 L52,444 C64,470 70,505 70,541 Z" fill="${shade}"/>`);
+  // 뒤로 든 팔(오른쪽 어깨 → 손)
+  sh.push(`<path d="M60,452 C70,448 80,440 86,430 L96,436 C90,452 76,466 64,470 Z" fill="${body}"/>`);
+  // 헬멧(귀덮개가 투수 쪽)과 목
+  sh.push(`<ellipse cx="46" cy="444" rx="17" ry="6" fill="${col[1]}"/>`);
+  sh.push(`<path d="M17,414 A29,29 0 0 1 75,410 L79,420 C80,430 74,436 66,437 L30,438 C22,434 17,426 17,414 Z" fill="${col[1]}"/>`);
+  sh.push(`<path d="M75,410 C84,409 90,412 92,416 C86,418 80,419 77,419 Z" fill="${col[1]}"/>`);
+  sh.push(`<path d="${bpath}" fill="${BAT}"/><ellipse cx="${f1(bx0+nx*0)}" cy="${f1(by0)}" rx="5.5" ry="3.5" transform="rotate(${f1(Math.atan2(dy,dx)*180/Math.PI+90)} ${bx0} ${by0})" fill="${BAT2}"/>`);
+  sh.push(`<circle cx="90" cy="440" r="7.5" fill="#f4f5f7"/><circle cx="86" cy="430" r="7.5" fill="#f4f5f7"/>`);
+  const shapes=sh.join('');
+  const det=`<path d="M24,420 A24,22 0 0 1 46,392" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>`+
+    `<path d="${`M${P(.5,-1).map(f1)}L${P(.93,-4).map(f1)}`}" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>`+
+    (mode==='chest'&&rc?`<circle cx="46" cy="478" r="9" fill="${rc}" stroke="#0d1626" stroke-width="1.5"/>${roleIcon(role,46,478,7.5)}`:'');
+  const g=`<g opacity=".97" transform="translate(42 562) scale(.8) translate(-46 -562)"><ellipse cx="48" cy="562" rx="58" ry="11" fill="rgba(0,0,0,.25)"/><g stroke="#fff" stroke-width="6" stroke-linejoin="round">${shapes}</g><g stroke="#0d1626" stroke-width="2.2" stroke-linejoin="round">${shapes}</g>${det}</g>`;
+  // 등번호(타순): 좌우 반전 뒤에도 글자가 바로 보이게 따로 그림
+  const nX=-79+2.15*(42+12*.8),nY=-580+2.15*(562-46*.8),num=`<text x="${f1(R?nX:400-nX)}" y="${f1(nY)}" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" stroke="#0d1626" stroke-width="5" paint-order="stroke" opacity=".95">${no}</text>`;
   const big=`<g transform="translate(-79 -580) scale(2.15)">${g}</g>`;
-  return R?big:`<g transform="translate(400 0) scale(-1 1)">${big}</g>`;
+  return(R?big:`<g transform="translate(400 0) scale(-1 1)">${big}</g>`)+num;
 }
 // 견제 장면(높은 시점): 투수가 베이스로 던지고, 리드하던 주자는 걸어서(슬라이딩 없이) 귀루. 클로스 플레이처럼 심판이 판정
 // fx={b,out,b0,ft}, t는 초. 공 도착 PICK_T, 주자 도착은 아웃이면 조금 늦게, 세이프면 조금 빨리
