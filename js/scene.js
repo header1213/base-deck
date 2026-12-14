@@ -14,11 +14,11 @@ function aura(X,Z,c,ph=null){const[x,y,s]=P3(X,Z,0,c),k=s*.55,a0=ph==null?0:ph*4
   const zz=a=>{const cx=x+Math.cos(a)*k*.36,cy=y-k*.55+Math.sin(a)*k*.5;return`<path d="M${f1(cx)},${f1(cy-k*.1)}l${f1(k*.07)},${f1(k*.08)}l${f1(-k*.08)},${f1(k*.02)}l${f1(k*.07)},${f1(k*.1)}" fill="none" stroke="#fff6b0" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`};
   return`<g${ph==null?' class="aura"':''} opacity="${op.toFixed(2)}"><ellipse cx="${f1(x)}" cy="${f1(y-k*.5)}" rx="${f1(k*.38)}" ry="${f1(k*.64)}" fill="#ffe14d" opacity=".3"/><ellipse cx="${f1(x)}" cy="${f1(y-k*.5)}" rx="${f1(k*.38)}" ry="${f1(k*.64)}" fill="none" stroke="#ffd21a" stroke-width="${sw}" opacity=".75"/>${zz(a0+.6)}${zz(a0+2.9)}${zz(a0+4.6)}</g>`}
 // 선수 모델: 보드게임 말(받침·종 모양 몸) + 꼬마 얼굴 + 스티커 흰 테두리
-// role: 역할군(jet·laser·cannon·drill). 표시 방식은 적용한 스킨(skinOn): label(이름표 색, 기본) | hat(머리 장식) | ring(받침 색) | chest(가슴 엠블럼)
+// role: 역할군(jet·laser·cannon·drill). 이름판 왼쪽 역할군 색 띠는 늘 표시. 상점 스킨(SKIN.on, 하나만): hat(머리 장식) | ring(받침 색) | chest(가슴 엠블럼) | null
 const RCOL={jet:'#2f6fed',laser:'#16a35a',cannon:'#e5484d',drill:'#d49400'};
-const SKINS={label:{n:'이름표 색',d:'이름판 왼쪽 끝에 역할군 색 띠',price:0},hat:{n:'머리 장식',d:'모자 장식: 제트 날개 · 레이저 고글 · 캐논 포신 · 드릴 뿔',price:0},ring:{n:'받침 색',d:'말 받침 윗면이 역할군 색',price:0},chest:{n:'가슴 엠블럼',d:'몸 가운데 역할군 색 아이콘',price:0}};
-const SKIN={own:['label'],on:'label'};
-try{const v=JSON.parse(localStorage.getItem('sbb-skin'));if(v&&Array.isArray(v.own)){SKIN.own=[...new Set(['label',...v.own.filter(k=>SKINS[k])])];if(SKINS[v.on]&&SKIN.own.includes(v.on))SKIN.on=v.on}}catch(e){}
+const SKINS={hat:{n:'머리 장식',d:'모자 장식: 제트 날개 · 레이저 고글 · 캐논 포신 · 드릴 뿔',price:0},ring:{n:'받침 색',d:'말 받침 윗면이 역할군 색',price:0},chest:{n:'가슴 엠블럼',d:'몸 가운데 역할군 색 아이콘',price:0}};
+const SKIN={own:[],on:null};
+try{const v=JSON.parse(localStorage.getItem('sbb-skin'));if(v&&Array.isArray(v.own)){SKIN.own=[...new Set(v.own.filter(k=>SKINS[k]))];if(SKINS[v.on]&&SKIN.own.includes(v.on))SKIN.on=v.on}}catch(e){}
 const skinSave=()=>{try{localStorage.setItem('sbb-skin',JSON.stringify(SKIN))}catch(e){}};
 const PSKIN='#f0c9a0',PINK='#1d2433';
 const lighten=(h,p)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v+(255-v)*p);return'#'+[n>>16,n>>8&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
@@ -54,10 +54,10 @@ function fig(X,Z,c,col,lab,extra='',run=null,wind=null,role=null){
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*8)} ${f1(x)} ${f1(y)})"`;
   else if(wind!=null&&wind<1)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(wind*Math.PI*2))*k*.1)})"`;
   const bar=wind!=null?(()=>{const w=Math.max(16,k*.7),h=Math.max(4,k*.1),bx=x-w/2,by=y-k*1.28-h;return`<rect x="${f1(bx-1)}" y="${f1(by-1)}" width="${f1(w+2)}" height="${f1(h+2)}" rx="${f1(h/2+1)}" fill="#0d1626" opacity=".75"/><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w*Math.min(1,wind))}" height="${f1(h)}" rx="${f1(h/2)}" fill="${wind>=1?'#7fe39a':'#ffe680'}"/>`})():'';
-  // 이름표: 어두운 반투명 이름판. 이름표 색 스킨이면 왼쪽 끝에 역할군 색 띠
+  // 이름표: 어두운 반투명 이름판, 왼쪽 끝에 역할군 색 띠
   // 글자 크기는 이름 길이와 관계없이, 원근에 따라서도 9~11로만 조금 변함. '아웃' 표시는 이름판 없이 글자만
   let tx='';const ty=y+k*.32+7;
-  if(lab&&lab!=='아웃'){const fs=Math.min(11,Math.max(9,9+(k-14)*.05)),n=String(lab).length,rc=mode==='label'&&role&&RCOL[role],sw=rc?fs*.3:0,
+  if(lab&&lab!=='아웃'){const fs=Math.min(11,Math.max(9,9+(k-14)*.05)),n=String(lab).length,rc=role&&RCOL[role],sw=rc?fs*.3:0,
       w=fs*n+fs*.9+sw,h=fs*1.4,X=x-w/2,Y=ty-fs*1.02;
     tx=`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h*.3)}" fill="#0d1626" fill-opacity=".78"/>${rc?`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(sw)}" height="${f1(h)}" rx="${f1(sw*.45)}" fill="${rc}"/>`:''}<text x="${f1(x+sw/2)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(fs)}" font-weight="700" fill="#fff">${lab}</text>`}
   else if(lab)tx=`<text x="${f1(x)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(Math.max(8,k*.28))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`;

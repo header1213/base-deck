@@ -118,10 +118,10 @@ function deckTab(){
 function shopTab(){
   return`<h2 class="sub">상점</h2><p class="muted">카드팩은 준비 중이에요.</p>
   <div class="shopgrid">${[['기본 카드팩','스윙 카드 3장','골드 500'],['프리미엄 카드팩','스윙 카드 5장 · 희귀 1장 확정','다이아 100']].map(([a,b,c])=>`<div class="shopit"><div class="pack"></div><b>${a}</b><span>${b}</span><button disabled>${c}</button></div>`).join('')}</div>
-  <h2 class="sub">선수 스킨</h2><p class="muted">경기 화면에서 선수의 역할군을 보여 주는 방식이에요. 한 번에 하나만 적용돼요.</p>
+  <h2 class="sub">선수 스킨</h2><p class="muted">선수 말에 역할군 장식을 더해요. 한 번에 하나만 적용되고, 적용 중인 스킨을 다시 누르면 해제돼요.</p>
   ${SET.msg&&SET.tab==='shop'?`<p class="toast">${SET.msg}</p>`:''}
   <div class="shopgrid">${Object.entries(SKINS).map(([k,S])=>{const own=SKIN.own.includes(k),on=SKIN.on===k;
-    return`<div class="shopit skin${on?' on':''}">${skinPrev(k)}<b>${S.n}</b><span>${S.d}</span><button data-act="skin" data-v="${k}"${on?' disabled':''}>${on?'적용 중':own?'적용':`<i class="cd"></i> 다이아 ${S.price}`}</button></div>`}).join('')}</div>
+    return`<div class="shopit skin${on?' on':''}">${skinPrev(k)}<b>${S.n}</b><span>${S.d}</span><button data-act="skin" data-v="${k}"${on?' class="on"':''}>${on?'적용 중 · 해제':own?'적용':`<i class="cd"></i> 다이아 ${S.price}`}</button></div>`}).join('')}</div>
   <h2 class="sub">외형</h2><div class="shopgrid">${['배트','유니폼','구장','카드 테두리'].map(a=>`<div class="shopit sm"><b>${a}</b><span>준비 중</span></div>`).join('')}</div>`;
 }
 // 스킨 미리보기: 원정 팀 말 네 개(제트·레이저·캐논·드릴)를 그 스킨으로
@@ -190,8 +190,9 @@ function setupAct(a,v,ev,el){
   else if(a==='presets')SET.pre=!SET.pre;
   else if(a==='phand'){P.hand=v;saveMy()}
   else if(a==='skin'){const S=SKINS[v];
-    // 처음 누르면 구매하고 바로 적용, 이미 가진 스킨은 적용만. 한 번에 하나만 적용
-    if(S&&SKIN.on!==v){if(SKIN.own.includes(v)){SKIN.on=v;SET.msg=`[${S.n}] 적용했어요.`}
+    // 처음 누르면 구매하고 바로 적용, 가진 스킨은 적용, 적용 중인 스킨은 해제. 한 번에 하나만 적용
+    if(S&&SKIN.on===v){SKIN.on=null;SET.msg=`[${S.n}] 해제했어요.`;skinSave()}
+    else if(S){if(SKIN.own.includes(v)){SKIN.on=v;SET.msg=`[${S.n}] 적용했어요.`}
       else if(PROF.dia<S.price)SET.msg='다이아가 부족해요.';
       else{PROF.dia-=S.price;SKIN.own.push(v);SKIN.on=v;SET.msg=`[${S.n}] 구매 완료 · 적용했어요.`}
       skinSave()}}
