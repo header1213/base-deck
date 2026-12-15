@@ -6,7 +6,7 @@ const STA_MAX=12, REST=4;
 // 타석이 타자 아웃으로 끝나면 회복: 아웃 1개 +3, 병살(아웃 2개 이상) +5. 출루하면 회복 없음. 견제사는 세지 않음
 const OUT_REC=[0,3,5,5];
 // 마운드 방문: 구종 덱 전체를 다시 섞고 손패 4장을 새로 뽑음
-function doVisit(t){G.visit[t]=0;initP(t);pDraw(t);G.prev=null;G.msg=`${TEAM[t]} 마운드 방문 · 구종 덱을 다시 섞음`}
+function doVisit(t){G.visit[t]=0;initP(t);pDraw(t);G.pc[t].newN=G.pc[t].hand.length;G.pseq=(G.pseq||0)+1;G.prev=null;G.msg=`${TEAM[t]} 마운드 방문 · 구종 덱을 다시 섞음`}
 const stgOf=s=>s>=7?0:s>=3?1:2, STG=['정상','지침','한계'];
 const shrink=v=>Math.abs(v)===2?Math.sign(v):v;
 // 좌투는 옆 무브먼트 방향이 반대
@@ -48,7 +48,7 @@ function doPick(t,i){
   if(out){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;if(G.outs>=3){try{inningCut(finNow()?'end':'half',reduced()?0:PICK_MS)}catch(e){}return endHalf()}}
   else G.msg=`견제 · 주자 리드 없음 · 버린 공 ${PITCHES[k].n}`;
 }
-function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[]};for(let i=0;i<3;i++)pDraw(t)}
+function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[],fresh:1};for(let i=0;i<3;i++)pDraw(t)}
 function pDraw(t){const p=G.pc[t];if(!p.draw.length){p.draw=shuffle(p.disc);p.disc=[]}if(p.draw.length)p.hand.push(p.draw.pop())}
 // 타자가 볼 때 아직 던질 수 있는 구종 = 최초 장수 − 버린 장수 > 0
 const possible=t=>G.pit[t].filter(k=>G.pdeck[t][k]-G.pc[t].disc.filter(x=>x===k).length>0);
@@ -116,7 +116,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.15-12';
+const VER='2026.12.15-13';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -142,7 +142,9 @@ function startAB(){
 // 타석 중 덱이 바닥나면 다시 섞지 않고 '안간힘'(진한 칸 1개) 카드만 계속 받는다. 도미니크(끈질김)는 '커트'
 function drawCard(){const b=G.bs;b.hand.push(b.draw.length?b.draw.pop():pX(batKey())==='dom'?'CUT':'DOT')}
 function beginPitch(){
-  G.res=null;G.pend=null;G.nolead=0;G.draft={pk:null,r:null,c:null,sr:null,sc:null};G.phase='pitch';pDraw(pt());
+  G.res=null;G.pend=null;G.nolead=0;G.draft={pk:null,r:null,c:null,sr:null,sc:null};G.phase='pitch';
+  // 화면 연출용: 투구마다 진입 번호를 올리고, 이번에 새로 받은 구종 수를 기록(덱을 새로 꾸린 직후면 손패 전부)
+  {const ph=G.pc[pt()],h0=ph.fresh?0:ph.hand.length;pDraw(pt());ph.newN=ph.hand.length-h0;ph.fresh=0;G.pseq=(G.pseq||0)+1}
   if(!human(pt())){if(G.mode==='online'){render();return netPump()}const hv=G.half,iv=G.inning;if(aiPitch()===false||G.half!==hv||G.inning!==iv)return;return toBat()}
   render();
 }
