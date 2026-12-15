@@ -79,8 +79,8 @@ function resolve(a){
     let sc=cv?(cv==='D'?3:1)+tn.m-pd.pow:0;const shaken=cv&&tn.m<0;R.cv=cv;R.sh=shaken;
     if(cv&&pd.pow)R.steps.push(`구위 −${pd.pow}${pd.sp==='win'?' (위닝샷)':''}${pd.mis==='slow'?' (미션: 완급 조절)':''}`);
     // 컨택 보정(특성·필살기)
-    if(cv==='L'&&r>=4&&x==='hawk'){sc+=2;T('기술적 타격','낮은 공 연한 칸 컨택 +2')}
-    if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('인내심','2스트라이크 연한 칸 컨택 +2')}
+    if(cv==='L'&&r>=4&&x==='hawk'){sc+=2;T('기술적 타격','낮은 공 연한 칸 → 도금 (컨택 +2)')}
+    if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('인내심','2스트라이크 연한 칸 → 도금 (컨택 +2)')}
     if(cv&&A.julio){sc+=1;S('풀스윙','컨택 +1')}
     if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`연한 칸 ${A.domN}/${DOM_WIN}`)}
     const dc=c-a.c,edge=dc!==0;
@@ -102,8 +102,8 @@ function resolve(a){
       // 파워(거리) 보정
       if(!e.hr&&!e.iff){let pw=0;
         if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 진한 칸 파워 +1')}
-        if((G.bases[1]||G.bases[2])&&x==='leon'){pw++;T('해결사','득점권 파워 +1')}
-        if(cv==='D'&&x==='maxim'&&!G.swung){pw+=2;T('한방','타석 첫 스윙 진한 칸 파워 +2')}
+        if((G.bases[1]||G.bases[2])&&x==='leon'){pw++;T('해결사','득점권 → 강타 (파워 +1)')}
+        if(cv==='D'&&x==='maxim'&&!G.swung){pw+=2;T('한방','타석 첫 스윙 진한 칸 → 강타 2 (파워 +2)')}
         if(pw){if(e.d+pw>FS){e={hr:1};R.steps.push('파워 보정으로 타구가 담장을 넘어감 → 홈런!')}else e={...e,d:e.d+pw}}}
       call='X';R.inplay=e;R.tr=e.hr?'F':tr;
     }

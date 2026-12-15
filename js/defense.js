@@ -39,7 +39,7 @@ const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
 const cX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].c:null; // 역할군
 // 수비 위치(FIELD 키)를 맡은 수비 팀 선수의 역할군. 투수·시뮬레이터는 없음
-// 강타(하인리히): 하인리히의 타구에는 수비 팀 역할군 수비 특성이 발동하지 않음
+// 관통(하인리히): 하인리히의 타구에는 수비 팀 역할군 수비 특성이 발동하지 않음
 const fcX=who=>{if(!G||!G.lu||!G.lpos||pX(batKey())==='hein')return null;const t=1-G.half,i=G.lpos[t].indexOf(who);return i>=0?cX(G.lu[t][i]):null};
 const runOf=k=>cX(k)==='jet'?RUN_FAST:RUN; // 베이스에 있던 주자만. 타자 주자는 RUN
 // 송구 속도: 그 수비 위치의 선수가 캐논이면 +2

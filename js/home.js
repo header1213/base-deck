@@ -107,7 +107,7 @@ function deckTab(){
       <label>타석 <select data-chg="pbat">${o('all',pb,'전체')}${o('좌',pb,'좌타')}${o('우',pb,'우타')}</select></label>
       <label>정렬 <select data-chg="psrt">${o('no',ps,'기본')}${o('name',ps,'이름')}${o('cls',ps,'역할군')}${o('bat',ps,'좌우타')}${o('use',ps,'타순 먼저')}</select></label></div>`})()}
     ${pks.length?'':'<p class="muted">조건에 맞는 선수가 없어요.</p>'}
-    <div class="ppool">${pks.map(k=>[k,PLAYERS[k]]).map(([k,P])=>`<button class="pcard cb-${P.c}${used.has(k)?' used':''}" data-act="ladd" data-v="${k}"><span class="pp"><b>${P.n} ${clsTag(k)}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]} (누르면 빠짐)`:''}</small></span><span class="tr">${P.tr?`<b>${P.tr}</b> ${P.td}`:'<span class="muted">개별 특성 준비 중</span>'}</span><span class="spn"><b>필살기 · ${P.sp}</b> ${P.sd}</span></button>`).join('')}</div>
+    <div class="ppool">${pks.map(k=>[k,PLAYERS[k]]).map(([k,P])=>`<button class="pcard cb-${P.c}${used.has(k)?' used':''}" data-act="ladd" data-v="${k}"><span class="pp"><b>${P.n} ${clsTag(k)}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]} (누르면 빠짐)`:''}</small></span><span class="tr">${P.tr?`<b>${P.tr}</b> ${kwFmt(P.td)}${kwNote(P.td)}`:'<span class="muted">개별 특성 준비 중</span>'}</span><span class="spn"><b>필살기 · ${P.sp}</b> ${P.sd}</span></button>`).join('')}</div>
     <div class="clsbox">${Object.entries(CLS).map(([c,C])=>`<p class="cb-${c}"><span class="cls cls-${c}">${C.n}</span> 타격: ${C.bat} 수비: ${C.def}</p>`).join('')}</div>
     <p class="muted">카드 테두리 색이 역할군이에요. 개별 특성은 타석에 있는 동안 늘 적용돼요(리드오프는 주자일 때도). 필살기는 공격 중 기세가 가득 차면 타석의 타자(주자 플래시 포함)가 쓸 수 있어요.</p>`;
   }

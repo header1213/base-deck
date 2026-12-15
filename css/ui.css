@@ -34,3 +34,6 @@
 .mini{display:inline-grid;gap:2px;padding:2px;border-radius:4px;background:#1d2b44;vertical-align:middle}
 .mini i{border-radius:2px;background:#3a4a66}.mini i.D{background:#e0ae00}.mini i.L{background:#f3df8c}.mini i.e{background:transparent;box-shadow:inset 0 0 0 1px #3a4a66}
 .mini i.ctr{outline:2px solid #fff;outline-offset:-1px}
+/* 특성 키워드(도금·강타)와 그 설명 */
+.kw{font-weight:700;text-decoration:underline dotted;text-underline-offset:3px}
+.kwn{display:block;margin-top:2px;font-size:.88em;opacity:.85;font-weight:400}.kwn b{text-decoration:none}

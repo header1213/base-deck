@@ -65,7 +65,7 @@ function fig(X,Z,c,col,lab,extra='',run=null,wind=null,role=null){
   else if(lab)tx=`<text x="${f1(x)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(Math.max(8,k*.28))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`;
   return`<g${extra}><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".3"/>${pawn(x,y,k,col,role,mode)}${bar}${tx}</g>`;
 }
-// 그 팀에서 수비 위치 k를 맡은 선수의 역할군(그림용. 판정의 fcX와 달리 강타와 관계없이)
+// 그 팀에서 수비 위치 k를 맡은 선수의 역할군(그림용. 판정의 fcX와 달리 관통과 관계없이)
 const roleAt=(k,t)=>{if(!G||!G.lpos)return null;const i=G.lpos[t].indexOf(k);return i>=0?cX(G.lu[t][i]):null};
 
 // 수비수 이름표: 수비 팀 타순에서 그 위치를 맡은 선수 이름(투수·빈칸은 위치 이름)
