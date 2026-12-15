@@ -51,8 +51,10 @@ function renderHand(){
   // 타석·투구 화면에 들어올 때(공마다 한 번): 가지고 있던 카드는 가운데에 겹친 채에서 한꺼번에 부채꼴로 펼치고, 새로 받은 카드는 오른쪽 아래에서 날아와 꽂힘
   // 투수 구종 카드도 같은 방식(투구마다 한 번)
   const bat=G.phase==='bat'&&human(bt()),pit=!bat&&G.phase==='pitch'&&human(pt()),key=bat?'b'+G.pseq:pit?'p'+G.pseq:null;
-  const fx=key&&UI.handP!==key&&!reduced(),nw=fx?Math.min(n,(bat?G.bs.newN:G.pc[pt()].newN)||0):0;
+  const ent=key&&UI.handP!==key,nw0=ent?Math.min(n,(bat?G.bs.newN:G.pc[pt()].newN)||0):0,fx=ent&&!reduced(),nw=fx?nw0:0;
   if(key)UI.handP=key;
+  // 소리(동작 줄이기와 무관): 손패를 전부 새로 받으면 카드 섞는 소리, 몇 장만 받으면 날아오는 카드마다 한 장 소리
+  if(nw0&&nw0>=n)sfxFile('shuffle');else for(let j=0;j<nw0;j++)sfxFile('slide',fx?.22+j*.13:j*.13);
   const anim=i=>!fx?'':i<n-nw?[' fan',0]:[' draw',.22+(i-(n-nw))*.13];
   $('hand').innerHTML=cards.map((x,i)=>{const o=i-(n-1)/2,a=anim(i);return`<button class="hc${x.on?' on':''}${a?a[0]:''}" data-act="${x.a}" data-v="${x.v}" style="--x:${(o*64).toFixed(0)}%;--y:${(o*o*5).toFixed(0)}px;--r:${(o*6).toFixed(1)}deg;z-index:${x.on?9:i+1}${a?`;--d:${a[1].toFixed(2)}s`:''}">${x.h}</button>`}).join('');
 }
@@ -183,7 +185,7 @@ const abBox=(ab,now)=>{let n=0;const P=PLAYERS[ab.bk],rows=ab.ev.map(e=>{
 const logBox=()=>{const H=G.hist||[];return(G.cur?abBox(G.cur,!G.over):'')+H.slice().reverse().map(ab=>abBox(ab)).join('')||'<p class="muted">아직 없어요.</p>'};
 
 let animT=null,fxT=null,cutT=null;
-function cutin(t,name,desc,done){const el=$('cut');if(reduced()){done&&done();return}
+function cutin(t,name,desc,done){const el=$('cut');SFX.special();if(reduced()){done&&done();return}
   el.classList.remove('inn');
   el.innerHTML=`<div class="band" style="--c:${TCOL[t][0]};--d:${TCOL[t][1]}"><small>${TEAM[t]} 필살기</small><b>${name}</b><span>${desc}</span></div>`;
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
@@ -195,7 +197,7 @@ function autoNext(ms){if(!autoOn()||!G||G.phase!=='result'||G.over)return;const 
   autoT=setTimeout(()=>{if(G&&G.phase==='result'&&G.res===R0&&!G.over&&(!UI.sheet||LAND.matches)){next();try{netPump()}catch(e){}}},ms)}
 // 득점 전광판: 어두운 반투명 바탕에 '원정 N : N 홈'. 득점한 쪽 숫자가 위로 밀려 올라가며 바뀜.
 // 홈런이면 룰렛처럼 숫자가 빠르게 지나가다 결과에서 멈춤
-function scorePop(t,from,to,hr){if(reduced())return;const el=$('spop');if(!el)return;
+function scorePop(t,from,to,hr){SFX.score(hr);if(reduced())return;const el=$('spop');if(!el)return;
   const a=from[t],b=to[t];let seq=[];for(let v=a;v<=b;v++)seq.push(v);
   if(hr){seq=[a];for(let i=0;i<14;i++)seq.push(Math.floor(Math.random()*10));seq.push(b)}
   const dur=hr?1.5:.45+.3*(seq.length-2),hold=dur*1000+900;
@@ -310,6 +312,8 @@ function renderGame(){
     const go=()=>{const x=q.shift();if(!x){if(G&&G.res===R)renderGame();return}cutin(x[0],x[1],x[2],go)};
     return go();
   }
+  // 인플레이 타구: 맞는 순간 타격음(한 번만)
+  if(R&&R.call==='X'&&!R.batSnd){R.batSnd=1;sfxFile('bat')}
   if(R&&!R.fxDone&&(R.call==='X'||R.call==='F')&&!reduced()){
     R.fxDone=true;HUDV=R.pre||null;renderHud();$('resov').hidden=true;$('act').innerHTML='<p class="muted">…</p>';$('hand').hidden=true;$('grid').hidden=false;$('fieldsvg').innerHTML=sceneBat(R.pre);renderGrid();
     return impact(R,()=>{if(G&&G.res===R){R.cut=true;renderGame()}});

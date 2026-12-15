@@ -148,6 +148,8 @@ function setTab(){
   <div class="setlist"><button data-act="rules" aria-expanded="${!!SET.rules}"><span>게임 규칙</span><i>${SET.rules?'접기':'보기'}</i></button>
   ${SET.rules?`<div class="rulesbox rules">${$('rulesSrc').innerHTML}</div>`:''}
   <button data-act="auto"><span>결과 자동 넘기기</span><i>${autoOn()?'켜짐':'꺼짐'}</i></button>
+  <button data-act="sfx"><span>효과음</span><i>${SND.on.sfx?'켜짐':'꺼짐'}</i></button>
+  <button data-act="bgm"><span>배경음 (경기 중)</span><i>${SND.on.bgm?'켜짐':'꺼짐'}</i></button>
   <button data-act="theme"><span>화면 테마</span><i>${THEME()==='dark'?'다크 (이전 색감)':'라이트'}</i></button>
   <button data-act="resetdeck"><span>내 덱 기본값으로</span><i>초기화</i></button></div>
   <p class="ver">버전 ${VER}</p>`;
@@ -189,7 +191,7 @@ function modalHtml(){
 function setupAct(a,v,ev,el){
   const B=my(),P=myP(),T=myBt(),kd=(SET.dk||'bat')==='pit'?'p':'b';
   if(a==='close'){if(el&&el.classList.contains('hmodal')&&ev.target.closest('.hbox'))return;SET.modal=null;SET.msg=''}
-  else if(a==='tab'){SET.tab=v;SET.modal=null;SET.info=null;SET.msg='';scrollTo(0,0)}
+  else if(a==='tab'){if(SET.tab!==v)SFX.tab();SET.tab=v;SET.modal=null;SET.info=null;SET.msg='';scrollTo(0,0)}
   else if(a==='mispanel')SET.modal='mis';
   else if(a==='modepanel')SET.modal='mode';
   else if(a==='online'){SET.mode='online';SET.modal='mode';saveSet()}
@@ -215,13 +217,14 @@ function setupAct(a,v,ev,el){
   else if(a==='gsel'){if(!SET.gsel||SET.gsel===v)SET.gsel=SET.gsel===v?null:v;else{luSwap('pos',SET.gsel,v);SET.gsel=null}}
   else if(a==='resetdeck'){if(confirm(`지금 선택된 투수 덱(${P.name})과 타자 덱(${T.name})을 기본값으로 되돌릴까요? 되돌릴 수 없어요.`)){const z=blank();Object.assign(P,pPart(z,P.name));Object.assign(T,bPart(z,T.name));saveMy()}}
   else if(a==='auto'){try{localStorage.setItem('sbb-auto',autoOn()?'0':'1')}catch(e){}}
+  else if(a==='sfx'||a==='bgm')sndSet(a);
   else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}
   else if(a==='slot'){decks()[kd+'cur']=+v;saveMy();SET.info=null;SET.msg=''}
   else if(a==='pickdeck'){decks()[(SET.mk==='b'?'b':'p')+'cur']=+v;saveMy();SET.modal=null}
   else if(a==='deckpanel'){SET.modal='deck';SET.mk=v==='b'?'b':'p'}
   else if(a==='editdeck'){SET.tab='deck';if(SET.modal==='deck')SET.dk=SET.mk==='b'?'bat':'pit';SET.modal=null;SET.info=null;SET.msg=''}
   else if(a==='rename'){const D=kd==='p'?P:T,n=prompt(kd==='p'?'투수 덱 이름':'타자 덱 이름',D.name);if(n!=null&&n.trim()){D.name=n.trim().slice(0,12);saveMy()}}
-  else if(a==='playball'){
+  else if(a==='playball'){SFX.playball();
     if(!buildOk(B)){SET.tab='deck';SET.dk=pOk(P)?'bat':'pit';render();return}
     if(SET.mode==='online'){SET.modal='mode'}
     else{SET.modal=null;newGame('ai',SET.inn,[B,randB()]);scrollTo(0,0);return}

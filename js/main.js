@@ -32,11 +32,13 @@ document.addEventListener('touchmove',e=>{if(G?!e.target.closest('.sheetbody,.sh
 function render(){
   $('setup').hidden=!!G;$('game').hidden=!G;document.documentElement.classList.toggle('ingame',!!G);if(G)scrollTo(0,0);
   if(G){$('setup').innerHTML='';renderGame()}else{cancelAnimationFrame(animT);playField.stop&&playField.stop();clearTimeout(fxT);renderSetup()}
+  sndBgm(!!G&&!G.over); // 배경음은 경기 중에만
 }
 document.addEventListener('change',e=>{const s=e.target.closest('[data-chg]');if(!s||G)return;SET[s.dataset.chg]=s.value;render()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled||b.closest('#curtain'))return;
   const a=b.dataset.act,v=b.dataset.v;
+  if(G||a!=='tab'&&a!=='playball')SFX.click(); // 홈 탭 전환·플레이 볼은 setupAct에서 따로
   if(!G)return setupAct(a,v,e,b);
   // 즉시 퇴장: 확인 창을 띄운 뒤 홈으로
   if(a==='btx'){UI.btx=!UI.btx;return renderBat()}
