@@ -101,7 +101,7 @@ function resolve(a){
       R.steps.push(`${sc>=4?'완벽한 타구':sc===3?'정타':'약한 타구'} · ${height(r)} 공 → ${TRJ[tr]} · ${cellTxt(e)}`);
       // 파워(거리) 보정
       if(!e.hr&&!e.iff){let pw=0;
-        if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 진한 칸 파워 +1')}
+        if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 진한 칸 → 강타 (파워 +1)')}
         if((G.bases[1]||G.bases[2])&&x==='leon'){pw++;T('해결사','득점권 → 강타 (파워 +1)')}
         if(cv==='D'&&x==='maxim'&&!G.swung){pw+=2;T('한방','타석 첫 스윙 진한 칸 → 강타 2 (파워 +2)')}
         if(pw){if(e.d+pw>FS){e={hr:1};R.steps.push('파워 보정으로 타구가 담장을 넘어감 → 홈런!')}else e={...e,d:e.d+pw}}}

@@ -9,7 +9,7 @@ const saveSet=()=>{try{localStorage.setItem('sbb-set',JSON.stringify({mode:SET.m
 // 역할군: 선수마다 하나. 공통 특성은 타격(bat)·수비(def) 하나씩. col: 선수 카드 테두리 색
 const CLS={jet:{n:'제트',col:'#2f6fed',bat:'주자일 때 주루 속도가 빠릅니다.',def:'수비 범위가 넓습니다.'},
   laser:{n:'레이저',col:'#16a35a',bat:'구속 차이로 타이밍이 흔들리지 않습니다.',def:'타구 처리 시간이 짧습니다.'},
-  cannon:{n:'캐논',col:'#e5484d',bat:'진한 칸에 맞히면 타구가 더 멀리 갑니다.',def:'송구 속도가 빠릅니다.'},
+  cannon:{n:'캐논',col:'#e5484d',bat:'진한 칸에 맞히면 [강타]',def:'송구 속도가 빠릅니다.'},
   drill:{n:'드릴',col:'#d49400',bat:'스트라이크를 기다려도 손패를 잃지 않습니다.',def:'베이스에서 공을 받을 때 주자를 더 잘 잡아냅니다.'}};
 const clsTag=k=>{const P=PLAYERS[k],C=P&&CLS[P.c];return C?`<span class="cls cls-${P.c}">${C.n}</span>`:''};
 // 선수 특성 한 줄: 개별 특성이 비어 있으면(역할군 공통 특성과 겹쳐 비운 선수) 표시하지 않음
