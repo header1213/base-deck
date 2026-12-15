@@ -116,7 +116,6 @@ function deckTab(){
   let list=BUILD_CARDS.filter(k=>flt==='all'||(flt==='own'?OWNED(k):!OWNED(k)));
   const pw=k=>{const x=cellsOf(k);return x.d*10+x.l};
   list.sort(srt==='cost'?(a,b)=>CARDS[a].c-CARDS[b].c||pw(b)-pw(a):srt==='power'?(a,b)=>pw(b)-pw(a)||CARDS[a].c-CARDS[b].c:(a,b)=>CARDS[a].n.localeCompare(CARDS[b].n,'ko'));
-  const inf=SET.info&&CARDS[SET.info];
   return sw+sub+`<section class="mydeck"><div class="mdhd"><b>내 덱 ${n}/${DECK_N}장</b><span class="${cst>DECK_COST?'red':''}">비용 ${cst}/${DECK_COST}</span></div>
     <div class="dgrid">${(()=>{const one=inDeck.flatMap(k=>Array(B.deck[k]).fill(k));return Array.from({length:DECK_N},(_,i)=>{const k=one[i];return k?`<button class="dcard" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,'min(2.2vw,9px)')}<b>${CARDS[k].n}</b></button>`:'<span class="dslot"></span>'}).join('')})()}</div>
     <p class="muted mdtip">카드 모양은 우타자 기준이에요. 좌타자는 좌우가 뒤집혀요. 덱 카드를 누르면 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
