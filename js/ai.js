@@ -174,7 +174,7 @@ function applyCall(call,R){
       if(!fd.caught||(G.outs<3&&G.bases.some(Boolean))){
         const pl=runPlay(fd,fd.caught);R.def.pl=pl;
         for(const th of pl.throws){const nm=FIELD[th.who][0];ev.push(th.self?`t${th.ft} · ${nm}가 공을 들고 직접 ${BN[th.b%4]}로 → t${th.at}에 도착`:`t${th.ft} · ${nm}가 ${BN[th.b%4]}로 송구${th.cov&&th.cov.k!==BASE_MAN[th.b%4]?` (${FIELD[th.cov.k][0]} 커버)`:''} → t${th.at}에 도착`)}
-        const nb=[0,0,0],cl=x=>pl.closes.find(c=>c.x===x);
+        const nb=[0,0,0],cl=x=>pl.closes.find(c=>c.x===x&&!c.near);
         for(const x of pl.rs){
           const who=x.bat?'타자':`${BN[x.cur]} 주자`,c=cl(x);
           if(x.tag&&x.fin>x.cur)ev.push(`${who} 태그업 → ${BN[x.fin%4]}로`);

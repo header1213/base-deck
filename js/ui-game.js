@@ -48,10 +48,10 @@ function renderHand(){
       return{a:'pk',v:i,on:G.draft.pi===i,h:pitchCard(k,mvOf(k))+(dt===0?'<em class="sb bad">같은 구속</em>':dt===2?'<em class="sb good">터널링</em>':'')}})}
   else if(G.phase==='bat'&&human(bt()))cards=G.bs.hand.map((k,i)=>({a:'card',v:i,on:G.sel.ci===i,h:swingCard(k)}));
   const n=cards.length;
-  // 타석 화면에 들어올 때(공마다 한 번): 가지고 있던 카드는 겹친 채에서 부채꼴로 펼치고, 새로 받은 카드는 오른쪽 아래에서 날아와 꽂힘
+  // 타석 화면에 들어올 때(공마다 한 번): 가지고 있던 카드는 가운데에 겹친 채에서 한꺼번에 부채꼴로 펼치고, 새로 받은 카드는 오른쪽 아래에서 날아와 꽂힘
   const bat=G.phase==='bat'&&human(bt()),fx=bat&&UI.handP!==G.pend&&!reduced(),nw=fx?Math.min(n,G.bs.newN||0):0;
   if(bat)UI.handP=G.pend;
-  const anim=i=>!fx?'':i<n-nw?[' fan',i*.04]:[' draw',.22+(i-(n-nw))*.13];
+  const anim=i=>!fx?'':i<n-nw?[' fan',0]:[' draw',.22+(i-(n-nw))*.13];
   $('hand').innerHTML=cards.map((x,i)=>{const o=i-(n-1)/2,a=anim(i);return`<button class="hc${x.on?' on':''}${a?a[0]:''}" data-act="${x.a}" data-v="${x.v}" style="--x:${(o*64).toFixed(0)}%;--y:${(o*o*5).toFixed(0)}px;--r:${(o*6).toFixed(1)}deg;z-index:${x.on?9:i+1}${a?`;--d:${a[1].toFixed(2)}s`:''}">${x.h}</button>`}).join('');
 }
 

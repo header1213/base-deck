@@ -48,7 +48,7 @@ const thrOf=who=>fcX(who)==='cannon'?THROW+ARM_UP:THROW;
 const holdOf=(who,h)=>fcX(who)==='laser'?Math.max(0,h-LASER_Q*(OFS.includes(who)?.5:1)):h; // 레이저: 내야수는 LASER_Q, 외야수는 절반
 // 플래시(리드오프)는 견제 뒤에도 리드 유지
 const leadOf=k=>G.nolead&&pX(k)!=='flash'?0:LEAD;
-const CLOSE_SAFE=.3, CLOSE_W=.5, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=1, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
+const CLOSE_SAFE=.3, CLOSE_W=.5, CLOSE_VIS=1, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=1, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
 // 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
 // 커버하러 가는 수비수는 타구를 쫓지 않고 정해진 베이스로 가므로 반응이 빠름(COVER_REACT). 거리가 같으면 유격수·2루수 우선, 투수는 마지막
@@ -77,7 +77,8 @@ function runPlay(fd,caught){
   }
   const outs=[],closes=[],throws=[];
   // 클로스 플레이: 공과 주자 도착 차이가 CLOSE_W 이내면 확률 판정. 동시면 CLOSE_SAFE, 공이 앞설수록 세이프 확률이 0으로, 주자가 앞설수록 1로
-  const judge=(x,b,T,rc)=>{const a=ARR(x,b),m=T-a;if(m<-CLOSE_W)return true;if(m>CLOSE_W)return false;
+  // 아슬아슬(CLOSE_W 밖 CLOSE_VIS 이내): 결과는 그대로, 연출만 클로스 플레이처럼(near). a = 주자 도착 시각
+  const judge=(x,b,T,rc)=>{const a=ARR(x,b),m=T-a;if(Math.abs(m)>CLOSE_W){if(Math.abs(m)<=CLOSE_VIS)closes.push({x,safe:m>0,T,base:b,near:1,a});return m<0}
     // rc: 공을 받아 태그·포스하는 수비수. 드릴이면 세이프 확률을 줄임
     const ps=(m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W)*(fcX(rc)==='drill'?DRILL_SAFE:1),safe=rnd()<(pX(x.k)==='hermes'?1-(1-ps)*HERMES_OUT:ps);closes.push({x,safe,T,base:b});return!safe};
   let tgt=caught?null:rs.find(x=>x.s<x.min);
@@ -94,7 +95,9 @@ function runPlay(fd,caught){
   }
   let cap=4;
   for(const x of rs){if(x.out){cap=x.fin-1;continue}x.fin=Math.max(x.min,Math.min(x.s,cap));cap=x.fin===4?4:x.fin-1}
-  if(!throws.length){const lead=caught?rs.find(x=>x.fin>x.cur):rs[rs.length-1];if(lead)throws.push(first(lead.fin))}
+  if(!throws.length){const lead=caught?rs.find(x=>x.fin>x.cur):rs[rs.length-1];if(lead){const th=first(lead.fin);throws.push(th);
+    // 내야수가 처리한 공에 주자가 CLOSE_VIS 이내로 먼저 닿으면(내야 안타 등) 세이프 그대로, 연출만 클로스 플레이(near)
+    const a=ARR(lead,lead.fin),m=th.at-a;if(lead.fin<4&&!OFS.includes(fd.who)&&m>0&&m<=CLOSE_VIS)closes.push({x:lead,safe:true,T:th.at,base:lead.fin,near:1,a})}}
   // 번개처럼(플래시 필살기): 타구가 바로 잡히지 않으면(땅볼 아웃·야수 선택 포함) 플래시와 그 앞 주자는 홈까지
   // (포스 아웃으로 3아웃이면 득점은 applyCall에서 취소됨)
   let flash=null;

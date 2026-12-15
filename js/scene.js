@@ -192,10 +192,11 @@ function scenePick(fx,t){
 // 수비 장면 (높은 시점) — 틱 t의 위치
 const PRE=1.6; // 0틱 타구가 홈에서 낙구 지점까지 날아가는 연출 시간(틱 이전)
 // 송구 연출 시각: 클로스 플레이는 판정과 맞게 공 도착을 살짝 당기거나(아웃) 늦춤(세이프)
-function throwVis(pl,th){const c=pl.closes.find(c=>c.base===th.b&&Math.abs(c.T-th.at)<1e-6),va=th.at+(c?(c.safe?.45:-.45):0),
+function throwVis(pl,th){const c=pl.closes.find(c=>c.base===th.b&&Math.abs(c.T-th.at)<1e-6),va=th.at+(c&&!c.near?(c.safe?.45:-.45):0),
   dur=th.self?hd(th.from,BASES[th.b%4]):hd(th.from,BASES[th.b%4])/thrOf(th.who),ts=Math.max(th.ft,va-dur);return{va,ts}}
 // 아웃이 결정되어 보이는 순간: 공이 베이스에 (화면상) 닿는 때. 클로스 플레이 아웃은 공이 판정 시각보다 .45 먼저 닿게 그림
-const closeCall=c=>c.safe?c.T:c.T-.45;
+// 아슬아슬(near): 세이프는 주자가 닿는 순간, 아웃은 공이 닿는 순간
+const closeCall=c=>c.near?(c.safe?c.a:c.T):c.safe?c.T:c.T-.45;
 const outVis=(pl,x)=>{const c=pl.closes.find(c=>c.x===x);return c?closeCall(c):x.outT};
 function sceneDef(df,t){
   const c=CAMS.def,fd=df.fd,pl=df.pl;let s='';
