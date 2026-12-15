@@ -35,6 +35,8 @@ js/                 순서대로 불러오는 일반 스크립트(전역 스코�
 audio/              효과음·배경음 mp3(CC0). 카드 섞기는 원본 앞 1초만. bgm.mp3 = 배경 음악 + 관중 함성(음악보다 약 9dB 낮게)을 섞어 이음매 없이 반복되게 만든 것
 fonts/              이사만루(GongGothic), G마켓 산스 woff
 assets/             로고(logo.png)·로딩 화면용 작은 로고(logo-sm.webp)·앱 아이콘(icon-1024.png), 원본(logo-src.html), 다시 뽑기(render.py)
+docs/
+  batter-ideas.md   타자(역할군·특성·필살기) 아이디어 모음 — 기획 메모
 tools/
   bump.py           버전(VER)과 index.html ?v= 함께 올리기
   smoke.py          AI와 한 경기 자동 진행 스모크 테스트(playwright)
