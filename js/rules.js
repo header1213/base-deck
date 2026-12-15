@@ -45,7 +45,9 @@ function doPick(t,i){
   // 견제 연출(화면 전용): 판정 전 주자 상태와 수비 팀을 기억해 두면 다음 그리기 때 재생
   G.pickFx={b,out,b0:[...G.bases],ft:t,o0:G.outs,s0:[...G.score]};
   recAB({pick:1,b,out,pk:k});
-  if(out){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;if(G.outs>=3){try{inningCut(finNow()?'end':'half',reduced()?0:PICK_MS)}catch(e){}return endHalf()}}
+  if(out){G.bases[b-1]=0;G.outs++;G.o0++;G.msg=`견제사! ${b}루 주자 아웃 · 버린 공 ${PITCHES[k].n}`;if(G.outs>=3){
+    // 견제사로 3아웃: 바로 이닝을 넘기지 않고 결과 화면(견제 연출 → '공수 교대' 버튼). 넘기는 건 next()
+    G.res={pick:1,pk:k,b,end:'견제사',steps:[`견제 · ${b}루 주자 아웃 (버린 공 ${PITCHES[k].n})`,'3아웃 · 공수 교대'],fx:{...G.pickFx}};G.pend=null;G.phase='result';return}}
   else G.msg=`견제 · 주자 리드 없음 · 버린 공 ${PITCHES[k].n}`;
 }
 function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[],fresh:1};for(let i=0;i<3;i++)pDraw(t)}
@@ -116,7 +118,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.15-15';
+const VER='2026.12.15-16';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -145,7 +147,7 @@ function beginPitch(){
   G.res=null;G.pend=null;G.nolead=0;G.draft={pk:null,r:null,c:null,sr:null,sc:null};G.phase='pitch';
   // 화면 연출용: 투구마다 진입 번호를 올리고, 이번에 새로 받은 구종 수를 기록(덱을 새로 꾸린 직후면 손패 전부)
   {const ph=G.pc[pt()],h0=ph.fresh?0:ph.hand.length;pDraw(pt());ph.newN=ph.hand.length-h0;ph.fresh=0;G.pseq=(G.pseq||0)+1}
-  if(!human(pt())){if(G.mode==='online'){render();return netPump()}const hv=G.half,iv=G.inning;if(aiPitch()===false||G.half!==hv||G.inning!==iv)return;return toBat()}
+  if(!human(pt())){if(G.mode==='online'){render();return netPump()}const hv=G.half,iv=G.inning;if(aiPitch()===false||G.half!==hv||G.inning!==iv){if(G&&G.phase==='result'&&!G.over)render();return}return toBat()}
   render();
 }
 function toBat(){

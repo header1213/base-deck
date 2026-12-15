@@ -8,7 +8,7 @@ function dangerOf(gh,types){
 function aiPitch(){
   if(G.visit[pt()]&&new Set(G.pc[pt()].hand).size<=1&&G.inning>1)doVisit(pt()); // 손패가 한 구종뿐이면 방문
   const rep=[...new Set(G.pc[pt()].hand)],stg=curStg(),types=Object.keys(G.deck[bt()]),cands=[];
-  {const h=G.pc[pt()].hand,dup=h.findIndex((k,i)=>h.indexOf(k)!==i);if((G.bases[0]||G.bases[1])&&!G.nolead&&h.length>=4&&dup>=0&&rnd()<.2){const hv=G.half,iv=G.inning;doPick(pt(),dup);if(G.half!==hv||G.inning!==iv||G.over)return false}}
+  {const h=G.pc[pt()].hand,dup=h.findIndex((k,i)=>h.indexOf(k)!==i);if((G.bases[0]||G.bases[1])&&!G.nolead&&h.length>=4&&dup>=0&&rnd()<.2){const hv=G.half,iv=G.inning;doPick(pt(),dup);if(G.phase!=='pitch'||G.half!==hv||G.inning!==iv||G.over)return false}}
   const full=G.mo[pt()]>=MO_NEED,sp=full&&G.strikes===2&&rnd()<.8?'win':full&&(G.bases[1]||G.bases[2])&&rnd()<.6?'rise':null;
   const M=G.mis;
   for(const pk of rep)for(let r=0;r<N;r++)for(let c=0;c<N;c++){
@@ -212,6 +212,8 @@ function adv(n){const b=G.bases,nb=[0,0,0];let runs=0;for(let i=2;i>=0;i--)if(b[
 function walk(){const b=G.bases;if(b[0]){if(b[1]){if(b[2])G.score[bt()]++;b[2]=b[1]}b[1]=b[0]}b[0]=batKey()||1}
 function next(){
   G.msg='';const R=G.res;
+  // 견제사 3아웃: 타석의 타자는 그대로 다음 이닝 선두(타석 수·체력 회복 없음)
+  if(R.pick){inningCut(finNow()?'end':'half');return endHalf()}
   if(!R.end)return beginPitch();
   // 이닝(또는 경기)이 끝나는 순간에 공수 교대 / 경기 종료 연출
   if(G.outs>=3||finNow())inningCut(finNow()?'end':'half');

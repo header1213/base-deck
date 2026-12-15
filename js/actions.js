@@ -14,7 +14,7 @@ function applyAct0(a){
   else if(a.t==='bsp'){if(bspOpts().includes(a.v)){useBsp(a.v);G.pend.bspShown=true;render();cutin(bt(),PLAYERS[a.v].sp,PLAYERS[a.v].sd)}}
   else if(a.t==='swing')resolve({type:'swing',ci:a.ci,r:a.r,c:a.c});
   else if(a.t==='take')resolve({type:'take',ci:a.ci});
-  if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&G.res.def?6500:2600);
+  if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&(G.res.def||G.res.pick)?6500:2600);
 }
 // 견제 가능: 투구 단계·주자 있음·손패 2장 이상·이번 공에 아직 견제 안 함(주자에 플래시가 있으면 여러 번)
 const canPick=()=>!!G&&G.phase==='pitch'&&(G.bases[0]||G.bases[1]||G.bases[2])&&G.pc[pt()].hand.length>=2&&(!G.nolead||flashOn());

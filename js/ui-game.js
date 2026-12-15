@@ -152,6 +152,7 @@ function renderInfo(){
 function renderOverlay(){
   let t='',sub='';
   if(G.over)t='경기 종료';
+  else if(G.phase==='result'&&G.res.pick){t=G.res.end;sub=`${G.res.b}루 주자 아웃`}
   else if(G.phase==='result'){const R=G.res,P=PITCHES[R.pk];t=R.end||{S:'스트라이크',B:'볼',F:'파울'}[R.call];sub=`${P.n} · ${SPD[P.t]}${R.runs?` · ${R.runs}점 득점`:''}${R.mo?`<br>${R.mo.join(' · ')}`:''}`}
   $('resov').innerHTML=t?`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`:'';
   $('resov').hidden=!t;
@@ -320,15 +321,15 @@ function renderGame(){
   }
   // 연출이 끝나면 HUD는 실제 상태로(수비 연출은 playField가 다시 정함)
   HUDV=null;renderHud();renderOverlay();renderAct();
-  const def=G.phase==='result'&&G.res.def;
-  $('stage').classList.toggle('def',!!def);$('stage').classList.toggle('bat',G.phase==='bat'&&human(bt()));$('grid').hidden=!!def||G.over;$('sta').hidden=!!def||G.over;$('hand').hidden=!(G.phase==='pitch'||G.phase==='bat');
+  const def=G.phase==='result'&&G.res.def,pko=G.phase==='result'&&G.res.pick; // pko: 견제사 3아웃 결과(견제 마지막 장면을 그대로)
+  $('stage').classList.toggle('def',!!(def||pko));$('stage').classList.toggle('bat',G.phase==='bat'&&human(bt()));$('grid').hidden=!!(def||pko)||G.over;$('sta').hidden=!!(def||pko)||G.over;$('hand').hidden=!(G.phase==='pitch'||G.phase==='bat');
   cancelAnimationFrame(animT);playField.stop&&playField.stop();
   const svg=$('fieldsvg');svg.classList.remove('cut');if(!def){svg.classList.remove('closeup');svg.style.transformOrigin=''}
   // 이닝이 끝나는 결과면 공수 교대(마지막이면 경기 종료) 연출: 수비 플레이는 연출이 끝난 뒤, 아니면 결과가 뜬 직후
   if(G.phase==='result'&&G.res&&!def&&!G.res.popDone&&G.res.s0){G.res.popDone=1;const b=1-pt(),n=G.score[b]-G.res.s0[b],s0=[...G.res.s0],s1=[...G.score],hr=G.res.end==='홈런';if(n>0)setTimeout(()=>scorePop(b,s0,s1,hr),350)}
   if(G.phase==='result'&&G.res&&!G.res.autoSet){G.res.autoSet=1;if(!def)autoNext(1800)}
-  if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else svg.innerHTML=sceneBat();
-  if(!G.over)renderGrid();renderHand();
+  if(def){playField(G.res.def,!G.res.def.shown);G.res.def.shown=1;if(G.res.cut){G.res.cut=false;void svg.offsetWidth;svg.classList.add('cut')}}else if(pko)svg.innerHTML=stadium(CAMS.def)+`<g id="dyn">${scenePick(G.res.fx,PICK_T+.35)}</g>`;else svg.innerHTML=sceneBat();
+  if(!G.over&&!pko)renderGrid();renderHand();
   renderMis();renderBat();renderInfo();
 }
 
