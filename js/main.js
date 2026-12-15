@@ -125,7 +125,7 @@ const help=$('helpBtn'),leg=$('legend');
 help.addEventListener('click',()=>{leg.hidden=!leg.hidden;help.setAttribute('aria-expanded',String(!leg.hidden))});
 $('pTab').innerHTML=`<table><thead><tr><th>구종</th><th>구속</th><th>보이는 위치 → 실제 도착</th></tr></thead><tbody>${Object.values(PITCHES).map(P=>`<tr><td>${P.n}</td><td>${SPD[P.t]}</td><td>${mv(P)}</td></tr>`).join('')}</tbody></table>`;
 $('cTab').innerHTML=`<table><thead><tr><th>카드</th><th>모양</th><th class="n">비용</th></tr></thead><tbody>${Object.keys(CARDS).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,10)}</td><td class="n">${CARDS[k].c}</td></tr>`).join('')}</tbody></table>`;
-$('rTab').innerHTML=`<table><thead><tr><th>타구 질</th><th>뜬공</th><th>라인드라이브</th><th>땅볼</th></tr></thead><tbody>${[[4,'완벽'],[3,'정타'],[2,'약한 타구']].map(([q,n])=>`<tr><td>${n}</td><td>${cellTxt(TABLE[q].F)}</td><td>${cellTxt(TABLE[q].N)}</td><td>${cellTxt(TABLE[q].G)}</td></tr>`).join('')}</tbody></table>`;
+$('rTab').innerHTML=`<table><thead><tr><th>타구 질</th><th>뜬공</th><th>라인드라이브</th><th>땅볼</th></tr></thead><tbody>${[[4,'완벽'],[3,'좋은 타구'],[2,'약한 타구']].map(([q,n])=>`<tr><td>${n}</td><td>${cellTxt(TABLE[q].F)}</td><td>${cellTxt(TABLE[q].N)}</td><td>${cellTxt(TABLE[q].G)}</td></tr>`).join('')}</tbody></table>`;
 // 가로로 눕힌 휴대폰: 미션·타자 설명·손패를 무대 오른쪽 패널로 옮기고, 정보 창은 늘 열어 둠
 function placeLand(){const L=LAND.matches,pt=$('ptop');
   if(L)pt.append($('mistag'),$('battag'),$('hand'));

@@ -164,9 +164,10 @@ const repBox=()=>{const t=pt(),hp=hideP(),sta=seenSta(),stg=G.phase==='pitch'?cu
 const evRes=e=>{
   const pts=e.runs?` <b class="gold">(${e.runs}점)</b>`:'';
   if(e.a==='take'){const t=e.call==='S'?'루킹 스트라이크':'볼';return(e.end&&e.end!==t?`${t} → <b>${e.end}</b>`:t)+pts}
-  const hit=e.bunt?'기습 번트':e.cv==='D'?'진한 칸':e.cv==='L'?'연한 칸':'빗나감';
+  // 맞힌 칸: 정타(진한 칸)·빗맞음(연한 칸). 아무 칸에도 안 맞았으면 결과(헛스윙 등)만
+  const hit=e.bunt?'기습 번트':e.cv==='D'?'정타':e.cv==='L'?'빗맞음':'';
   const t=e.call==='X'?`<b>${e.end}</b>`:(e.call==='S'?'헛스윙':e.call==='B'?'볼':e.sh?'타이밍 흔들림 · 파울':'파울')+(e.end?` → <b>${e.end}</b>`:'');
-  return`${hit} · ${t}${pts}`};
+  return`${hit?hit+' · ':''}${t}${pts}`};
 const abEnd=ab=>{const l=ab.ev[ab.ev.length-1];if(!l)return'';if(l.pick)return l.out?'견제사 · 공수 교대':'';const n=ab.ev.reduce((a,e)=>a+(e.runs||0),0);return l.end?`${l.end}${n?` (${n}점)`:''}`:n?`${n}점`:''};
 const abBox=(ab,now)=>{let n=0;const P=PLAYERS[ab.bk],rows=ab.ev.map(e=>{
     if(e.pick)return`<tr class="pk"><td>견제</td><td>${BN[e.b]}</td><td></td><td>${e.out?`<b class="red">견제사</b> (${BN[e.b]} 주자 아웃)`:'리드 없음'}</td></tr>`;

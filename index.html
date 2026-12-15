@@ -16,15 +16,15 @@ html[data-theme=dark] .boot .bar{background:rgba(245,197,24,.18)}
 html[data-theme=dark] .boot .bar i{background:#f5c518}
 .boot.out{opacity:0;pointer-events:none}</style>
 <link rel="preload" href="assets/logo-sm.webp" as="image">
-<link rel="stylesheet" href="css/fonts.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/base.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/ui.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/layout.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/home.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/effects.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/game.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.15-8">
-<link rel="stylesheet" href="css/scale.css?v=2026.12.15-8">
+<link rel="stylesheet" href="css/fonts.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/base.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/ui.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/layout.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/home.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/effects.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/game.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.15-9">
+<link rel="stylesheet" href="css/scale.css?v=2026.12.15-9">
 </head><body>
 <div class="boot" id="boot" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/logo-sm.webp" alt="BaseDeck"><div class="bar"><i id="bootbar"></i></div></div>
 <script>
@@ -99,9 +99,9 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 </ul>
 <h3>타격 판정</h3>
 <ul>
-<li>위치: 공이 카드의 진한 칸에 맞으면 3점, 연한 칸이면 1점, 빗나가면 헛스윙입니다.</li>
-<li>구속 보정: 이전 공과 정확히 같은 칸에서 보였을 때만 적용합니다. 구속이 같으면 +1, 1단계 차이면 0, 2단계 차이면 타이밍이 흔들려 진한 칸이든 연한 칸이든 맞히면 무조건 파울입니다. 보이는 위치가 다르거나 타석 첫 공이면 0입니다.</li>
-<li>합계 0 이하 헛스윙, 1 파울, 2 약한 타구, 3 정타, 4 이상 완벽한 타구입니다. 약한 타구가 카드의 왼쪽·오른쪽 열(배트 끝)에 맞으면 파울이 됩니다.</li>
+<li>위치: 공이 카드의 진한 칸에 맞으면 <b>정타</b>(3점), 연한 칸에 맞으면 <b>빗맞음</b>(1점)입니다. 어느 칸에도 맞지 않으면 헛스윙입니다.</li>
+<li>구속 보정: 이전 공과 정확히 같은 칸에서 보였을 때만 적용합니다. 구속이 같으면 +1, 1단계 차이면 0, 2단계 차이면 타이밍이 흔들려 정타든 빗맞음이든 무조건 파울입니다. 보이는 위치가 다르거나 타석 첫 공이면 0입니다.</li>
+<li>합계 0 이하 헛스윙, 1 파울, 2 약한 타구, 3 좋은 타구, 4 이상 완벽한 타구입니다. 약한 타구가 카드의 왼쪽·오른쪽 열(배트 끝)에 맞으면 파울이 됩니다.</li>
 <li>궤적: 공의 높이로 정합니다. 위 세 줄(높은 볼 존과 존 윗줄)은 뜬공, 존 가운데 줄은 라인드라이브, 아래 세 줄은 땅볼입니다. 스윙 중심과의 좌우 차이는 방향(당겨침/밀어침)으로 표시됩니다.</li>
 <li>타구 질과 높이로 아래 판정표의 결과가 정해집니다. 홈런·내야 플라이가 아닌 타구는 수비 단계로 넘어갑니다. 볼넷은 밀어내기만 합니다.</li>
 <li>우투수, 포수 시점 기준이라 투구손 쪽이 화면 왼쪽입니다. 타석마다 팀의 스윙 덱을 섞어 새로 시작합니다. 타석 중 덱 10장이 바닥나면 다시 섞지 않고, 그 뒤로는 진한 칸 1개짜리 '안간힘' 카드만 받습니다.</li>
@@ -124,7 +124,7 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <li>수비할 때 아웃 하나를 잡으면 +1, 공격할 때 출루하면 +1. 10칸이 차면 필살기를 쓸 수 있고, 쓸 때마다 10칸을 소모합니다. 기세는 최대 25칸까지 모아 둘 수 있습니다.</li>
 <li>투수: 라이징 패스트볼(실제 공이 후보 칸보다 한 칸 위), 위닝샷(맞혀도 앞으로 못 보냄, 타격 결과 −2). 결과 직전에 공개됩니다.</li>
 <li>타자: 선수마다 필살기가 하나씩 있고, 타석에 선 타자의 필살기를 씁니다(주자 플래시의 '번개처럼'은 주자일 때). 풀카운트에서만·타석 첫 공에서만·주자가 있을 때만 쓸 수 있는 필살기도 있습니다. 쓰는 순간 공개됩니다.</li>
-<li>역할군: 선수마다 제트(파랑)·레이저(초록)·캐논(빨강)·드릴(노랑) 중 하나이고, 역할군마다 타격 특성과 수비 특성이 하나씩 있습니다. 제트: 주자일 때 주루 속도가 빠름 / 수비 범위가 넓음. 레이저: 구속 차이로 타이밍이 흔들리지 않음 / 타구 처리 시간이 짧음. 캐논: 진한 칸에 맞히면 타구가 더 멀리 감 / 송구 속도가 빠름. 드릴: 스트라이크를 기다려도 손패를 잃지 않음 / 베이스에서 공을 받을 때 주자를 더 잘 잡아냄.</li>
+<li>역할군: 선수마다 제트(파랑)·레이저(초록)·캐논(빨강)·드릴(노랑) 중 하나이고, 역할군마다 타격 특성과 수비 특성이 하나씩 있습니다. 제트: 주자일 때 주루 속도가 빠름 / 수비 범위가 넓음. 레이저: 구속 차이로 타이밍이 흔들리지 않음 / 타구 처리 시간이 짧음. 캐논: 정타일 때 강타(파워 +1) / 송구 속도가 빠름. 드릴: 스트라이크를 기다려도 손패를 잃지 않음 / 베이스에서 공을 받을 때 주자를 더 잘 잡아냄.</li>
 <li>선수 특성: 역할군 특성과 별개로 선수마다 개별 특성이 있으며 타석에 있는 동안 늘 적용됩니다(리드오프는 주자일 때도). 내용은 덱 편집의 타순 화면에서 볼 수 있습니다.</li>
 </ul>
 <h3>덱 빌딩</h3>
@@ -151,15 +151,15 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <h3>판정표</h3><div class="scroll" id="rTab"></div>
 </div>
 <div class="curtain" id="curtain" role="dialog" aria-modal="true"></div>
-<script src="js/data.js?v=2026.12.15-8"></script>
-<script src="js/defense.js?v=2026.12.15-8"></script>
-<script src="js/rules.js?v=2026.12.15-8"></script>
-<script src="js/ai.js?v=2026.12.15-8"></script>
-<script src="js/actions.js?v=2026.12.15-8"></script>
-<script src="js/scene.js?v=2026.12.15-8"></script>
-<script src="js/ui-game.js?v=2026.12.15-8"></script>
-<script src="js/team.js?v=2026.12.15-8"></script>
-<script src="js/home.js?v=2026.12.15-8"></script>
-<script src="js/net.js?v=2026.12.15-8"></script>
-<script src="js/main.js?v=2026.12.15-8"></script>
+<script src="js/data.js?v=2026.12.15-9"></script>
+<script src="js/defense.js?v=2026.12.15-9"></script>
+<script src="js/rules.js?v=2026.12.15-9"></script>
+<script src="js/ai.js?v=2026.12.15-9"></script>
+<script src="js/actions.js?v=2026.12.15-9"></script>
+<script src="js/scene.js?v=2026.12.15-9"></script>
+<script src="js/ui-game.js?v=2026.12.15-9"></script>
+<script src="js/team.js?v=2026.12.15-9"></script>
+<script src="js/home.js?v=2026.12.15-9"></script>
+<script src="js/net.js?v=2026.12.15-9"></script>
+<script src="js/main.js?v=2026.12.15-9"></script>
 </body></html>

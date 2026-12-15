@@ -60,6 +60,6 @@ function covers(k,rep){
   return out;
 }
 const TABLE={4:{F:{hr:1},N:{d:10,t:0},G:{d:6,t:0}},3:{F:{d:10,t:4},N:{d:8,t:3},G:{d:4,t:2}},2:{F:{iff:1},N:{d:4,t:3},G:{d:3,t:2}}};
-// 표 칸이 배열이면 타구마다 그중 하나(뜬 정타: 절반은 깊게, 절반은 외야 앞에 뚝 떨어지는 공)
+// 표 칸이 배열이면 타구마다 그중 하나(뜬 좋은 타구: 절반은 깊게, 절반은 외야 앞에 뚝 떨어지는 공)
 const pickCell=e=>Array.isArray(e)?e[rnd()*e.length|0]:e;
 const cellTxt=e=>Array.isArray(e)?e.map(cellTxt).join(' 또는 '):e.hr?'홈런':e.iff?'내야 플라이 (아웃)':`${e.d>=9?'외야 깊숙이':e.d>=6?'외야':'내야'} · ${e.t===0?'빠르게':e.t>=4?'높이 떠서':'적당히'}`;

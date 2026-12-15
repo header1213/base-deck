@@ -74,21 +74,21 @@ function resolve(a){
   }
   else{
     const cv=cover(ck,a.r,a.c,r,c), tn=tunnel(G.pend);
-    R.steps.push(`위치: ${cv==='D'?'진한 칸 적중 (+3)':cv==='L'?'연한 칸 적중 (+1)':'빗나감'}`);
+    R.steps.push(`위치: ${cv==='D'?'진한 칸 → 정타 (+3)':cv==='L'?'연한 칸 → 빗맞음 (+1)':'카드의 어느 칸에도 맞지 않음'}`);
     if(cv)R.steps.push(`구속 변화: ${tn.t}`);
     let sc=cv?(cv==='D'?3:1)+tn.m-pd.pow:0;const shaken=cv&&tn.m<0;R.cv=cv;R.sh=shaken;
     if(cv&&pd.pow)R.steps.push(`구위 −${pd.pow}${pd.sp==='win'?' (위닝샷)':''}${pd.mis==='slow'?' (미션: 완급 조절)':''}`);
     // 컨택 보정(특성·필살기)
-    if(cv==='L'&&r>=4&&x==='hawk'){sc+=2;T('기술적 타격','낮은 공 연한 칸 → 도금 (컨택 +2)')}
-    if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('인내심','2스트라이크 연한 칸 → 도금 (컨택 +2)')}
+    if(cv==='L'&&r>=4&&x==='hawk'){sc+=2;T('기술적 타격','낮은 공 빗맞음 → 도금 (컨택 +2)')}
+    if(cv==='L'&&G.strikes===2&&x==='clark'){sc+=2;T('인내심','2스트라이크 빗맞음 → 도금 (컨택 +2)')}
     if(cv&&A.julio){sc+=1;S('풀스윙','컨택 +1')}
-    if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`연한 칸 ${A.domN}/${DOM_WIN}`)}
+    if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`빗맞음 ${A.domN}/${DOM_WIN}`)}
     const dc=c-a.c,edge=dc!==0;
     // 반드시 홈런(필살기): 흔들림·구위와 관계없이
     const hr=cv==='D'&&A.leon?'클러치':cv==='D'&&nx.maxim?'홈런 스윙':cv&&nx.val&&P.t===3?'받아치기':null;
-    if(hr){call='X';R.inplay={hr:1};R.tr='F';S(hr,cv==='D'?'진한 칸 적중 → 홈런!':'느린 공 적중 → 홈런!')}
+    if(hr){call='X';R.inplay={hr:1};R.tr='F';S(hr,cv==='D'?'정타 → 홈런!':'느린 공 적중 → 홈런!')}
     else if(shaken){call='F';R.steps.push('타이밍이 흔들려 앞으로 보내지 못함 → 파울')}
-    else if(cv==='D'&&x==='dom'){call='F';T('끈질김','진한 칸이어도 파울')}
+    else if(cv==='D'&&x==='dom'){call='F';T('끈질김','정타여도 파울')}
     else if(sc<=0){
       if(A.clark&&!A.clarkUsed){A.clarkUsed=1;call=z?'F':'B';S('선구안',`헛스윙을 ${z?'파울':'볼'}로 바꿈`)}
       else if(x==='julio'){call='S';G.skip=0;R.steps.push('헛스윙');T('거포','헛스윙해도 다음 공에 카드를 뽑음')}
@@ -98,12 +98,12 @@ function resolve(a){
     else{
       const tr=r<=2?'F':r===3?'N':'G',dir=dc<0?'당겨친':dc>0?'밀어친':'중견수 방향';
       let e=pickCell(TABLE[Math.min(sc,4)][tr]);
-      R.steps.push(`${sc>=4?'완벽한 타구':sc===3?'정타':'약한 타구'} · ${height(r)} 공 → ${TRJ[tr]} · ${cellTxt(e)}`);
+      R.steps.push(`${sc>=4?'완벽한 타구':sc===3?'좋은 타구':'약한 타구'} · ${height(r)} 공 → ${TRJ[tr]} · ${cellTxt(e)}`);
       // 파워(거리) 보정
       if(!e.hr&&!e.iff){let pw=0;
-        if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 진한 칸 → 강타 (파워 +1)')}
+        if(cv==='D'&&cX(batKey())==='cannon'){pw++;R.steps.push('[캐논] 공통 특성 · 정타 → 강타 (파워 +1)')}
         if((G.bases[1]||G.bases[2])&&x==='leon'){pw++;T('해결사','득점권 → 강타 (파워 +1)')}
-        if(cv==='D'&&x==='maxim'&&!G.swung){pw+=2;T('한방','타석 첫 스윙 진한 칸 → 강타 2 (파워 +2)')}
+        if(cv==='D'&&x==='maxim'&&!G.swung){pw+=2;T('한방','타석 첫 스윙 정타 → 강타 2 (파워 +2)')}
         if(pw){if(e.d+pw>FS){e={hr:1};R.steps.push('파워 보정으로 타구가 담장을 넘어감 → 홈런!')}else e={...e,d:e.d+pw}}}
       call='X';R.inplay=e;R.tr=e.hr?'F':tr;
     }
@@ -119,7 +119,7 @@ function resolve(a){
   // 한 수 위(노아): 볼을 골라내면(볼넷 제외) 폭투 → 3루 주자는 그대로, 나머지는 빈 베이스로 한 칸씩
   if(A.noah&&a.type==='take'&&call==='B'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;let m=0;if(b[1]&&!b[2]){b[2]=b[1];b[1]=0;m=1}if(b[0]&&!b[1]){b[1]=b[0];b[0]=0;m=1}S('한 수 위',`폭투 → ${m?'주자 진루':'진루할 빈 베이스 없음'}`)}
   // 커트, 커트!(도미니크): 연한 칸 10번이면 투수가 쓰러지고 즉시 승리
-  if(A.dom&&A.domN>=DOM_WIN&&G.win==null){G.win=bt();R.end='투수가 쓰러짐 · 즉시 승리';R.steps.push(`필살기 [커트, 커트!] 연한 칸 ${DOM_WIN}번 → 투수가 쓰러졌다!`)}
+  if(A.dom&&A.domN>=DOM_WIN&&G.win==null){G.win=bt();R.end='투수가 쓰러짐 · 즉시 승리';R.steps.push(`필살기 [커트, 커트!] 빗맞음 ${DOM_WIN}번 → 투수가 쓰러졌다!`)}
   // 공격 팀이 끝내기 점수를 내면(도루 등) 타석이 이어지던 공이라도 경기 종료
   if(!R.end&&G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0])R.end='끝내기';
   R.runs=G.score[bt()]-before;
