@@ -6,7 +6,7 @@ function renderGrid(){
   if(ph==='pitch'&&G.draft.pk&&G.draft.r!=null){tgt=G.draft;sh=shownOf(G.draft)}
   if(ph==='bat'){
     sh=shownOf(G.pend);if(G.mode==='online'&&human(pt()))tgt=G.pend; // 내가 던진 공은 내 화면에만 도착 칸 표시
-    // 이전 공과 같은 칸에서 보이면 구속 차이로 득실: 같은 구속 → 타자 +1(초록), 2단계 차이 → 맞혀도 파울(빨강)
+    // 이전 공과 같은 칸에서 보이면 구속 차이로 득실: 같은 구속 → 타자 +1(초록), 2단계 차이 → 타자 −1(빨강)
     // 육감(발렌타인): 보이는 위치와 관계없이 같은 구속이면 +1. 레이저: 2단계 차이에도 흔들리지 않음 (tunnel()과 같은 규칙)
     const ps=G.prev&&G.prev.s,samePos=ps&&ps.r===sh.r&&ps.c===sh.c,pt0=G.prev&&PITCHES[G.prev.pk].t,bk=batKey(),six=pX(bk)==='val',lz=cX(bk)==='laser';
     for(const o of ghostsOf(G.pend))if(inG(o.r,o.c)){const dt=G.prev?Math.abs(PITCHES[o.k].t-pt0):1,up=dt===0&&(samePos||six),dn=dt===2&&samePos&&!lz;
@@ -100,7 +100,7 @@ function renderAct(){let mo='',sp='',vis='';
       h=`<p class="hint"><b>화면 가운데에서 미션을 고르세요</b></p><div class="row1"><span style="flex:1"></span>${infoBtn}</div>`}
     else{
       const pkTip=canPick()?' · 카드를 위로 던지면 견제':'';
-      const tip=!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${pkTip}${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b class="grn">터널링</b>은 맞혀도 파울 (체력 −2)</small>':''}`;
+      const tip=!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${pkTip}${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b class="grn">터널링</b>은 타자 −1 (체력 −2)</small>':''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
 `;
       if(G.mo[pt()]>=MO_NEED)sp=`<span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
@@ -165,8 +165,8 @@ const evRes=e=>{
   const pts=e.runs?` <b class="gold">(${e.runs}점)</b>`:'';
   if(e.a==='take'){const t=e.call==='S'?'루킹 스트라이크':'볼';return(e.end&&e.end!==t?`${t} → <b>${e.end}</b>`:t)+pts}
   // 맞힌 칸: 정타(진한 칸)·빗맞음(연한 칸). 아무 칸에도 안 맞았으면 결과(헛스윙 등)만
-  const hit=e.bunt?'기습 번트':e.cv==='D'?'정타':e.cv==='L'?'빗맞음':'';
-  const t=e.call==='X'?`<b>${e.end}</b>`:(e.call==='S'?'헛스윙':e.call==='B'?'볼':e.sh?'타이밍 흔들림 · 파울':'파울')+(e.end?` → <b>${e.end}</b>`:'');
+  const hit=(e.bunt?'기습 번트':e.cv==='D'?'정타':e.cv==='L'?'빗맞음':'')+(e.sh&&e.cv?'(흔들림)':'');
+  const t=e.call==='X'?`<b>${e.end}</b>`:(e.call==='S'?'헛스윙':e.call==='B'?'볼':'파울')+(e.end?` → <b>${e.end}</b>`:'');
   return`${hit?hit+' · ':''}${t}${pts}`};
 const abEnd=ab=>{const l=ab.ev[ab.ev.length-1];if(!l)return'';if(l.pick)return l.out?'견제사 · 공수 교대':'';const n=ab.ev.reduce((a,e)=>a+(e.runs||0),0);return l.end?`${l.end}${n?` (${n}점)`:''}`:n?`${n}점`:''};
 const abBox=(ab,now)=>{let n=0;const P=PLAYERS[ab.bk],rows=ab.ev.map(e=>{
