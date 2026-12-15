@@ -1,11 +1,11 @@
 // 소리: 웹 오디오 하나로 효과음과 배경음을 냄
-// - 파일 효과음(audio/): 카드 섞기·카드 한 장·타격음. 배경음은 음악에 함성을 작게 섞은 한 곡을 반복
-// - 합성 효과음: 버튼 클릭·홈 탭 전환·플레이 볼·필살기·득점(파일 없이 그 자리에서 만들어 냄)
+// - 파일 효과음(audio/): 버튼 클릭·카드 섞기·카드 한 장·타격음·득점(보통 / 홈런·번개처럼). 배경음은 음악에 함성을 작게 섞은 한 곡을 반복
+// - 합성 효과음: 홈 탭 전환·플레이 볼·필살기(파일 없이 그 자리에서 만들어 냄)
 // - 브라우저는 사용자가 화면을 처음 누르기 전에는 소리를 못 내므로, 첫 터치 때 오디오를 깨우고 파일을 불러옴
 // - 설정의 효과음/배경음 켜기·끄기는 localStorage('sbb-snd')에 저장
 const SND={ctx:null,out:null,sfx:null,bgm:null,buf:{},want:false,src:null,
   on:(()=>{try{const s=JSON.parse(localStorage.getItem('sbb-snd'));if(s)return{sfx:s.sfx!==false,bgm:s.bgm!==false}}catch(e){}return{sfx:true,bgm:true}})()};
-const SND_FILES={shuffle:'audio/card-shuffle.mp3',slide:'audio/card-slide.mp3',bat:'audio/bat-hit.mp3',bgm:'audio/bgm.mp3'};
+const SND_FILES={click:'audio/click.mp3',score:'audio/score.mp3',scoreBig:'audio/score-big.mp3',shuffle:'audio/card-shuffle.mp3',slide:'audio/card-slide.mp3',bat:'audio/bat-hit.mp3',bgm:'audio/bgm.mp3'};
 const SND_VOL={sfx:.9,bgm:.75},BGM_IN=1.2,BGM_OUT=1.5;
 function sndSave(){try{localStorage.setItem('sbb-snd',JSON.stringify(SND.on))}catch(e){}}
 function sndUnlock(){
@@ -46,12 +46,11 @@ function noise(c,t,{dur,vol=.2,type='bandpass',f=2000,f2,q=1,att=.003,dst=SND.sf
 function bell(c,t,f,vol=.22,dur=.9){[[1,1,1],[2.76,.45,.45],[5.4,.22,.25],[2,.3,.6]].forEach(([m,v,d])=>tone(c,t,{f:f*m,dur:dur*d,vol:vol*v,att:.002}))}
 
 const SFX={
-  // 버튼 클릭(공통): 짧고 가벼운 '톡'
-  click(){const c=sndC();if(!c)return;const t=c.currentTime;
-    tone(c,t,{type:'triangle',f:1500,f2:720,dur:.06,vol:.22,att:.002});noise(c,t,{dur:.025,vol:.05,type:'highpass',f:3500})},
-  // 홈 화면 탭 전환: 부드러운 '슉' + 위로 미끄러지는 '뽁'
+  // 버튼 클릭(공통): 파일
+  click(){sfxFile('click')},
+  // 홈 화면 탭 전환: 짧고 가벼운 '톡'
   tab(){const c=sndC();if(!c)return;const t=c.currentTime;
-    noise(c,t,{dur:.12,vol:.07,f:900,f2:3200,q:1.4,att:.03});tone(c,t+.025,{f:520,f2:860,dur:.11,vol:.2,att:.006})},
+    tone(c,t,{type:'triangle',f:1500,f2:720,dur:.06,vol:.22,att:.002});noise(c,t,{dur:.025,vol:.05,type:'highpass',f:3500})},
   // 플레이 볼: 금관풍 올림 화음(솔-도-미-솔) 뒤 넓게 울리는 도 장화음
   playball(){const c=sndC();if(!c)return;const t=c.currentTime;
     noise(c,t,{dur:.07,vol:.16,type:'lowpass',f:1400,att:.001});tone(c,t,{f:150,f2:60,dur:.12,vol:.35,att:.001});
@@ -63,9 +62,8 @@ const SFX={
     noise(c,t,{dur:h+.04,vol:.13,f:500,f2:5000,q:2.5,att:h});tone(c,t,{type:'sawtooth',f:180,f2:720,dur:h+.04,vol:.06,lp:1800,att:h});
     tone(c,t+h,{f:120,f2:38,dur:.6,vol:.5,att:.002});noise(c,t+h,{dur:.55,vol:.18,type:'highpass',f:2500,att:.002});noise(c,t+h,{dur:.25,vol:.22,type:'lowpass',f:900,att:.002});
     [880,1318.5,1760,2637].forEach((f,i)=>{tone(c,t+h+.02,{type:'square',f,dur:.85,vol:.035,lp:5000,att:.01});tone(c,t+h+.02,{type:'triangle',f:f*1.008,dur:.85,vol:.05,att:.01})})},
-  // 득점: 맑은 '딩-동↑'. 홈런은 세 음으로 더 길게
-  score(hr){const c=sndC();if(!c)return;const t=c.currentTime;
-    (hr?[1046.5,1318.5,1568,2093]:[1318.5,1760]).forEach((f,i,a)=>bell(c,t+i*.11,f,.2,i===a.length-1?1.2:.6))}
+  // 득점: 파일. 홈런과 번개처럼(플래시) 득점은 더 긴 징글
+  score(big){sfxFile(big?'scoreBig':'score')}
 };
 
 // 배경음: 경기 화면에 있는 동안 반복. 켜질 때·꺼질 때 서서히
