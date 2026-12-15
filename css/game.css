@@ -48,6 +48,12 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 .outst b.lg{font-size:min(17vw,76px)}
 .outst.three .rg{border-color:#fff;border-width:9px}
 .outst.bye{animation:obye .3s ease-in forwards}
+/* 다시 보기: 위쪽에 작은 띠 */
+.outst.rp{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end;align-content:flex-end;gap:6px;padding-bottom:calc(64px * var(--k,1))}
+.outst.rp .fl,.outst.rp .rg{display:none}
+.outst.rp b{-webkit-text-stroke:3px #b3121f;text-shadow:0 2px 0 #6d0a12,0 3px 8px rgba(0,0,0,.5);letter-spacing:1px;animation:osub .25s ease-out both}
+.outst.rp span,.outst.rp em{margin-top:0;animation:osub .25s ease-out both}
+.outst.rp span{padding:3px 10px}
 @keyframes oslam{0%{transform:scale(2.6) rotate(-8deg);opacity:0}55%{transform:scale(.9) rotate(-3deg);opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
 @keyframes osub{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 @keyframes ofl{from{opacity:1}to{opacity:0}}
@@ -61,7 +67,7 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.25);opacity:.2}}
 .stage.shake{animation:shake .32s}
 @keyframes shake{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
-#fieldsvg{transition:transform .35s ease-out}#fieldsvg.closeup{transform:scale(1.9)}
+#fieldsvg{transition:transform .35s ease-out}#fieldsvg.closeup{transform:scale(1.9)}#fieldsvg.closeup.lite{transform:scale(1.25)}
 #fieldsvg.cut{animation:cut .45s ease-out}
 @keyframes cut{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
 .log{margin-top:10px;background:none;border:0;padding:0}.log summary{min-height:40px;color:var(--mut);font-weight:500;font-size:14px}

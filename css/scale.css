@@ -14,3 +14,4 @@
 .hc svg{width:calc(46px * var(--k));height:calc(46px * var(--k))}
 .c span{font-size:calc(10px * var(--k))!important}
 .cut .band b{font-size:calc(46px * var(--k))!important}.cut .band small,.cut .band span{font-size:calc(13px * var(--k))!important}
+.outst.rp b,.outst.rp b.lg{font-size:calc(24px * var(--k))!important}.outst.rp span{font-size:calc(13px * var(--k))!important}.outst.rp em{font-size:calc(12px * var(--k))!important}

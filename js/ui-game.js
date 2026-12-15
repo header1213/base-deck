@@ -207,9 +207,10 @@ function inningCut(kind,delay=0,inn=G.inning,hf=G.half,sc=[...G.score]){if(reduc
       :`<div class="iband" style="--c:${TCOL[t][0]}"><span class="o3"><i></i><i></i><i></i></span><b>공수 교대</b><span class="nx">${nxt}</span></div>`;
     el.hidden=false;el.classList.add('inn');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
     clearTimeout(cutT);cutT=setTimeout(()=>{el.hidden=true;el.classList.remove('inn')},1700)},delay)}
-function outStamp(sub,three,big='아웃!'){const el=$('outst');if(reduced())return;
-  el.innerHTML=`<div class="fl"></div><div class="rg"></div><b class="${big.length>4?'lg':''}">${big}</b>${sub?`<span>${sub}</span>`:''}${three?`<em>${three}</em>`:''}`;el.classList.toggle('three',!!three);el.hidden=false;el.classList.remove('bye');
-  const st=$('stage');st.classList.remove('punch','shake');void st.offsetWidth;st.classList.add('punch');
+// mini: 다시 보기용. 화면 위쪽에 작은 띠로만 표시(번쩍임·고리·흔들림 없음)
+function outStamp(sub,three,big='아웃!',mini=false){const el=$('outst');if(reduced())return;
+  el.innerHTML=`<div class="fl"></div><div class="rg"></div><b class="${big.length>4?'lg':''}">${big}</b>${sub?`<span>${sub}</span>`:''}${three?`<em>${three}</em>`:''}`;el.classList.toggle('three',!!three);el.classList.toggle('rp',!!mini);el.hidden=false;el.classList.remove('bye');
+  const st=$('stage');st.classList.remove('punch','shake');if(!mini){void st.offsetWidth;st.classList.add('punch')}
   clearTimeout(outT_);outT_=setTimeout(()=>{el.classList.add('bye');outT_=setTimeout(()=>{el.hidden=true;el.innerHTML=''},300)},1050)}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function playField(df,first){
@@ -217,6 +218,8 @@ function playField(df,first){
   HUDV=first&&df.o0!=null&&!reduced()?{outs:df.o0,score:df.s0,bases:df.b0,balls:df.k0[0],strikes:df.k0[1]}:null;renderHud();
   const pl=df.pl,TH=pl?pl.throws.map(th=>throwVis(pl,th)):[],end=Math.max(df.fd.t,...TH.map(v=>v.va),...(pl?pl.rs.map(x=>x.arr):[0]))+.6;
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
+  // 다시 보기: 확대는 약하게(lite), 판정 순간 멈춤도 짧게
+  svg.classList.toggle('lite',!first);
   const show=t=>{dyn.innerHTML=sceneDef(df,t)};
   $('resov').hidden=true;
   if(reduced()){$('resov').hidden=false;return show(end)}
@@ -233,7 +236,7 @@ function playField(df,first){
   const bat=1-pt(),runs=Math.max(0,G.score[bat]-(df.s0?df.s0[bat]:G.score[bat])),scorers=pl?pl.rs.filter(x=>x.fin>=4&&!x.out).map(x=>({T:x.st+BG*x.run*(x.fin-x.cur)-(x.lead||0)*x.run,dash:x.dash})).sort((a,b)=>a.T-b.T).map((o,i)=>({...o,ok:i<runs})).filter(o=>o.ok||o.dash):[];
   // 번개처럼으로 들어온 주자는 홈런처럼 점수 슬롯이 돌다가 멈춤. 3아웃으로 득점이 인정되지 않으면 그대로 멈춤
   let ri=0;const scoreDue=tt=>{while(ri<scorers.length&&tt>=scorers[ri].T){const o=scorers[ri++];if(HUDV&&first){const s0=[...HUDV.score],s=[...s0];if(o.ok)s[bat]++;HUDV={...HUDV,score:s};renderHud();scorePop(bat,s0,s,!!o.dash)}}};
-  let si=0;const stampDue=tt=>{scoreDue(tt);while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
+  let si=0;const stampDue=tt=>{scoreDue(tt);while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big,!first);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
     stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false;HUDV=null;renderHud();if(first)autoNext(1200)};
@@ -245,7 +248,7 @@ function playField(df,first){
     if(last==null)last=now;const dt=Math.min(50,now-last);last=now;
     if(hold>0)hold-=dt;
     else{const slow=cl&&t>T-1.1&&t<T+.02,rate=slow?(cg?.35:.22):t<tf?1:FAST;const nt=Math.min(end2,t+dt/TICK_MS*rate);
-      if(cl&&t<T+.02&&nt>=T+.02)hold=cg?750:900;t=nt}
+      if(cl&&t<T+.02&&nt>=T+.02)hold=first?(cg?750:900):450;t=nt}
     if(cl)svg.classList.toggle('closeup',t>T-1.1&&(t<T+.02||hold>0));
     stampDue(t);
     show(t);if(t<end2||hold>0)animT=requestAnimationFrame(step0);else finish()
