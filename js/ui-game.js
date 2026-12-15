@@ -211,10 +211,10 @@ function inningCut(kind,delay=0,inn=G.inning,hf=G.half,sc=[...G.score]){if(reduc
 function outStamp(sub,three,big='아웃!',mini=false){const el=$('outst');if(reduced())return;
   el.innerHTML=`<div class="fl"></div><div class="rg"></div><b class="${big.length>4?'lg':''}">${big}</b>${sub?`<span>${sub}</span>`:''}${three?`<em>${three}</em>`:''}`;el.classList.toggle('three',!!three);el.classList.toggle('rp',!!mini);el.hidden=false;el.classList.remove('bye');
   const st=$('stage');st.classList.remove('punch','shake');if(!mini){void st.offsetWidth;st.classList.add('punch')}
-  clearTimeout(outT_);outT_=setTimeout(()=>{el.classList.add('bye');outT_=setTimeout(()=>{el.hidden=true;el.innerHTML=''},300)},1050)}
+  clearTimeout(outT_);outStamp.until=performance.now()+1350;outT_=setTimeout(()=>{el.classList.add('bye');outT_=setTimeout(()=>{el.hidden=true;el.innerHTML=''},300)},1050)}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function playField(df,first){
-  cancelAnimationFrame(animT);playField.stop&&playField.stop();const svg=$('fieldsvg');
+  cancelAnimationFrame(animT);playField.stop&&playField.stop();playField.tok={};const svg=$('fieldsvg');
   HUDV=first&&df.o0!=null&&!reduced()?{outs:df.o0,score:df.s0,bases:df.b0,balls:df.k0[0],strikes:df.k0[1]}:null;renderHud();
   const pl=df.pl,TH=pl?pl.throws.map(th=>throwVis(pl,th)):[],end=Math.max(df.fd.t,...TH.map(v=>v.va),...(pl?pl.rs.map(x=>x.arr):[0]))+.6;
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
@@ -239,7 +239,10 @@ function playField(df,first){
   let si=0;const stampDue=tt=>{scoreDue(tt);while(si<stamps.length&&tt>=stamps[si].T){const S=stamps[si++];outStamp(S.sub,S.three,S.big,!first);if(HUDV){HUDV={...HUDV,outs:HUDV.outs+1};renderHud()}}};
   let done=false;
   const finish=()=>{if(done)return;done=true;cancelAnimationFrame(animT);clearTimeout(wd);t=end2;hold=0;try{show(end2)}catch(e){}
-    stampDue(1e9);svg.classList.remove('closeup');$('resov').hidden=false;HUDV=null;renderHud();if(first)autoNext(1200)};
+    stampDue(1e9);svg.classList.remove('closeup');
+    // 다시 보기: 아래쪽 아웃 띠가 사라진 뒤에 결과 글씨를 띄움(같은 자리라 겹치지 않게)
+    const wait=first?0:Math.max(0,(outStamp.until||0)-performance.now());
+    if(wait){const tok=playField.tok;setTimeout(()=>{if(playField.tok===tok&&G&&G.phase==='result')$('resov').hidden=false},wait)}else $('resov').hidden=false;HUDV=null;renderHud();if(first)autoNext(1200)};
   // rAF가 멈추는 환경(백그라운드·저전력 등)에서도 결과가 반드시 나오게 하는 안전장치
   const wd=setTimeout(finish,end2*TICK_MS+4000);playField.stop=()=>{done=true;clearTimeout(wd);if(HUDV){HUDV=null;try{renderHud()}catch(e){}}svg.classList.remove('closeup');svg.style.transformOrigin=''};
   const step0=now=>{try{step(now)}catch(e){console.error(e);finish()}};
