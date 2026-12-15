@@ -112,6 +112,12 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 .spbox>span{font-size:11px;font-weight:700;color:#ffe680;background:rgba(4,40,92,.75);padding:2px 8px;border-radius:999px}
 .spbox button{min-height:34px;padding:4px 12px;font-size:13px;font-weight:700;border-radius:999px;background:rgba(255,250,235,.95);border:2px solid #f5c518;color:#1b2333;box-shadow:0 0 10px rgba(245,197,24,.6)}.spbox button.on{color:var(--ink);outline:3px solid var(--kia);outline-offset:-1px;background:#ffe9ed}
 .hc.drag{transition:none;z-index:20!important;opacity:.92}
+/* 타석 진입: 손패 펼치기(fan)와 새 카드 받기(draw). 끝 상태는 .hc의 원래 transform */
+.hc.fan{animation:hcfan .34s cubic-bezier(.2,.85,.3,1) var(--d,0s) both}
+.hc.draw{animation:hcdraw .42s cubic-bezier(.2,.8,.25,1) var(--d,0s) both,hcglow 1.1s ease-out calc(var(--d,0s) + .3s) both}
+@keyframes hcfan{from{transform:translateX(0) translateY(14px) rotate(0)}}
+@keyframes hcdraw{from{transform:translateX(330%) translateY(70%) rotate(28deg);opacity:0}30%{opacity:1}}
+@keyframes hcglow{0%{box-shadow:0 0 0 3px #ffd21a,0 0 18px 4px rgba(255,210,26,.8)}100%{box-shadow:0 6px 14px rgba(0,0,0,.45)}}
 .hand.drop .hc.drag{outline:3px solid var(--ball)}
 .droptip{position:absolute;left:50%;top:43.4%;transform:translateX(-50%);z-index:9;background:rgba(60,70,90,.8);color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;opacity:.3;transition:background .15s}
 .droptip.go{background:rgba(179,18,31,.92);font-size:14px;transform:translateX(-50%) scale(1.06)}

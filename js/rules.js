@@ -116,7 +116,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.15-10';
+const VER='2026.12.15-11';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -147,7 +147,10 @@ function beginPitch(){
   render();
 }
 function toBat(){
+  const n0=G.bs.hand.length;
   if(G.skip&&G.bs.hand.length)G.skip=0;else{G.skip=0;drawCard()}
+  // 화면 연출용: 이번 공에 새로 받은 카드 수(손패 맨 뒤). 타석 첫 공이면 손패 전부
+  G.bs.newN=(G.log.length?0:n0)+G.bs.hand.length-n0;
   G.sel={ci:null,r:null,c:null};G.phase='bat';
   if(!human(bt())){if(G.mode==='online'){render();return netPump()}return resolve(aiBat())}
   render();
