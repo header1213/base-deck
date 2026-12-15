@@ -9,8 +9,10 @@ const f1=n=>n.toFixed(1), pp=a=>f1(a[0])+','+f1(a[1]);
 function poly(pts,c,attr){return`<polygon points="${pts.map(p=>pp(P3(p[0],p[1],p[2]||0,c))).join(' ')}" ${attr}/>`}
 
 // 선수 그림
+// 말 크기: 수비 장면(높은 시점)은 거리에 따른 크기 차이를 줄임. 투수 근처(s≈62)는 그대로, 가까운 포수는 작게·먼 외야수는 크게
+const figK=(s,c)=>c===CAMS.def?34*Math.pow(s/62,.55):s*.55;
 // 번개처럼(플래시 필살기) 오라: 몸 둘레 노란 빛과 작은 전기 불꽃. ph가 있으면 그 값으로 깜빡임(재생 중), 없으면 CSS로 깜빡임
-function aura(X,Z,c,ph=null){const[x,y,s]=P3(X,Z,0,c),k=s*.55,a0=ph==null?0:ph*4,op=ph==null?1:.7+.3*Math.abs(Math.sin(ph*7)),sw=f1(Math.max(1,k*.035));
+function aura(X,Z,c,ph=null){const[x,y,s]=P3(X,Z,0,c),k=figK(s,c),a0=ph==null?0:ph*4,op=ph==null?1:.7+.3*Math.abs(Math.sin(ph*7)),sw=f1(Math.max(1,k*.035));
   const zz=a=>{const cx=x+Math.cos(a)*k*.36,cy=y-k*.55+Math.sin(a)*k*.5;return`<path d="M${f1(cx)},${f1(cy-k*.1)}l${f1(k*.07)},${f1(k*.08)}l${f1(-k*.08)},${f1(k*.02)}l${f1(k*.07)},${f1(k*.1)}" fill="none" stroke="#fff6b0" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`};
   return`<g${ph==null?' class="aura"':''} opacity="${op.toFixed(2)}"><ellipse cx="${f1(x)}" cy="${f1(y-k*.5)}" rx="${f1(k*.38)}" ry="${f1(k*.64)}" fill="#ffe14d" opacity=".3"/><ellipse cx="${f1(x)}" cy="${f1(y-k*.5)}" rx="${f1(k*.38)}" ry="${f1(k*.64)}" fill="none" stroke="#ffd21a" stroke-width="${sw}" opacity=".75"/>${zz(a0+.6)}${zz(a0+2.9)}${zz(a0+4.6)}</g>`}
 // 선수 모델: 보드게임 말(받침·종 모양 몸) + 꼬마 얼굴 + 스티커 흰 테두리
@@ -49,7 +51,7 @@ function pawn(x,y,k,col,role,mode,back){
   const W=f1(Math.min(6,Math.max(1.6,k*.1))),w=f1(Math.min(2.4,Math.max(.7,k*.03)));
   return`<g stroke="#fff" stroke-width="${W}" stroke-linejoin="round">${b}${front}</g><g stroke="#0d1626" stroke-width="${w}" stroke-linejoin="round">${b}</g>${face}${front}${icon}`}
 function fig(X,Z,c,col,lab,extra='',run=null,wind=null,role=null){
-  const[x,y,s]=P3(X,Z,0,c),k=s*.55,mode=SKIN.on;
+  const[x,y,s]=P3(X,Z,0,c),k=figK(s,c),mode=SKIN.on;
   // 달리기: 통통 뛰며 앞뒤로 기울어짐. 송구 준비(wind 0→1): 통~통 두 번 가볍게 뛰고, 머리 위 막대가 차오름
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*8)} ${f1(x)} ${f1(y)})"`;
   else if(wind!=null&&wind<1)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(wind*Math.PI*2))*k*.1)})"`;
@@ -70,7 +72,7 @@ const roleAt=(k,t)=>{if(!G||!G.lpos)return null;const i=G.lpos[t].indexOf(k);ret
 const fName=(k,t)=>{const i=G&&G.lpos?G.lpos[t].indexOf(k):-1,P=i>=0&&PLAYERS[G.lu[t][i]];return P?P.n:FIELD[k][0]};
 // 심판: call = null(대기) | 'safe'(양팔 벌림) | 'out'(주먹 들기)
 function ump(X,Z,c,call){
-  const[x,y,s]=P3(X,Z,0,c),k=s*.55,col=['#2b303b','#15181f'],W=f1(Math.min(6,Math.max(1.6,k*.1))),w=f1(Math.min(2.4,Math.max(.7,k*.03)));
+  const[x,y,s]=P3(X,Z,0,c),k=figK(s,c),col=['#2b303b','#15181f'],W=f1(Math.min(6,Math.max(1.6,k*.1))),w=f1(Math.min(2.4,Math.max(.7,k*.03)));
   // 팔(몸 뒤에서 나옴): 각도 0 = 아래로. 세이프는 양팔 수평, 아웃은 오른팔(화면 오른쪽)을 들어 주먹
   const arm=(g,ang,L=k*.3)=>{const sx=x+g*k*.12,sy=y-k*.5;return`<g transform="rotate(${ang} ${f1(sx)} ${f1(sy)})"><rect x="${f1(sx-k*.05)}" y="${f1(sy-k*.04)}" width="${f1(k*.1)}" height="${f1(L)}" rx="${f1(k*.05)}" fill="${col[0]}"/><circle cx="${f1(sx)}" cy="${f1(sy+L)}" r="${f1(k*.055)}" fill="${PSKIN}"/></g>`};
   const arms=call==='safe'?arm(-1,90)+arm(1,-90):call==='out'?arm(-1,18)+arm(1,-138,k*.4):arm(-1,16)+arm(1,-16);
