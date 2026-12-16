@@ -111,9 +111,8 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 /* 오른쪽(왼손잡이 모드는 왼쪽) 세로 묶음: 필살기 → 특성 켜기·끄기 → 도루. 위치는 무대 높이의 30%부터 */
 .ctlbox{position:absolute;right:2.5%;top:30%;z-index:11;display:flex;flex-direction:column;align-items:flex-end;gap:8px;transform:scale(var(--k,1));transform-origin:top right;pointer-events:none}.ctlbox>*{pointer-events:auto}
 .lefty .ctlbox{right:auto;left:2.5%;align-items:flex-start;transform-origin:top left}
-.spbox{display:flex;flex-direction:column;align-items:inherit;gap:5px}.spbox[hidden]{display:none}
-.spbox>span{font-size:11px;font-weight:700;color:#ffe680;background:rgba(4,40,92,.75);padding:2px 8px;border-radius:999px}
-.spbox button{min-height:34px;padding:4px 12px;font-size:13px;font-weight:700;border-radius:999px;background:rgba(255,250,235,.95);border:2px solid #f5c518;color:#1b2333;box-shadow:0 0 10px rgba(245,197,24,.6)}.spbox button.on{color:var(--ink);outline:3px solid var(--kia);outline-offset:-1px;background:#ffe9ed}
+.spbox{display:flex;flex-direction:column;align-items:inherit;gap:4px}.spbox[hidden]{display:none}
+.spbox button{min-height:31px;padding:3px 12px;font-size:13px;font-weight:700;border-radius:999px;background:rgba(255,250,235,.95);border:2px solid #f5c518;color:#1b2333;box-shadow:0 0 10px rgba(245,197,24,.6)}.spbox button.on{color:var(--ink);outline:3px solid var(--kia);outline-offset:-1px;background:#ffe9ed}
 .hc.drag{transition:none;z-index:20!important;opacity:.92}
 /* 타석 진입: 손패 펼치기(fan)와 새 카드 받기(draw). 끝 상태는 .hc의 원래 transform */
 .hc.fan{animation:hcfan .34s cubic-bezier(.2,.85,.3,1) var(--d,0s) both}

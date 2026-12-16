@@ -115,7 +115,7 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
       const tip=!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${pkTip}${G.prev?'<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 +1, <b class="grn">터널링</b>은 타자 −1 (체력 −2)</small>':''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
 `;
-      if(G.mo[pt()]>=MO_NEED)sp=`<span>필살기</span>${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
+      if(G.mo[pt()]>=MO_NEED)sp=`${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
       const vb=G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':'';
       // 가로 화면은 마운드 방문을 무대 아래 여백에 띄워 오른쪽 패널(손패) 자리를 확보
       if(LAND.matches)vis=vb;else h+=`      <div class="row1">${vb}<span style="flex:1"></span>${infoBtn}</div>`;
@@ -126,9 +126,9 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
     const tip=s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b>화면을 탭하면 스윙</b> · 카드를 위로 던지면 기다리기';
     h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>
 `;
-    {const o=bspOpts();if(o.length)sp=`<span>필살기</span>${o.map(k=>`<button data-act="bsp" data-v="${k}" title="${PLAYERS[k].sd}">${PLAYERS[k].sp}${k!==batKey()?` <small>${PLAYERS[k].n}</small>`:''}</button>`).join('')}`}
+    {const o=bspOpts();if(o.length)sp=`${o.map(k=>`<button data-act="bsp" data-v="${k}" title="${PLAYERS[k].sd}">${PLAYERS[k].sp}${k!==batKey()?` <small>${PLAYERS[k].n}</small>`:''}</button>`).join('')}`}
     // 특성 켜기·끄기, 도루 지시: 필살기 버튼 아래(필살기보다 수수하게)
-    if(human(bt())){tog=trTogOpts().map(k=>{const on=trOn(k);return`<button class="tog${on?' on':''}" data-act="trt" data-v="${k}" aria-pressed="${on}">${PLAYERS[k].tr} ${on?'ON':'OFF'}</button>`}).join('');stl=(canSteal()?(o=>`<button class="tog${o?' on':''}" data-act="steal" aria-pressed="${!!o}" title="켜면 공마다 모든 주자가 다음 베이스로 뜁니다(볼·스트라이크일 때만). 타석이 바뀌면 꺼져요">도루 ${o?'ON':'OFF'}</button>`)(stlOf(bt()).on):'')}
+    if(human(bt())){tog=trTogOpts().map(k=>{const on=trOn(k);return`<button class="tog${on?' on':''}" data-act="trt" data-v="${k}" aria-pressed="${on}">${PLAYERS[k].tr}</button>`}).join('');stl=(canSteal()?(o=>`<button class="tog${o?' on':''}" data-act="steal" aria-pressed="${!!o}" title="켜면 공마다 모든 주자가 다음 베이스로 뜁니다(볼·스트라이크일 때만). 타석이 바뀌면 꺼져요">도루</button>`)(stlOf(bt()).on):'')}
     h+=`    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
