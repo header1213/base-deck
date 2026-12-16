@@ -13,13 +13,13 @@ function applyAct0(a){
   else if(a.t==='pitch'){commitPitch(a.pk,a.r,a.c,a.sp||undefined);toBat()}
   else if(a.t==='bsp'){if(bspOpts().includes(a.v)){useBsp(a.v);G.pend.bspShown=true;render();cutin(bt(),PLAYERS[a.v].sp,PLAYERS[a.v].sd)}}
   else if(a.t==='steal'){if(canSteal()){const s=stlOf(bt());s.on=s.on?0:1;s.keep=a.keep?1:0;render()}}
-  else if(a.t==='trt'){if(trTogOpts().includes(a.v)){(G.trSw=G.trSw||{})[a.v]=!trOn(a.v);render()}}
+  else if(a.t==='trt'){if(trTogOpts().includes(a.v)){flipSide(a.v);render()}}
   else if(a.t==='swing')resolve({type:'swing',ci:a.ci,r:a.r,c:a.c});
   else if(a.t==='take')resolve({type:'take',ci:a.ci});
   if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&(G.res.def||G.res.pick)?6500:2600);
 }
-// 견제 가능: 투구 단계·주자 있음·손패 2장 이상·이번 공에 아직 견제 안 함(주자에 플래시가 있으면 여러 번)
-const canPick=()=>!!G&&G.phase==='pitch'&&(G.bases[0]||G.bases[1]||G.bases[2])&&G.pc[pt()].hand.length>=2&&(!G.nolead||flashOn());
+// 견제 가능: 투구 단계·견제할 주자 있음(고스트는 견제 불가)·손패 2장 이상·이번 공에 아직 견제 안 함(주자에 플래시가 있으면 여러 번)
+const canPick=()=>!!G&&G.phase==='pitch'&&pickB()>0&&G.pc[pt()].hand.length>=2&&(!G.nolead||flashOn());
 // 내 행동: 실시간 대전이면 번호를 붙여 상대에게 보내고, 바로 적용
 function act(a){
   if(G.mode==='online'){a.n=G.nAct;NET.mine.push(a);if(NET.mine.length>24)NET.mine.shift();netSend()}

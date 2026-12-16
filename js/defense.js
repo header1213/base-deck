@@ -26,12 +26,12 @@ function defend(d,tk,fly,hard){
   for(let t=tk;t<40;t++){
     const pos=at(t);let who=null,bd=99;
     for(const k in FIELD){if(k==='C')continue;const dd=hd(FIELD[k][2],pos);if(dd<=t-REACT+(ext[k]||0)&&dd<bd){bd=dd;who=k}}
-    if(who){const c0=fly&&t===tk,caught=c0&&!hard,pick=c0&&hard?HARD_PICK:fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:!caught?IF_PICK:0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;const hold=holdOf(who,pick+wall);return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+hold,ext:ext[who]||0,tag:holdOf(who,TAG_HOLD)}}
+    if(who){const c0=fly&&t===tk,caught=c0&&!hard,pick=c0&&hard?HARD_PICK:fly&&!caught&&d>=OF_D&&hd(BASES[0],pos)>hd(BASES[0],FIELD[who][2])?OF_PICK:!caught&&OFS.includes(who)?OF_GPICK:!caught?IF_PICK+(!fly&&pX(batKey())==='bounce'?BOUNCE_PICK:0):0;const wall=fly&&!caught&&Math.round(roll(t))>=FS?WALL:0;const hold=holdOf(who,pick+wall);return{d,tk,path,land,t,pos,who,fly,caught,at,pick,wall,tt:t+hold,ext:ext[who]||0,tag:holdOf(who,TAG_HOLD)}}
   }
 }
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1, SLIDE_OUT=.5;
-// 하드 히트 줍는 시간, 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱, [슬라이딩] 클로스 플레이 아웃 확률 배율
+const HARD_PICK=1, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1, SLIDE_OUT=.5, BOUNCE_PICK=.5;
+// BOUNCE_PICK: 바운스 [높은 바운드] 땅볼을 내야수가 처리하는 시간 추가 / 하드 히트 줍는 시간, 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱, [슬라이딩] 클로스 플레이 아웃 확률 배율
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
@@ -40,21 +40,35 @@ const cX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].c:null; // 역�
 // 관통(하인리히): 하인리히의 타구에는 수비 팀 역할군 수비 특성이 발동하지 않음
 const fcX=who=>{if(!G||!G.lu||!G.lpos||pX(batKey())==='hein')return null;const t=1-G.half,i=G.lpos[t].indexOf(who);return i>=0?cX(G.lu[t][i]):null};
 // [질주]: 달리는 속도 ×(2+n)/2 (질주 1 = 1.5배, 2 = 2배, 3 = 2.5배) → 1칸에 걸리는 틱 = RUN×2/(2+n)
-// 지금 질주 출처: 제트 역할군(베이스에 있던 주자일 때만, 타자 주자는 아님). 선수 특성이 생기면 여기에 더함
-const dashN=(k,bat)=>(!bat&&cX(k)==='jet'?1:0);
+// 출처(겹치면 더함): 제트 역할군(베이스에 있던 주자) 1 · 치타 [가속](타자 주자) 1 · 치타 필살기 [한 베이스 더](타자 주자, 인플레이) 2
+//  블레이즈 필살기 [연쇄 질주](베이스 주자, 인플레이) 2 · 릴레이 [페이스메이커](릴레이보다 뒤 베이스 주자·타자 주자) 1 · 릴레이 필살기 [일제 출발](베이스 주자) 1
+// cur: 출발 베이스(타자 0), hit: 인플레이 타구(도루가 아님)
+const GG=()=>typeof G!=='undefined'&&G&&G.lu?G:null;
+const dashN=(k,bat,cur,hit)=>{let n=0;const x=pX(k),g=GG();
+  if(!bat&&cX(k)==='jet')n++;
+  if(bat&&x==='cheetah')n++;
+  if(g){const A=g.bsa||{};
+    if(bat&&hit&&g.nx&&g.nx.cheetah)n+=2;
+    if(!bat&&hit&&A.blaze)n+=2;
+    if(!bat&&A.relay)n++;
+    const ri=g.bases.findIndex(b=>pX(b)==='relay');if(ri>=0&&(bat?1:cur!=null&&cur<ri+1))n++}
+  return n};
 const runAt=n=>RUN*2/(2+n);
-const runOf=(k,bat)=>runAt(dashN(k,bat));
+const runOf=(k,bat,cur,hit)=>runAt(dashN(k,bat,cur,hit));
 // [슬라이딩]: 클로스 플레이에서 아웃될 확률 ×SLIDE_OUT^n. 지금 출처: 헤르메스(민첩)
 const slideN=k=>pX(k)==='hermes'?1:0;
+// 헤드퍼스트(펄스 필살기): 이번 타석 동안 공격 팀 주자는 클로스 플레이에서 반드시 세이프
+const headFirst=()=>{const g=GG();return!!(g&&g.bsa&&g.bsa.pulse)};
 // 클로스 플레이 확률 판정: m = 공 도착 − 주자 도착(+면 주자가 먼저). 동시면 CLOSE_SAFE, 공이 앞설수록 0으로, 주자가 앞설수록 1로.
 // rc: 공을 받아 태그·포스하는 수비수(드릴이면 세이프 확률 감소), k: 주자 선수 키([슬라이딩])
-const closeSafe=(m,rc,k)=>{const ps=(m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W)*(fcX(rc)==='drill'?DRILL_SAFE:1);return rnd()<1-(1-ps)*Math.pow(SLIDE_OUT,slideN(k))};
+const closeSafe=(m,rc,k)=>{if(headFirst())return true;const ps=(m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W)*(fcX(rc)==='drill'?DRILL_SAFE:1);return rnd()<1-(1-ps)*Math.pow(SLIDE_OUT,slideN(k))};
 // 송구 속도: 그 수비 위치의 선수가 캐논이면 +2
 const thrOf=who=>fcX(who)==='cannon'?THROW+ARM_UP:THROW;
 // 잡고 던지기까지 더 걸리는 시간: 레이저는 짧게(0 아래로는 안 내려감)
 const holdOf=(who,h)=>fcX(who)==='laser'?Math.max(0,h-LASER_Q*(OFS.includes(who)?.5:1)):h; // 레이저: 내야수는 LASER_Q, 외야수는 절반
-// 플래시(리드오프)는 견제 뒤에도 리드 유지
-const leadOf=k=>G.nolead&&pX(k)!=='flash'?0:LEAD;
+// 리드: 기본 LEAD 1칸. 견제한 공에는 리드 없음(플래시 [리드오프]·고스트 [그림자 리드]는 유지)
+// 2칸: 릴레이 필살기 [일제 출발](모든 주자) · 코멧 [2아웃 스타트](2아웃)
+const leadOf=k=>{const x=pX(k);if(G.nolead&&x!=='flash'&&x!=='ghost')return 0;return G.bsa&&G.bsa.relay||x==='comet'&&G.outs===2?2:LEAD};
 const CLOSE_SAFE=.3, CLOSE_W=.5, CLOSE_VIS=1, MOMENTUM=0, OF_D=8, OF_PICK=2, RUN=1, THROW=5, RELAY=.45, RELAY_VAR=1, WALL=1.25, FLY_ROLL=1, TAG_HOLD=1, RUN_LEAD=.5, GSPD=2, OF_START=7, OF_GPICK=1.75, OFS=['LF','CF','RF']; // OF_GPICK: 외야수가 땅볼·안타를 잡아 던지기까지 더 걸리는 틱 // RUN: 주자가 1칸 가는 틱, THROW: 송구가 1틱에 가는 칸 // 깊은 뜬공(8칸 이상)을 못 잡으면, 펜스 앞에서 튄 공을 주워 던지기까지 더 걸리는 틱 // 공과 주자가 동시에 도착하면 이 확률로 세이프
 // 베이스 커버: 그 베이스 담당 수비수가 못 오면(공을 잡았거나 송구를 받은 사람) 가장 가까운 다른 내야수가 커버하러 뜀
 const BASE_MAN=['C','1B','2B','3B'];
@@ -74,13 +88,16 @@ function ballTo(src,b,excl){
 function runPlay(fd,caught){
   const occ=b=>G.bases[b-1],rs=[];
   // 주자는 기본 리드 1칸(견제구를 던진 공에는 리드 없음). 잡힌 뜬공은 태그업이라 리드 없음
-  for(let i=3;i>=1;i--)if(occ(i)){const k=occ(i);rs.push({cur:i,k,run:runOf(k),st:caught?fd.t:RUN_LEAD,tag:caught?1:0,lead:caught?0:leadOf(k)})}
-  if(!caught){const k=batKey();rs.push({cur:0,k,run:runOf(k,1),st:BAT_DELAY,bat:1})} // 타자 주자도 공보다 먼저 닿을 수 있으면 홈까지(그라운드 홈런)
+  for(let i=3;i>=1;i--)if(occ(i)){const k=occ(i);rs.push({cur:i,k,run:runOf(k,0,i,!caught),st:caught?fd.t:RUN_LEAD,tag:caught?1:0,lead:caught?0:leadOf(k)})}
+  if(!caught){const k=batKey();rs.push({cur:0,k,run:runOf(k,1,0,1),st:BAT_DELAY,bat:1})} // 타자 주자도 공보다 먼저 닿을 수 있으면 홈까지(그라운드 홈런)
   const src={pos:fd.pos,t:caught?fd.t+(fd.tag!=null?fd.tag:TAG_HOLD):fd.tt,who:fd.who},ARR=(x,b)=>x.st+BG*x.run*(b-x.cur)-(x.lead||0)*x.run;
   const first=b=>ballTo(src,b,[fd.who]);
+  // 내야 안타(바운스 필살기): 땅볼이면 타자는 1루에서 반드시 세이프(병살 송구도 받지 않음)
+  const nx=GG()&&G.nx||{},safeBat=!caught&&!fd.fly&&!!nx.bounce;
   for(const x of rs){
     x.min=!caught&&(x.bat||x.cur===1||(x.cur===2&&occ(1))||(x.cur===3&&occ(1)&&occ(2)))?x.cur+1:x.cur;
     x.s=x.cur;for(let b=x.cur+1;b<=4;b++){const a=ARR(x,b),bb=first(b).at;if(a<bb)x.s=b;else break}
+    if(x.bat&&safeBat)x.s=Math.max(x.s,1);
   }
   const outs=[],closes=[],throws=[];
   // 클로스 플레이: 공과 주자 도착 차이가 CLOSE_W 이내면 확률 판정. 동시면 CLOSE_SAFE, 공이 앞설수록 세이프 확률이 0으로, 주자가 앞설수록 1로
@@ -95,12 +112,22 @@ function runPlay(fd,caught){
     // 병살: 첫 포스 아웃을 잡은 수비수가 이어서 다른 포스 주자에게 송구
     if(!caught&&tgt.out&&outsBefore+1<3){
       const recv=th.self?fd.who:th.cov.k,src2={pos:BASES[b1%4],t:th.at+holdOf(recv,RELAY+rnd()*RELAY_VAR),who:recv};let best=null;
-      for(const y of rs){if(y===tgt||y.min<=y.cur||y.min===b1)continue;const h2=ballTo(src2,y.min,[fd.who,recv]),m=ARR(y,y.min)-h2.at;if(m>=0&&(!best||m>best.m))best={y,h2,m}}
+      for(const y of rs){if(y===tgt||y.min<=y.cur||y.min===b1||(y.bat&&safeBat))continue;const h2=ballTo(src2,y.min,[fd.who,recv]),m=ARR(y,y.min)-h2.at;if(m>=0&&(!best||m>best.m))best={y,h2,m}}
       if(best){throws.push(best.h2);if(judge(best.y,best.y.min,best.h2.at,best.h2.self?best.h2.who:best.h2.cov.k)){outs.push({x:best.y,base:best.y.min,T:best.h2.at});best.y.out=1;best.y.fin=best.y.min;best.y.outT=best.h2.at}}
     }
   }
   let cap=4;
   for(const x of rs){if(x.out){cap=x.fin-1;continue}x.fin=Math.max(x.min,Math.min(x.s,cap));cap=x.fin===4?4:x.fin-1}
+  const bat0=caught?null:rs[rs.length-1],ahead=y=>rs.filter(x=>!x.bat&&x.cur>y.cur&&!x.out&&x.fin<4);
+  // 이어 치기(링크 필살기): 타자가 살면 1루 주자는 3루까지(막는 앞 주자는 홈까지 밀려 들어옴)
+  let link=null;
+  if(!caught&&nx.link&&!bat0.out){const r1=rs.find(x=>x.cur===1&&!x.bat);if(r1&&!r1.out&&r1.fin<3){link=r1;for(const y of ahead(r1))if(y.fin<=3)y.fin=4;r1.fin=3}}
+  // 끝까지 달려(코멧 필살기): 타구가 바로 잡히지 않으면 코멧과 앞선 주자는 홈까지. 코멧은 공과 거의 동시(클로스 플레이)여도 세이프
+  let comet=null;
+  if(!caught&&G.bsa&&G.bsa.comet){const c=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='comet');if(c&&c.fin<4){comet=c;for(const y of ahead(c))y.fin=4;c.fin=4;
+    if(!throws.length){const th=first(4);throws.push(th);const a=ARR(c,4),m=th.at-a;
+      if(m<-CLOSE_W){outs.push({x:c,base:4,T:th.at,tag:1});c.out=1;c.outT=th.at}
+      else if(m<=CLOSE_W)closes.push({x:c,safe:true,T:th.at,base:4})}}}
   if(!throws.length){const lead=caught?rs.find(x=>x.fin>x.cur):rs[rs.length-1];if(lead){const th=first(lead.fin);throws.push(th);
     // 내야수가 처리한 공에 주자가 CLOSE_VIS 이내로 먼저 닿으면(내야 안타 등) 세이프 그대로, 연출만 클로스 플레이(near)
     const a=ARR(lead,lead.fin),m=th.at-a;if(lead.fin<4&&!OFS.includes(fd.who)&&m>0&&m<=CLOSE_VIS)closes.push({x:lead,safe:true,T:th.at,base:lead.fin,near:1,a})}}
@@ -110,7 +137,7 @@ function runPlay(fd,caught){
   if(!caught&&G.bsa&&G.bsa.flash){const f=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='flash');if(f){flash=f.k;const Tb=first(1).at;// 낙구한 공이 1루에 닿을 수 있는 가장 이른 시각보다 먼저 홈에 들어오는 속도
     for(const x of rs)if(!x.bat&&x.cur>=f.cur&&!x.out&&x.fin<4){x.fin=4;x.dash=1;x.run=Math.max(.02,Math.min(x.run*DASH_K,(Tb-.15-x.st)/(BG*(4-x.cur)-(x.lead||0))))}}}
   for(const x of rs)x.arr=ARR(x,x.fin);
-  return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
+  return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1],safeBat,link:link&&link.k,comet:comet&&comet.k};
 }
 
 // [도루]: 투구와 함께 다음 베이스로 뜀(3루 주자는 홈스틸 — 도루 버튼으로는 안 뜀, 특성·필살기용). 인플레이·파울·볼넷이 아닌 공에서만 판정
@@ -119,7 +146,7 @@ function runPlay(fd,caught){
 //  공 도착 = 구속별 딜레이 STEAL_D + 포수 처리 STEAL_HOLD(레이저 포수는 짧게) + 포수 → 베이스 송구(캐논 포수는 빠르게)
 //  차이가 CLOSE_W 이내면 클로스 플레이(받는 수비수가 드릴이면 잘 잡음, 주자 [슬라이딩] 반영)
 const STEAL_D=[0,.4,.7,1],STEAL_HOLD=1;
-function stealCalc(i,pk){const k=G.bases[i],b=i+2,A=RUN_LEAD+(BG-leadOf(k))*runOf(k),B=STEAL_D[PITCHES[pk].t]+holdOf('C',STEAL_HOLD)+hd(BASES[0],BASES[b%4])/thrOf('C');return{k,b,A,B,m:B-A,rc:BASE_MAN[b%4]}}
+function stealCalc(i,pk){const k=G.bases[i],b=i+2,A=RUN_LEAD+(BG-leadOf(k))*runOf(k,0,i+1,0),B=STEAL_D[PITCHES[pk].t]+holdOf('C',STEAL_HOLD)+hd(BASES[0],BASES[b%4])/thrOf('C');return{k,b,A,B,m:B-A,rc:BASE_MAN[b%4]}}
 function doSteal(i,pk){const c=stealCalc(i,pk),close=Math.abs(c.m)<=CLOSE_W,safe=close?closeSafe(c.m,c.rc,c.k):c.m>0;
   G.bases[i]=0;if(safe){if(c.b===4)G.score[bt()]++;else G.bases[c.b-1]=c.k}else{G.outs++;G.o0++}return{...c,close,safe}} // 도루 실패 아웃은 투수 체력 회복에 세지 않음(견제사와 같음)
 const TRJ={F:'뜬공',N:'라인드라이브',G:'땅볼'}, TEAM=['원정','홈'];

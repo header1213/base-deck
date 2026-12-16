@@ -181,3 +181,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 .ab{margin:0 0 12px}.ab .abh{display:flex;justify-content:space-between;gap:8px;margin:0 0 2px;padding:4px 6px;border-radius:6px;background:var(--line);font-size:13px}
 .ab.now .abh{outline:2px solid var(--line)}.ab table{font-size:13px}.ab td{padding:4px 6px}.ab tr.pk td{opacity:.75}
 .ab table{table-layout:fixed}.ab td:nth-child(1){width:2.8em}.ab td:nth-child(2){width:6.4em}.ab td:nth-child(3){width:5.2em}
+/* 몸쪽 끝 줄(기다리면 몸에 맞는 공): 옅은 붉은 빗금 */
+.c.hb{background-image:repeating-linear-gradient(135deg,rgba(255,98,83,.28) 0 3px,transparent 3px 8px);border-color:rgba(255,120,105,.45)}
+/* 카운터 [수 읽기]·[패 엿보기]로 타자에게 공개된 투수 손패 표시 */
+.hc .pubt{position:absolute;left:-4%;top:-.7em;z-index:2;font-style:normal;font-size:.72em;font-weight:800;line-height:1.2;padding:1px 6px;border-radius:999px;background:#2f6fed;color:#fff;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}.hc:has(.sb) .pubt{top:-2.5em}

@@ -18,7 +18,7 @@ const presetPD=P=>Object.fromEntries(P.p.map((k,i)=>[k,P.c[i]]));
 const pdOk=(pit,pd)=>pd&&pit.length>=NMIN&&pit.length<=NPIT&&pit.every(k=>pd[k]>=PMIN&&pd[k]<=PMAX)&&Object.keys(pd).every(k=>pit.includes(k))&&pit.reduce((a,k)=>a+pd[k],0)===PDECK_N;
 // 볼배합 미션: 타석마다 2장 중 1장을 공개적으로 고름. 달성하면 보상
 const MISSIONS={
-  slow:{n:'완급 조절',d:'빠른 공 바로 다음에 느린 공',rw:'그 느린 공 구위 +1'},
+  slow:{n:'완급 조절',d:'빠른 공 바로 다음에 느린 공',rw:'그 느린 공에 타자 [약화]'},
   hilo:{n:'하이-로우',d:'높은 공(위 3줄) 다음에 낮은 공(아래 3줄)',rw:'체력 +2'},
   tunnel:{n:'같은 터널',d:'같은 칸에서 보이는 다른 구종 3연속',rw:'기세 +3'},
   first:{n:'초구 스트라이크',d:'타석 첫 공이 스트라이크(존 통과·헛스윙·파울)',rw:'체력 +2'},
