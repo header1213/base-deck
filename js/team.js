@@ -7,15 +7,15 @@ const saveSet=()=>{try{localStorage.setItem('sbb-set',JSON.stringify({mode:SET.m
 // 타자 선수(가상). c: 역할군(CLS), x: 특성·필살기 식별자. 특성은 타석에 있는 동안(플래시·헤르메스는 주자일 때도, 하인리히는 수비 때) 늘 적용,
 // 필살기는 기세가 가득 찼을 때 공격 중에 한 번 쓴다(sp: 이름, sd: 설명, when: 쓸 수 있는 때)
 // 역할군: 선수마다 하나. 공통 특성은 타격(bat)·수비(def) 하나씩. col: 선수 카드 테두리 색
-const CLS={jet:{n:'제트',col:'#2f6fed',bat:'주자일 때 주루 속도가 빠릅니다.',def:'수비 범위가 넓습니다.'},
+const CLS={jet:{n:'제트',col:'#2f6fed',bat:'주자일 때 [질주]',def:'수비 범위가 넓습니다.'},
   laser:{n:'레이저',col:'#16a35a',bat:'구속 차이로 타이밍이 흔들리지 않습니다.',def:'타구 처리 시간이 짧습니다.'},
   cannon:{n:'캐논',col:'#e5484d',bat:'정타일 때 [강타]',def:'송구 속도가 빠릅니다.'},
   drill:{n:'드릴',col:'#d49400',bat:'스트라이크를 기다려도 손패를 잃지 않습니다.',def:'베이스에서 공을 받을 때 주자를 더 잘 잡아냅니다.'}};
 const clsTag=k=>{const P=PLAYERS[k],C=P&&CLS[P.c];return C?`<span class="cls cls-${P.c}">${C.n}</span>`:''};
 // 선수 특성 한 줄: 개별 특성이 비어 있으면(역할군 공통 특성과 겹쳐 비운 선수) 표시하지 않음
 // 키워드: 특성 설명 안의 [도금]·[강타 2] 같은 표시. 설명은 kwNote로 한 번만 덧붙임
-const KW={도금:'빗맞아도 정타처럼 판정합니다.',강타:'타구가 더 멀리 갑니다 (파워 +1, 숫자가 붙으면 그만큼).'};
-const KW_RE=/\[(도금|강타)( \d+)?\]/g;
+const KW={질주:'달리는 속도가 빨라집니다 (1.5배. 겹치면 질주 2는 2배, 질주 3은 2.5배).',도금:'빗맞아도 정타처럼 판정합니다.',강타:'타구가 더 멀리 갑니다 (파워 +1, 숫자가 붙으면 그만큼).'};
+const KW_RE=/\[(질주|도금|강타)( \d+)?\]/g;
 const kwFmt=s=>s.replace(KW_RE,(m,k,n)=>`<b class="kw">${k}${n||''}</b>`);
 const kwNote=s=>[...new Set([...s.matchAll(KW_RE)].map(m=>m[1]))].map(k=>`<small class="kwn"><b>${k}</b> ${KW[k]}</small>`).join('');
 const trLine=(P,note)=>P.tr?`<b>[${P.tr}]</b> ${kwFmt(P.td)}${note?kwNote(P.td):''}`:'';
