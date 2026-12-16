@@ -95,7 +95,9 @@ function renderBat(){
 const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=x==='flash'?G.bases.find(b=>pX(b)==='flash'):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/${DOM_WIN}`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};
 // ── 아래 조작줄: 꼭 필요한 말만
 const infoBtn='<button class="infobtn" data-act="info">정보</button>';
-function renderAct(){let mo='',sp='',vis='';
+// 왼손잡이 모드(설정): 필살기·도루·특성 버튼을 왼쪽에
+const PREF={lefty:(()=>{try{return localStorage.getItem('sbb-lefty')==='1'}catch(e){return false}})()};
+function renderAct(){let mo='',sp='',vis='',tog='',stl='';
   let h='';
   const waitP=G.mode==='online'&&!G.over&&((G.phase==='pitch'&&!human(pt()))||(G.phase==='bat'&&!human(bt())));
   if(waitP){
@@ -123,6 +125,8 @@ function renderAct(){let mo='',sp='',vis='';
     h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>
 `;
     {const o=bspOpts();if(o.length)sp=`<span>필살기</span>${o.map(k=>`<button data-act="bsp" data-v="${k}" title="${PLAYERS[k].sd}">${PLAYERS[k].sp}${k!==batKey()?` <small>${PLAYERS[k].n}</small>`:''}</button>`).join('')}`}
+    // 특성 켜기·끄기, 도루 지시: 필살기 버튼 아래(필살기보다 수수하게)
+    if(human(bt())){tog=trTogOpts().map(k=>{const on=trOn(k);return`<button class="tog${on?' on':''}" data-act="trt" data-v="${k}" aria-pressed="${on}">${PLAYERS[k].tr} ${on?'ON':'OFF'}</button>`}).join('');stl=(canSteal()?`<button class="tog${G.pend.steal?' on':''}" data-act="steal" aria-pressed="${!!G.pend.steal}" title="이번 공에 주자가 다음 베이스로 뜁니다. 볼·스트라이크일 때만 뛰고, 느린 공일수록 성공하기 쉬워요">도루 ${G.pend.steal?'ON':'OFF'}</button>`:'')}
     h+=`    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
@@ -131,6 +135,7 @@ function renderAct(){let mo='',sp='',vis='';
   $('act').innerHTML=h;
   // 필살기 버튼은 무대 위에 띄운다(조작줄 높이가 늘어 무대가 작아지지 않게)
   const sb=$('spbox');sb.innerHTML=sp;sb.hidden=!sp;
+  for(const[id,x]of[['togbox',tog],['stlbox',stl]]){const el=$(id);el.innerHTML=x;el.hidden=!x}$('game').classList.toggle('lefty',PREF.lefty);
   const vx=$('visbox');vx.innerHTML=vis;vx.hidden=!vis;
   const ov=$('misov');ov.innerHTML=mo;ov.hidden=!mo;
 }
@@ -276,7 +281,7 @@ function pickAnim(fx,done){
   // 판정 전에는 위쪽 정보줄에 결과가 미리 보이지 않게
   const hud=()=>{renderHud();$('tag').innerHTML=`<b>${TEAM[fx.ft]} 견제</b> · ${BN[fx.b]} 주자`};
   HUDV={outs:fx.o0,score:fx.s0,bases:fx.b0,balls:G.balls,strikes:G.strikes};hud();
-  st.classList.add('def');$('grid').hidden=true;$('hand').hidden=true;$('sta').hidden=true;$('resov').hidden=true;$('spbox').hidden=true;
+  st.classList.add('def');$('grid').hidden=true;$('hand').hidden=true;$('sta').hidden=true;$('resov').hidden=true;for(const id of['spbox','togbox','stlbox'])$(id).hidden=true;
   $('act').innerHTML=`<p class="hint"><b>${TEAM[fx.ft]} 견제</b> · ${BN[fx.b]} 주자</p>`;
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
   const bp=P3(...wp(BASES[fx.b]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`;

@@ -150,6 +150,7 @@ function setTab(){
   <button data-act="auto"><span>결과 자동 넘기기</span><i>${autoOn()?'켜짐':'꺼짐'}</i></button>
   <button data-act="sfx"><span>효과음</span><i>${SND.on.sfx?'켜짐':'꺼짐'}</i></button>
   <button data-act="bgm"><span>배경음 (경기 중)</span><i>${SND.on.bgm?'켜짐':'꺼짐'}</i></button>
+  <button data-act="lefty"><span>왼손잡이 모드</span><i>${PREF.lefty?'켜짐 (버튼 왼쪽)':'꺼짐'}</i></button>
   <button data-act="theme"><span>화면 테마</span><i>${THEME()==='dark'?'다크 (이전 색감)':'라이트'}</i></button>
   <button data-act="resetdeck"><span>내 덱 기본값으로</span><i>초기화</i></button></div>
   <p class="ver">버전 ${VER}</p>`;
@@ -218,6 +219,7 @@ function setupAct(a,v,ev,el){
   else if(a==='resetdeck'){if(confirm(`지금 선택된 투수 덱(${P.name})과 타자 덱(${T.name})을 기본값으로 되돌릴까요? 되돌릴 수 없어요.`)){const z=blank();Object.assign(P,pPart(z,P.name));Object.assign(T,bPart(z,T.name));saveMy()}}
   else if(a==='auto'){try{localStorage.setItem('sbb-auto',autoOn()?'0':'1')}catch(e){}}
   else if(a==='sfx'||a==='bgm')sndSet(a);
+  else if(a==='lefty'){PREF.lefty=!PREF.lefty;try{localStorage.setItem('sbb-lefty',PREF.lefty?'1':'0')}catch(e){}}
   else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}
   else if(a==='slot'){decks()[kd+'cur']=+v;saveMy();SET.info=null;SET.msg=''}
   else if(a==='pickdeck'){decks()[(SET.mk==='b'?'b':'p')+'cur']=+v;saveMy();SET.modal=null}

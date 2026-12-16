@@ -12,6 +12,8 @@ function applyAct0(a){
   else if(a.t==='pick'){if(canPick()){doPick(pt(),a.i);if(G.phase==='pitch'){G.draft={pk:null,pi:null,r:null,c:null,sr:null,sc:null,sp:G.draft.sp}}render()}}
   else if(a.t==='pitch'){commitPitch(a.pk,a.r,a.c,a.sp||undefined);toBat()}
   else if(a.t==='bsp'){if(bspOpts().includes(a.v)){useBsp(a.v);G.pend.bspShown=true;render();cutin(bt(),PLAYERS[a.v].sp,PLAYERS[a.v].sd)}}
+  else if(a.t==='steal'){if(canSteal()){G.pend.steal=!G.pend.steal;render()}}
+  else if(a.t==='trt'){if(trTogOpts().includes(a.v)){(G.trSw=G.trSw||{})[a.v]=!trOn(a.v);render()}}
   else if(a.t==='swing')resolve({type:'swing',ci:a.ci,r:a.r,c:a.c});
   else if(a.t==='take')resolve({type:'take',ci:a.ci});
   if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&(G.res.def||G.res.pick)?6500:2600);

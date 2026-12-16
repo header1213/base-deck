@@ -108,7 +108,10 @@ html.ingame .game{touch-action:none}html.ingame .sheetbody,html.ingame .side{tou
 .misov button:active{transform:scale(.97)}
 @keyframes mpop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .mchoice{display:flex;gap:6px}.mchoice button{flex:1;min-height:44px;padding:6px 8px;font-size:12px;line-height:1.25;text-align:left}.mchoice b{display:block;font-size:13px}
-.spbox{position:absolute;right:2.5%;top:20%;z-index:11;display:flex;flex-direction:column;align-items:flex-end;gap:5px;transform:scale(var(--k,1));transform-origin:top right}.spbox[hidden]{display:none}
+/* 오른쪽(왼손잡이 모드는 왼쪽) 세로 묶음: 필살기 → 특성 켜기·끄기 → 도루. 위치는 무대 높이의 30%부터 */
+.ctlbox{position:absolute;right:2.5%;top:30%;z-index:11;display:flex;flex-direction:column;align-items:flex-end;gap:8px;transform:scale(var(--k,1));transform-origin:top right;pointer-events:none}.ctlbox>*{pointer-events:auto}
+.lefty .ctlbox{right:auto;left:2.5%;align-items:flex-start;transform-origin:top left}
+.spbox{display:flex;flex-direction:column;align-items:inherit;gap:5px}.spbox[hidden]{display:none}
 .spbox>span{font-size:11px;font-weight:700;color:#ffe680;background:rgba(4,40,92,.75);padding:2px 8px;border-radius:999px}
 .spbox button{min-height:34px;padding:4px 12px;font-size:13px;font-weight:700;border-radius:999px;background:rgba(255,250,235,.95);border:2px solid #f5c518;color:#1b2333;box-shadow:0 0 10px rgba(245,197,24,.6)}.spbox button.on{color:var(--ink);outline:3px solid var(--kia);outline-offset:-1px;background:#ffe9ed}
 .hc.drag{transition:none;z-index:20!important;opacity:.92}
@@ -165,6 +168,10 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 .lulist li.now{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
 .lulist .no{font-weight:700;color:var(--mut);text-align:center}.lulist .ps{font-weight:700;font-size:11px;color:var(--acc)}
 .lulist p{margin:2px 0 0;font-size:12px}.lulist p.lsp{color:var(--mut)}.lulist p b{color:var(--ink)}.lulist em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);padding:0 6px;border-radius:999px}
+.togbox{display:flex;flex-direction:column;align-items:inherit;gap:6px}.togbox[hidden]{display:none}.togbox.stl{margin-top:10px}
+.togbox .tog{min-height:30px;padding:3px 10px 3px 8px;font-size:12px;font-weight:700;border-radius:999px;display:flex;align-items:center;gap:5px;background:rgba(4,40,92,.72);border:1.5px solid rgba(255,255,255,.35);color:#c9d6ea;box-shadow:none}
+.togbox .tog::before{content:"";width:8px;height:8px;border-radius:50%;background:#6c7d99}
+.togbox .tog.on{background:rgba(255,255,255,.92);border-color:#2f9e55;color:#14213a}.togbox .tog.on::before{background:#2f9e55;box-shadow:0 0 0 2px rgba(47,158,85,.25)}
 .visbox{position:absolute;left:50%;bottom:3%;z-index:11;transform:translateX(-50%) scale(var(--k,1));transform-origin:bottom center}.visbox[hidden]{display:none}
 .visbox button{min-height:38px;padding:6px 16px;font-size:14px;font-weight:700;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .aura{animation:aura .5s steps(2) infinite}

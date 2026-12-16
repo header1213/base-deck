@@ -57,7 +57,7 @@ function aiBat(){
 }
 
 // [도루]를 가진 주자(선수 키 목록). 아직 이 키워드를 가진 선수는 없음
-function stealers(){return[]}
+function stealers(){return G.pend&&G.pend.steal?G.bases.filter(Boolean):[]} // 도루 지시를 켰으면 모든 주자(앞 베이스가 비면 뜀)
 // 이번 타구의 [상승] 단계. 아직 이 키워드를 가진 선수는 없음
 function liftN(){return 0}
 const TRS=['G','N','F'];
