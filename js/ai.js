@@ -57,7 +57,7 @@ function aiBat(){
 }
 
 // [도루]를 가진 주자(선수 키 목록). 아직 이 키워드를 가진 선수는 없음
-function stealers(){return G.pend&&G.pend.steal?G.bases.filter(Boolean):[]} // 도루 지시를 켰으면 모든 주자(앞 베이스가 비면 뜀)
+function stealers(){return stlOf(bt()).on?G.bases.filter(Boolean):[]} // 도루 ON이면 모든 주자
 // 이번 타구의 [상승] 단계. 아직 이 키워드를 가진 선수는 없음
 function liftN(){return 0}
 const TRS=['G','N','F'];
@@ -129,9 +129,11 @@ function resolve(a){
   const before=G.score[bt()],o0=G.outs;applyCall(call,R);
   // 특급 작전(호크): 스윙했는데 인플레이도 아웃도 아니고 타석이 이어지면 모든 주자 도루
   if(nx.hawk&&a.type!=='take'&&call!=='X'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;if(b[2])G.score[bt()]++;G.bases=[0,b[0],b[1]];R.steps.push(`필살기 [특급 작전] 모든 주자 도루 성공${b[2]?' · 3루 주자 홈스틸':''}`)}
-  // [도루]: 인플레이·파울·볼넷이 아닌 공이면 앞선 주자부터 판정(앞 베이스가 비어 있어야 뜀)
-  if((call==='B'||call==='S')&&R.end!=='볼넷'&&G.outs<3){const who=stealers();for(const i of [1,0]){if(G.outs>=3)break;if(!G.bases[i]||!who.includes(G.bases[i])||G.bases[i+1])continue;
-    const s=doSteal(i,pd.pk);R.steps.push(`[도루] ${BN[i+1]} 주자 → ${BN[s.b]} ${s.close?'클로스 플레이 ':''}${s.safe?'세이프':'아웃'}`);
+  // [도루]: 인플레이·파울·볼넷이 아닌 공이면 앞선 주자부터. 포수는 가장 앞선 주자에게만 던지고(판정), 뒤따른 주자는 송구 없이 세이프
+  //  앞 베이스 주자가 뛰지 않으면 막혀서 못 뜀. 3루 주자는 홈스틸(세이프면 득점)
+  if((call==='B'||call==='S')&&R.end!=='볼넷'&&G.outs<3){const who=stealers();let thrown=0;for(const i of [2,1,0]){if(G.outs>=3)break;const k=G.bases[i];if(!k||!who.includes(k)||(i<2&&G.bases[i+1]))continue;
+    if(thrown){G.bases[i]=0;G.bases[i+1]=k;R.steps.push(`[도루] ${BN[i+1]} 주자 → ${BN[i+2]} 세이프 (송구 없음)`);continue}
+    thrown=1;const s=doSteal(i,pd.pk);R.steps.push(`[도루] ${BN[i+1]} 주자 → ${s.b===4?'홈스틸':BN[s.b]} ${s.close?'클로스 플레이 ':''}${s.safe?(s.b===4?'세이프 · 득점':'세이프'):'아웃'}`);
     if(!s.safe&&G.outs>=3&&!R.end){R.end='도루 실패';R.csEnd=1}}}
   // 한 수 위(노아): 볼을 골라내면(볼넷 제외) 폭투 → 3루 주자는 그대로, 나머지는 빈 베이스로 한 칸씩
   if(A.noah&&a.type==='take'&&call==='B'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;let m=0;if(b[1]&&!b[2]){b[2]=b[1];b[1]=0;m=1}if(b[0]&&!b[1]){b[1]=b[0];b[0]=0;m=1}S('한 수 위',`폭투 → ${m?'주자 진루':'진루할 빈 베이스 없음'}`)}

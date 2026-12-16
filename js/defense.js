@@ -113,14 +113,15 @@ function runPlay(fd,caught){
   return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
 }
 
-// [도루]: 투구와 함께 1루 주자는 2루로, 2루 주자는 3루로 뜀(3루 주자는 하지 않음). 인플레이·파울·볼넷이 아닌 공에서만 판정
+// [도루]: 투구와 함께 다음 베이스로 뜀(3루 주자는 홈스틸). 인플레이·파울·볼넷이 아닌 공에서만 판정
+//  포수는 가장 앞선 주자에게만 던지고, 뒤따른 주자는 송구 없이 세이프(ai.js resolve)
 //  주자 도착 = 출발 RUN_LEAD + (4칸 − 리드) × 1칸 시간([질주] 반영)
 //  공 도착 = 구속별 딜레이 STEAL_D + 포수 처리 STEAL_HOLD(레이저 포수는 짧게) + 포수 → 베이스 송구(캐논 포수는 빠르게)
 //  차이가 CLOSE_W 이내면 클로스 플레이(받는 수비수가 드릴이면 잘 잡음, 주자 [슬라이딩] 반영)
 const STEAL_D=[0,.4,.7,1],STEAL_HOLD=1;
-function stealCalc(i,pk){const k=G.bases[i],b=i+2,A=RUN_LEAD+(BG-leadOf(k))*runOf(k),B=STEAL_D[PITCHES[pk].t]+holdOf('C',STEAL_HOLD)+hd(BASES[0],BASES[b])/thrOf('C');return{k,b,A,B,m:B-A,rc:BASE_MAN[b]}}
+function stealCalc(i,pk){const k=G.bases[i],b=i+2,A=RUN_LEAD+(BG-leadOf(k))*runOf(k),B=STEAL_D[PITCHES[pk].t]+holdOf('C',STEAL_HOLD)+hd(BASES[0],BASES[b%4])/thrOf('C');return{k,b,A,B,m:B-A,rc:BASE_MAN[b%4]}}
 function doSteal(i,pk){const c=stealCalc(i,pk),close=Math.abs(c.m)<=CLOSE_W,safe=close?closeSafe(c.m,c.rc,c.k):c.m>0;
-  G.bases[i]=0;if(safe)G.bases[c.b-1]=c.k;else{G.outs++;G.o0++}return{...c,close,safe}} // 도루 실패 아웃은 투수 체력 회복에 세지 않음(견제사와 같음)
+  G.bases[i]=0;if(safe){if(c.b===4)G.score[bt()]++;else G.bases[c.b-1]=c.k}else{G.outs++;G.o0++}return{...c,close,safe}} // 도루 실패 아웃은 투수 체력 회복에 세지 않음(견제사와 같음)
 const TRJ={F:'뜬공',N:'라인드라이브',G:'땅볼'}, TEAM=['원정','홈'];
 const N=7;
 

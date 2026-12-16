@@ -96,7 +96,9 @@ const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='cl
 // ── 아래 조작줄: 꼭 필요한 말만
 const infoBtn='<button class="infobtn" data-act="info">정보</button>';
 // 왼손잡이 모드(설정): 필살기·도루·특성 버튼을 왼쪽에
-const PREF={lefty:(()=>{try{return localStorage.getItem('sbb-lefty')==='1'}catch(e){return false}})()};
+// 도루 유지하기(설정): 타석이 바뀌어도 도루 ON 유지
+const prefGet=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
+const PREF={lefty:prefGet('sbb-lefty'),stealKeep:prefGet('sbb-stlkeep')};
 function renderAct(){let mo='',sp='',vis='',tog='',stl='';
   let h='';
   const waitP=G.mode==='online'&&!G.over&&((G.phase==='pitch'&&!human(pt()))||(G.phase==='bat'&&!human(bt())));
@@ -126,7 +128,7 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
 `;
     {const o=bspOpts();if(o.length)sp=`<span>필살기</span>${o.map(k=>`<button data-act="bsp" data-v="${k}" title="${PLAYERS[k].sd}">${PLAYERS[k].sp}${k!==batKey()?` <small>${PLAYERS[k].n}</small>`:''}</button>`).join('')}`}
     // 특성 켜기·끄기, 도루 지시: 필살기 버튼 아래(필살기보다 수수하게)
-    if(human(bt())){tog=trTogOpts().map(k=>{const on=trOn(k);return`<button class="tog${on?' on':''}" data-act="trt" data-v="${k}" aria-pressed="${on}">${PLAYERS[k].tr} ${on?'ON':'OFF'}</button>`}).join('');stl=(canSteal()?`<button class="tog${G.pend.steal?' on':''}" data-act="steal" aria-pressed="${!!G.pend.steal}" title="이번 공에 주자가 다음 베이스로 뜁니다. 볼·스트라이크일 때만 뛰고, 느린 공일수록 성공하기 쉬워요">도루 ${G.pend.steal?'ON':'OFF'}</button>`:'')}
+    if(human(bt())){tog=trTogOpts().map(k=>{const on=trOn(k);return`<button class="tog${on?' on':''}" data-act="trt" data-v="${k}" aria-pressed="${on}">${PLAYERS[k].tr} ${on?'ON':'OFF'}</button>`}).join('');stl=(canSteal()?(o=>`<button class="tog${o?' on':''}" data-act="steal" aria-pressed="${!!o}" title="켜면 공마다 모든 주자가 다음 베이스로 뜁니다(볼·스트라이크일 때만). 타석이 바뀌면 꺼져요">도루 ${o?'ON':'OFF'}</button>`)(stlOf(bt()).on):'')}
     h+=`    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
   }else{
     const R=G.res;
