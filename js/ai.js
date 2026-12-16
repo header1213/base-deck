@@ -57,7 +57,7 @@ function aiBat(){
 }
 
 // [도루]를 가진 주자(선수 키 목록). 아직 이 키워드를 가진 선수는 없음
-function stealers(){return stlOf(bt()).on?G.bases.filter(Boolean):[]} // 도루 ON이면 모든 주자
+function stealers(){return stlOf(bt()).on?[G.bases[0],G.bases[1]].filter(Boolean):[]} // 도루 ON이면 1·2루 주자 모두(3루 주자 홈스틸은 특성·필살기로만, 여기에 넣으면 됨)
 // 이번 타구의 [상승] 단계. 아직 이 키워드를 가진 선수는 없음
 function liftN(){return 0}
 const TRS=['G','N','F'];

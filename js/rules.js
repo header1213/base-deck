@@ -33,10 +33,10 @@ function bspOpts(){
   return o;
 }
 function useBsp(k){const x=pX(k);if(x==='luca')G.pend.eye=true;else G.bsa[x]=1;G.pend.bsp=k;G.mo[bt()]-=MO_NEED}
-// ── 도루 지시(공격 팀마다 G.stl[t] = {on, keep}): 켜면 매 공(볼·스트라이크)마다 모든 주자가 [도루]
+// ── 도루 지시(공격 팀마다 G.stl[t] = {on, keep}): 켜면 매 공(볼·스트라이크)마다 1·2루 주자가 모두 [도루](3루 주자는 안 뜀)
 // 타석이 바뀌면 꺼짐. keep(설정 '도루 유지하기'를 켠 채 누른 경우)이면 계속 켜진 채로. keep은 행동(act)에 실어 온라인 상대와 맞춤
 const stlOf=t=>(G.stl=G.stl||[{on:0,keep:0},{on:0,keep:0}])[t];
-const canSteal=()=>!!G&&G.phase==='bat'&&!!G.pend&&!G.over&&G.bases.some(Boolean);
+const canSteal=()=>!!G&&G.phase==='bat'&&!!G.pend&&!G.over&&!!((G.bases[1]&&!G.bases[2])||(G.bases[0]&&!G.bases[1])); // 앞 베이스가 비어 뛸 수 있는 주자가 있을 때(1·2루면 2루 주자부터)
 // ── 특성 켜기·끄기: TR_TOG에 등록된 특성(pX 키 → 기본값)만 버튼이 생김. 지금은 쓰는 선수 없음
 // G.trSw[선수 키] = 켜짐 여부(없으면 TR_TOG 기본값). 공격 팀의 타자·주자 중 해당 선수가 있을 때 타격 단계에서 바꿀 수 있음
 const TR_TOG={};
@@ -133,7 +133,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.16-6';
+const VER='2026.12.16-7';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
