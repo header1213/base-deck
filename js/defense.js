@@ -30,8 +30,8 @@ function defend(d,tk,fly,hard){
   }
 }
 const LEAD=1, PICK_OUT=.05; // 기본 리드(칸), 견제 아웃 확률
-const HARD_PICK=1, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1, HERMES_OUT=.5;
-// 하드 히트 줍는 시간, 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱, 민첩(헤르메스) 클로스 플레이 아웃 확률 배율
+const HARD_PICK=1, ARM_UP=2, DASH_K=.3, JET_P=.3, DRILL_SAFE=.7, LASER_Q=.5, IF_PICK=1, SLIDE_OUT=.5;
+// 하드 히트 줍는 시간, 캐논 송구 +2, 번개처럼 질주 시간 배율, 제트 수비 한 칸 더 갈 확률, 드릴이 받는 클로스 플레이 세이프 확률 배율, 레이저 잡고 던지는 시간 단축(틱), 내야수가 땅볼 등을 잡아 던지기까지 걸리는 틱, [슬라이딩] 클로스 플레이 아웃 확률 배율
 // 선수 특성: 경기(G)와 선수 표(PLAYERS)가 없으면(시뮬레이터) 기본값
 const pX=k=>typeof PLAYERS!=='undefined'&&PLAYERS[k]?PLAYERS[k].x:null;
 const batKey=()=>G&&G.lu?G.lu[G.half][G.li[G.half]%9]:null;
@@ -44,6 +44,11 @@ const fcX=who=>{if(!G||!G.lu||!G.lpos||pX(batKey())==='hein')return null;const t
 const dashN=(k,bat)=>(!bat&&cX(k)==='jet'?1:0);
 const runAt=n=>RUN*2/(2+n);
 const runOf=(k,bat)=>runAt(dashN(k,bat));
+// [슬라이딩]: 클로스 플레이에서 아웃될 확률 ×SLIDE_OUT^n. 지금 출처: 헤르메스(민첩)
+const slideN=k=>pX(k)==='hermes'?1:0;
+// 클로스 플레이 확률 판정: m = 공 도착 − 주자 도착(+면 주자가 먼저). 동시면 CLOSE_SAFE, 공이 앞설수록 0으로, 주자가 앞설수록 1로.
+// rc: 공을 받아 태그·포스하는 수비수(드릴이면 세이프 확률 감소), k: 주자 선수 키([슬라이딩])
+const closeSafe=(m,rc,k)=>{const ps=(m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W)*(fcX(rc)==='drill'?DRILL_SAFE:1);return rnd()<1-(1-ps)*Math.pow(SLIDE_OUT,slideN(k))};
 // 송구 속도: 그 수비 위치의 선수가 캐논이면 +2
 const thrOf=who=>fcX(who)==='cannon'?THROW+ARM_UP:THROW;
 // 잡고 던지기까지 더 걸리는 시간: 레이저는 짧게(0 아래로는 안 내려감)
@@ -81,8 +86,7 @@ function runPlay(fd,caught){
   // 클로스 플레이: 공과 주자 도착 차이가 CLOSE_W 이내면 확률 판정. 동시면 CLOSE_SAFE, 공이 앞설수록 세이프 확률이 0으로, 주자가 앞설수록 1로
   // 아슬아슬(CLOSE_W 밖 CLOSE_VIS 이내): 결과는 그대로, 연출만 클로스 플레이처럼(near). a = 주자 도착 시각
   const judge=(x,b,T,rc)=>{const a=ARR(x,b),m=T-a;if(Math.abs(m)>CLOSE_W){if(Math.abs(m)<=CLOSE_VIS)closes.push({x,safe:m>0,T,base:b,near:1,a});return m<0}
-    // rc: 공을 받아 태그·포스하는 수비수. 드릴이면 세이프 확률을 줄임
-    const ps=(m<=0?CLOSE_SAFE*(1+m/CLOSE_W):CLOSE_SAFE+(1-CLOSE_SAFE)*m/CLOSE_W)*(fcX(rc)==='drill'?DRILL_SAFE:1),safe=rnd()<(pX(x.k)==='hermes'?1-(1-ps)*HERMES_OUT:ps);closes.push({x,safe,T,base:b});return!safe};
+    const safe=closeSafe(m,rc,x.k);closes.push({x,safe,T,base:b});return!safe};
   let tgt=caught?null:rs.find(x=>x.s<x.min);
   const outsBefore=G.outs;
   if(tgt){
@@ -109,6 +113,14 @@ function runPlay(fd,caught){
   return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1]};
 }
 
+// [도루]: 투구와 함께 1루 주자는 2루로, 2루 주자는 3루로 뜀(3루 주자는 하지 않음). 인플레이·파울·볼넷이 아닌 공에서만 판정
+//  주자 도착 = 출발 RUN_LEAD + (4칸 − 리드) × 1칸 시간([질주] 반영)
+//  공 도착 = 구속별 딜레이 STEAL_D + 포수 처리 STEAL_HOLD(레이저 포수는 짧게) + 포수 → 베이스 송구(캐논 포수는 빠르게)
+//  차이가 CLOSE_W 이내면 클로스 플레이(받는 수비수가 드릴이면 잘 잡음, 주자 [슬라이딩] 반영)
+const STEAL_D=[0,.4,.7,1],STEAL_HOLD=1;
+function stealCalc(i,pk){const k=G.bases[i],b=i+2,A=RUN_LEAD+(BG-leadOf(k))*runOf(k),B=STEAL_D[PITCHES[pk].t]+holdOf('C',STEAL_HOLD)+hd(BASES[0],BASES[b])/thrOf('C');return{k,b,A,B,m:B-A,rc:BASE_MAN[b]}}
+function doSteal(i,pk){const c=stealCalc(i,pk),close=Math.abs(c.m)<=CLOSE_W,safe=close?closeSafe(c.m,c.rc,c.k):c.m>0;
+  G.bases[i]=0;if(safe)G.bases[c.b-1]=c.k;else{G.outs++;G.o0++}return{...c,close,safe}} // 도루 실패 아웃은 투수 체력 회복에 세지 않음(견제사와 같음)
 const TRJ={F:'뜬공',N:'라인드라이브',G:'땅볼'}, TEAM=['원정','홈'];
 const N=7;
 

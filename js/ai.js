@@ -13,7 +13,7 @@ function aiPitch(){
   const M=G.mis;
   for(const pk of rep)for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const e0=effFor(pk,stg,sp);if(!valid(pk,r,c,e0))continue;
-    const p={pk,r,c,e:e0,stg,hide:null,poss:possible(pt())},gh=ghostsOf(p).filter(o=>inG(o.r,o.c));
+    const p={pk,r,c,e:e0,stg,hide:[],poss:possible(pt())},gh=ghostsOf(p).filter(o=>inG(o.r,o.c));
     const reach=gh,z=inZ(r,c),far=!(r>=1&&r<=5&&c>=1&&c<=5);
     const zs=reach.length?reach.filter(o=>inZ(o.r,o.c)).length/reach.length:0;
     let s=-4*dangerOf(reach,types)*(.4+.6*zs); // 볼로 보이는 공은 타자가 잘 안 휘두르니 위험도 덜 셈
@@ -56,6 +56,11 @@ function aiBat(){
   return{type:'swing',ci:best.ci,r:best.r,c:best.c};
 }
 
+// [도루]를 가진 주자(선수 키 목록). 아직 이 키워드를 가진 선수는 없음
+function stealers(){return[]}
+// 이번 타구의 [상승] 단계. 아직 이 키워드를 가진 선수는 없음
+function liftN(){return 0}
+const TRS=['G','N','F'];
 function resolve(a){
   const P=PITCHES[G.pend.pk],{r,c}=G.pend,b=G.bs,z=inZ(r,c),A=G.bsa,x=pX(batKey()),h1=b.hand.length;
   const ck=b.hand.splice(a.ci,1)[0];b.disc.push(ck);
@@ -64,9 +69,9 @@ function resolve(a){
   const T=(n,d)=>R.steps.push(`특성 [${n}] ${d}`),S=(n,d)=>R.steps.push(`필살기 [${n}] ${d}`);
   // '다음 스윙' 필살기는 스윙하면 소모
   const nx={hawk:A.hawk,val:A.val,maxim:A.maxim,hermes:A.hermes};if(a.type!=='take')A.hawk=A.val=A.maxim=A.hermes=0;
-  if(a.type==='take'){call=z?'S':'B';const keep=z&&cX(batKey())==='drill';G.skip=z&&!keep?1:0;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':'볼 존'}에 도착`);
-    R.steps.push(!z?'볼을 골라냄 · 버린 카드만큼 다음 공에 새로 뽑음':keep?'볼을 노렸지만 스트라이크':'볼을 노렸지만 스트라이크 · 버린 카드는 채우지 못함 (다음 공에 안 뽑음)');
-    if(keep)R.steps.push('[드릴] 공통 특성 · 스트라이크를 기다려도 손패를 잃지 않음')}
+  if(a.type==='take'){call=z?'S':'B';const keep=z&&cX(batKey())==='drill';G.skip=z?1:0;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':'볼 존'}에 도착`);
+    R.steps.push(!z?'볼을 골라냄 · 버린 카드만큼 다음 공에 새로 뽑음':'볼을 노렸지만 스트라이크 · 버린 카드는 채우지 못함 (다음 공에 안 뽑음)');
+    if(keep){refill(1);R.steps.push('[드릴] 공통 특성 · 스트라이크를 기다림 → [보충] 다음 공에 1장 더 뽑음')}}
   else if(nx.hermes){
     // 기습 번트: 공이 가장 바깥 줄(맨 위·아래 줄, 맨 왼쪽·오른쪽 줄)이면 실패
     if(r===0||r===N-1||c===0||c===N-1){call='S';G.skip=1;S('기습 번트','공이 가장 바깥 줄 → 번트 실패, 스트라이크')}
@@ -96,12 +101,14 @@ function resolve(a){
     else if(cv==='D'&&x==='dom'){call='F';T('끈질김','정타여도 파울')}
     else if(res==='S'){
       if(A.clark&&!A.clarkUsed){A.clarkUsed=1;call=z?'F':'B';S('선구안',`헛스윙을 ${z?'파울':'볼'}로 바꿈`)}
-      else if(x==='julio'){call='S';G.skip=0;R.steps.push(cv?'빗맞음이 밀려 헛스윙':'헛스윙');T('거포','헛스윙해도 다음 공에 카드를 뽑음')}
+      else if(x==='julio'){call='S';G.skip=1;refill(1);R.steps.push(`${cv?'빗맞음이 밀려 헛스윙':'헛스윙'} · 다음 공에 카드를 뽑지 않음`);T('거포','헛스윙 → [보충] 다음 공에 1장 더 뽑음')}
       else{call='S';G.skip=1;R.steps.push(`${cv?'빗맞음이 밀려 헛스윙':'헛스윙'} · 다음 공에 카드를 뽑지 않음`)}}
     else if(res==='F'){call='F';R.steps.push(gold?'정타가 크게 밀려 → 파울':'빗맞음 → 파울')}
     else if(res==='Fe'){call='F';R.steps.push('약한 타구가 카드 옆 열(배트 끝)에 맞음 → 파울')}
     else{
-      const tr=r<=2?'F':r===3?'N':'G',dir=dc<0?'당겨친':dc>0?'밀어친':'중견수 방향',bl=res==='B';
+      // [상승] n: 타구 높이를 n단계 올림(땅볼 → 라인드라이브 → 뜬공)
+      const tr0=r<=2?'F':r===3?'N':'G',up=liftN(),tr=TRS[Math.min(2,TRS.indexOf(tr0)+up)],dir=dc<0?'당겨친':dc>0?'밀어친':'중견수 방향',bl=res==='B';
+      if(tr!==tr0)R.steps.push(`[상승] ${TRJ[tr0]} → ${TRJ[tr]}`);
       let e=pickCell(bl?BLOOP[tr]:TABLE[res][tr]);
       R.steps.push(`${bl?'빗맞은 타구':res>=4?'완벽한 타구':res===3?'좋은 타구':'약한 타구'} · ${height(r)} 공 → ${bl?(tr==='G'?'느리게 튀는 땅볼':'내야를 살짝 넘는 짧은 뜬공'):`${TRJ[tr]} · ${cellTxt(e)}`}`);
       // 파워(거리) 보정
@@ -115,13 +122,17 @@ function resolve(a){
     }
   }
   R.call=call;if(a.type!=='take')G.swung=1;
-  // 집중력(노아): 주자가 있을 때 볼을 골라내면 투수 체력 −1 (볼넷 포함)
-  if(a.type==='take'&&call==='B'&&x==='noah'&&R.pre.bases.some(Boolean)){const t=pt();G.sta[t]=Math.max(0,G.sta[t]-1);T('집중력','주자가 있을 때 볼을 골라냄 → 투수 체력 −1')}
+  // 집중력(노아): 주자가 있을 때 볼을 골라내면 [압박] (볼넷 포함)
+  if(a.type==='take'&&call==='B'&&x==='noah'&&R.pre.bases.some(Boolean)){press(1);T('집중력','주자가 있을 때 볼을 골라냄 → [압박] 투수 체력 −1')}
   {const s=shownOf(G.pend),pv=G.prev;G.tun=pv&&pv.pk!==G.pend.pk&&pv.s.r===s.r&&pv.s.c===s.c?(G.tun||0)+1:0}
   G.prev={pk:G.pend.pk,s:shownOf(G.pend),r:G.pend.r};
   const before=G.score[bt()],o0=G.outs;applyCall(call,R);
   // 특급 작전(호크): 스윙했는데 인플레이도 아웃도 아니고 타석이 이어지면 모든 주자 도루
   if(nx.hawk&&a.type!=='take'&&call!=='X'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;if(b[2])G.score[bt()]++;G.bases=[0,b[0],b[1]];R.steps.push(`필살기 [특급 작전] 모든 주자 도루 성공${b[2]?' · 3루 주자 홈스틸':''}`)}
+  // [도루]: 인플레이·파울·볼넷이 아닌 공이면 앞선 주자부터 판정(앞 베이스가 비어 있어야 뜀)
+  if((call==='B'||call==='S')&&R.end!=='볼넷'&&G.outs<3){const who=stealers();for(const i of [1,0]){if(G.outs>=3)break;if(!G.bases[i]||!who.includes(G.bases[i])||G.bases[i+1])continue;
+    const s=doSteal(i,pd.pk);R.steps.push(`[도루] ${BN[i+1]} 주자 → ${BN[s.b]} ${s.close?'클로스 플레이 ':''}${s.safe?'세이프':'아웃'}`);
+    if(!s.safe&&G.outs>=3&&!R.end){R.end='도루 실패';R.csEnd=1}}}
   // 한 수 위(노아): 볼을 골라내면(볼넷 제외) 폭투 → 3루 주자는 그대로, 나머지는 빈 베이스로 한 칸씩
   if(A.noah&&a.type==='take'&&call==='B'&&!R.end&&G.bases.some(Boolean)){const b=G.bases;let m=0;if(b[1]&&!b[2]){b[2]=b[1];b[1]=0;m=1}if(b[0]&&!b[1]){b[1]=b[0];b[0]=0;m=1}S('한 수 위',`폭투 → ${m?'주자 진루':'진루할 빈 베이스 없음'}`)}
   // 커트, 커트!(도미니크): 연한 칸 10번이면 투수가 쓰러지고 즉시 승리
@@ -130,7 +141,7 @@ function resolve(a){
   if(!R.end&&G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0])R.end='끝내기';
   R.runs=G.score[bt()]-before;
   gain(pt(),G.outs-o0,'아웃',R);
-  if(R.end&&(R.end==='볼넷'||!(R.end.includes('아웃')||R.end==='삼진')))gain(bt(),1,'출루',R);
+  if(R.end&&!R.csEnd&&(R.end==='볼넷'||!(R.end.includes('아웃')||R.end==='삼진')))gain(bt(),1,'출루',R);
   // 미션 판정(결과 시점)
   const M=G.mis,t=pt();
   if(M&&M.pick&&!M.done){
@@ -212,8 +223,8 @@ function adv(n){const b=G.bases,nb=[0,0,0];let runs=0;for(let i=2;i>=0;i--)if(b[
 function walk(){const b=G.bases;if(b[0]){if(b[1]){if(b[2])G.score[bt()]++;b[2]=b[1]}b[1]=b[0]}b[0]=batKey()||1}
 function next(){
   G.msg='';const R=G.res;
-  // 견제사 3아웃: 타석의 타자는 그대로 다음 이닝 선두(타석 수·체력 회복 없음)
-  if(R.pick){inningCut(finNow()?'end':'half');return endHalf()}
+  // 견제사·도루 실패로 3아웃(타석이 끝나지 않음): 타석의 타자는 그대로 다음 이닝 선두(타석 수·체력 회복 없음)
+  if(R.pick||R.csEnd){inningCut(finNow()?'end':'half');return endHalf()}
   if(!R.end)return beginPitch();
   // 이닝(또는 경기)이 끝나는 순간에 공수 교대 / 경기 종료 연출
   if(G.outs>=3||finNow())inningCut(finNow()?'end':'half');

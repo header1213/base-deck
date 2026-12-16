@@ -118,7 +118,7 @@ function renderAct(){let mo='',sp='',vis='';
     }
   }else if(G.phase==='bat'){
     const s=G.sel,ps=G.prev&&G.prev.s,cs=shownOf(G.pend),same=ps&&ps.r===cs.r&&ps.c===cs.c,pd=G.pend;
-    const notes=[pd.stg?`<b class="${pd.stg>1?'red':'gold'}">투수 ${STG[pd.stg]}</b>${pd.hide?` (${PITCHES[pd.hide].n} 아님)`:''}`:'',pd.zk?`<b class="blue">[정확한 눈]</b> 이번 공은 ${pd.zk==='S'?'스트라이크':'볼'}`:'',same?`<b class="blue">같은 위치</b> 같은 구속 +1${cX(batKey())==='laser'?'':', 2단계 차이면 파울'}`:G.prev&&pX(batKey())==='val'?`<b class="blue">[육감]</b> 직전 공(${PITCHES[G.prev.pk].n})과 같은 구속 +1`:'',pd.eye?'<b class="gold">동체 시력</b>':'',bspOn()].filter(Boolean).join(' · ');
+    const notes=[pd.stg?`<b class="${pd.stg>1?'red':'gold'}">투수 ${STG[pd.stg]}</b>`:'',pd.hide&&pd.hide.length?`${kwFmt('[간파]')} ${pd.hide.map(k=>PITCHES[k].n).join('·')} 아님`:'',pd.zk?`<b class="blue">[정확한 눈]</b> 이번 공은 ${pd.zk==='S'?'스트라이크':'볼'}`:'',same?`<b class="blue">같은 위치</b> 같은 구속 +1${cX(batKey())==='laser'?'':', 2단계 차이면 파울'}`:G.prev&&pX(batKey())==='val'?`<b class="blue">[육감]</b> 직전 공(${PITCHES[G.prev.pk].n})과 같은 구속 +1`:'',pd.eye?'<b class="gold">동체 시력</b>':'',bspOn()].filter(Boolean).join(' · ');
     const tip=s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b>화면을 탭하면 스윙</b> · 카드를 위로 던지면 기다리기';
     h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>
 `;
