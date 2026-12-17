@@ -12,13 +12,17 @@ function renderGrid(){
     if(G.sel.ci!=null&&G.sel.r!=null)card={k:G.bs.hand[G.sel.ci],r:G.sel.r,c:G.sel.c,pin:!!G.bsa.needle};
   }
   if(ph==='result'){sh=shownOf(G.pend);arr=G.pend;if(G.res.a.type==='swing')card={k:G.res.ck,r:G.res.a.r,c:G.res.a.c,pin:G.res.pin}}
+  // 잔상 고르기: 실제 도착 칸과 고른 스윙, 잔상을 쓰면 칠 좌우 반전 스윙(점선)
+  let mir=null;
+  if(ph==='zan'){const z=G.zan,k=G.bs.hand[z.ci];sh=shownOf(G.pend);arr=G.pend;card={k,r:z.r,c:z.c};const p=pat(k).map(s=>[...s].reverse().join(''));mir={p,r:z.r,c:N-1-z.c}}
   // 몸쪽 끝 줄(기다리면 몸에 맞는 공): 투구·타격 단계에 빗금으로
-  const hbc=ph==='pitch'||ph==='bat'?hbpC():-1;
+  const hbc=ph==='pitch'?hbpC():(ph==='bat'||ph==='zan')&&G.pend?(G.pend.hbC!=null?G.pend.hbC:hbpC()):-1;
   const at=(p,r,c)=>p&&p.r===r&&p.c===c;let out='';
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     let cl='c'+(inZ(r,c)?' z':'')+(c===hbc?' hb':''),inner='';
     if(ph==='pitch'&&G.draft.pk&&!validS(r,c,G.draft.e))cl+=' no';
     if(card){const v=cover(card.k,card.r,card.c,r,c,card.pin);if(v)cl+=' '+v}
+    if(mir){const y=r-mir.r+1,x=c-mir.c+1,ch=y>=0&&y<3&&x>=0&&x<3?mir.p[y][x]:'.';if(ch!=='.')cl+=' m'+ch}
     const gl=gh[r+','+c]||[],ups=gl.filter(x=>x.includes('class="up"')).length,dns=gl.filter(x=>x.includes('class="dn"')).length;
     // 칸 전체가 같은 득실이면 칸 배경/테두리로, 섞여 있으면 글자마다 테두리로
     let lab=gl.length>1?gl.map(x=>`<u>${x}</u>`).join(''):gl.join('');const same=at(pv,r,c)&&at(sh,r,c);
@@ -73,7 +77,7 @@ function renderHud(){
   <button class="quit" data-act="quit" aria-label="경기 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16 8l4 4-4 4"/></svg><span>나가기</span></button>`;
   const sv=seenSta(),sg=stgOf(sv);
   $('sta').innerHTML=`<span>${TEAM[pt()]} 투수</span><i><b style="width:${sv/STA_MAX*100}%" class="s${sg}"></b></i><span class="s${sg}t">${sv} · ${STG[sg]}</span>`;
-  const act=G.over?'경기 종료':G.phase==='pitch'?`${TEAM[pt()]} 투구`:G.phase==='bat'?`${TEAM[bt()]} 타격`:'판정';
+  const act=G.over?'경기 종료':G.phase==='pitch'?`${TEAM[pt()]} 투구`:G.phase==='bat'||G.phase==='zan'?`${TEAM[bt()]} 타격`:'판정';
   const bo=G.li[bt()]%9,pk=G.lu&&G.lu[bt()][bo],P=pk&&PLAYERS[pk];
   $('tag').innerHTML=`<b>${act}</b> · ${TEAM[bt()]} ${bo+1}번${G.lpos?` ${G.lpos[bt()][bo]}`:''}${P?` ${P.n}`:' 타자'}${G.msg?` · ${G.msg}`:''}`;
 }
@@ -101,7 +105,7 @@ const prefGet=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false
 const PREF={lefty:prefGet('sbb-lefty'),stealKeep:prefGet('sbb-stlkeep')};
 function renderAct(){let mo='',sp='',vis='',tog='',stl='';
   let h='';
-  const waitP=G.mode==='online'&&!G.over&&((G.phase==='pitch'&&!human(pt()))||(G.phase==='bat'&&!human(bt())));
+  const waitP=G.mode==='online'&&!G.over&&((G.phase==='pitch'&&!human(pt()))||((G.phase==='bat'||G.phase==='zan')&&!human(bt())));
   if(waitP){
     h=`${!NET.peer?'<p class="hint red"><b>상대 연결이 끊겼어요.</b> 다시 들어오면 이어져요.</p>':''}<div class="row1"><p class="wait" style="flex:1"><span class="dot"></span>${G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…'}</p>${infoBtn}</div>`;
   }
@@ -134,8 +138,12 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
 `;
     {const o=bspOpts();if(o.length)sp=`${o.map(k=>`<button data-act="bsp" data-v="${k}" title="${PLAYERS[k].sd}">${PLAYERS[k].sp}${k!==batKey()?` <small>${PLAYERS[k].n}</small>`:''}</button>`).join('')}`}
     // 특성 켜기·끄기, 도루 지시: 필살기 버튼 아래(필살기보다 수수하게)
-    if(human(bt())){tog=trTogOpts().map(k=>{const on=trOn(k),tw=pX(k)==='twin';return`<button class="tog${on?' on':''}" data-act="trt" data-v="${k}" aria-pressed="${on}" title="${tw?`켜면 좌타석 · ${G.bsa.twin?'[잔상] 중이라 이번 공에 바로 적용':'다음 공부터 적용'}`:PLAYERS[k].td}">${TR_TOG[pX(k)].lab||PLAYERS[k].tr}</button>`}).join('');stl=(canSteal()?(o=>`<button class="tog${o?' on':''}" data-act="steal" aria-pressed="${!!o}" title="켜면 공마다 모든 주자가 다음 베이스로 뜁니다(볼·스트라이크일 때만). 타석이 바뀌면 꺼져요">도루</button>`)(stlOf(bt()).on):'')}
+    if(human(bt())){tog=trTogOpts().map(k=>{const on=trOn(k),tw=pX(k)==='twin';return`<button class="tog${on?' on':''}" data-act="trt" data-v="${k}" aria-pressed="${on}" title="${tw?'켜면 좌타석 · 이번 공부터 바로 적용 (몸에 맞는 공 줄은 투구 때 타석 기준)':PLAYERS[k].td}">${TR_TOG[pX(k)].lab||PLAYERS[k].tr}</button>`}).join('');stl=(canSteal()?(o=>`<button class="tog${o?' on':''}" data-act="steal" aria-pressed="${!!o}" title="켜면 공마다 모든 주자가 다음 베이스로 뜁니다(볼·스트라이크일 때만). 타석이 바뀌면 꺼져요">도루</button>`)(stlOf(bt()).on):'')}
     h+=`    <div class="row1" style="justify-content:flex-end">${infoBtn}</div>`;
+  }else if(G.phase==='zan'){
+    h=`<p class="hint"><b class="gold">실제 공이 보입니다</b> · 빨간 점이 실제 도착 칸<br>[잔상]을 쓰면 반대 타석으로 바꿔 점선처럼 좌우가 뒤집힌 스윙으로 칩니다 (기세 ${MO_NEED})</p>
+    <div class="row1"><button class="pri" data-act="zan" data-v="0">그대로 치기</button><button class="infobtn" data-act="info">정보</button></div>`;
+    sp=`<button data-act="zan" data-v="1" title="${PLAYERS[batKey()].sd}">잔상</button>`;
   }else{
     const R=G.res;
     h=`<div class="row1">${R.def?'<button data-act="replay">다시 보기</button>':''}<button class="pri" data-act="next">${!R.end?'다음 투구':finNow()?'경기 종료':G.outs>=3?'공수 교대':'다음 타자'}</button><button class="infobtn" data-act="info">정보</button></div>`;

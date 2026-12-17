@@ -56,6 +56,7 @@ document.addEventListener('click',e=>{
   else if(a==='bsp')return act({t:'bsp',v})
   else if(a==='steal')return act({t:'steal',keep:PREF.stealKeep?1:0})
   else if(a==='trt')return act({t:'trt',v})
+  else if(a==='zan')return act({t:'zan',v:+v})
   else if(a==='throw')return act({t:'pitch',pk:G.draft.pk,r:G.draft.r,c:G.draft.c,sp:G.draft.sp||null})
   else if(a==='visit'){const sp=G.draft.sp;act({t:'visit'});G.draft={pk:null,pi:null,r:null,c:null,sr:null,sc:null,sp}}
   else if(a==='card'){G.sel.ci=+v;const k=G.bs.hand[+v];if(G.sel.r==null||!swOk(k,G.sel.r,G.sel.c)){G.sel.r=3;G.sel.c=3}}

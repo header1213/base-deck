@@ -16,15 +16,15 @@ html[data-theme=dark] .boot .bar{background:rgba(245,197,24,.18)}
 html[data-theme=dark] .boot .bar i{background:#f5c518}
 .boot.out{opacity:0;pointer-events:none}</style>
 <link rel="preload" href="assets/logo-sm.webp" as="image">
-<link rel="stylesheet" href="css/fonts.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/base.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/ui.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/layout.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/home.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/effects.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/game.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.16-11">
-<link rel="stylesheet" href="css/scale.css?v=2026.12.16-11">
+<link rel="stylesheet" href="css/fonts.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/base.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/ui.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/layout.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/home.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/effects.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/game.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/theme-dark.css?v=2026.12.17-1">
+<link rel="stylesheet" href="css/scale.css?v=2026.12.17-1">
 </head><body>
 <div class="boot" id="boot" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/logo-sm.webp" alt="BaseDeck"><div class="bar"><i id="bootbar"></i></div></div>
 <script>
@@ -107,7 +107,7 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <li>궤적: 공의 높이로 정합니다. 위 세 줄(높은 볼 존과 존 윗줄)은 뜬공, 존 가운데 줄은 라인드라이브, 아래 세 줄은 땅볼입니다. 스윙 중심과의 좌우 차이는 방향(당겨침/밀어침)으로 표시됩니다.</li>
 <li>타구 질과 높이로 아래 판정표의 결과가 정해집니다. 홈런·내야 플라이가 아닌 타구는 수비 단계로 넘어갑니다. 볼넷은 밀어내기만 합니다.</li>
 <li>몸에 맞는 공: 타자 몸쪽 가장 바깥 세로줄(우타는 왼쪽 끝, 좌타는 오른쪽 끝, 투구판에 빗금)로 온 공을 기다리면 몸에 맞는 공으로 1루에 나갑니다(볼넷처럼 밀어내기). 스윙하면 평소대로 판정합니다.</li>
-<li>우투수, 포수 시점 기준이라 투구손 쪽이 화면 왼쪽입니다. 카드 모양은 우타자 기준이고, 좌타자는 좌우가 뒤집혀 쓰입니다. 타석마다 팀의 스윙 덱을 섞어 새로 시작합니다. 타석 중 덱 10장이 바닥나면 다시 섞지 않고, 그 뒤로는 진한 칸 1개짜리 '안간힘' 카드만 받습니다.</li>
+<li>우투수, 포수 시점 기준이라 투구손 쪽이 화면 왼쪽입니다. 카드 모양은 우타자 기준이고, 좌타자는 좌우가 뒤집혀 쓰입니다. 타석마다 팀의 스윙 덱을 섞어 새로 시작합니다. 타석 중 덱 8장이 바닥나면 다시 섞지 않고, 그 뒤로는 진한 칸 1개짜리 '안간힘' 카드만 받습니다.</li>
 </ul>
 <h3>투수 체력</h3>
 <ul>
@@ -134,7 +134,7 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <h3>덱 빌딩</h3>
 <ul>
 <li>투수는 구종 12개 중 3개 또는 4개를 고릅니다. 구종이 적으면 타자가 읽기 쉽지만, 한 구종을 더 많이 넣을 수 있습니다.</li>
-<li>타자는 팀 공용 스윙 덱 10장을 만듭니다. 같은 카드는 3장까지, 비용 합계는 36 이하입니다. 진한 칸이 많을수록 비쌉니다.</li>
+<li>타자는 팀 공용 스윙 덱 8장을 만듭니다. 같은 카드는 3장까지, 비용 합계는 29 이하입니다. 진한 칸이 많을수록 비쌉니다.</li>
 <li>AI 대전에서는 AI가 프리셋 중 무작위로 팀을 꾸리고, 그 투수 구종을 미리 보여줍니다. 실시간 대전은 방장이 원정, 코드로 들어온 사람이 홈이고, 서로의 팀 구성은 경기가 시작되면 공개됩니다.</li>
 </ul>
 <h3>수비 단계</h3>
@@ -156,16 +156,16 @@ html[data-theme=dark] .boot .bar i{background:#f5c518}
 <h3>판정표</h3><div class="scroll" id="rTab"></div>
 </div>
 <div class="curtain" id="curtain" role="dialog" aria-modal="true"></div>
-<script src="js/data.js?v=2026.12.16-11"></script>
-<script src="js/defense.js?v=2026.12.16-11"></script>
-<script src="js/rules.js?v=2026.12.16-11"></script>
-<script src="js/ai.js?v=2026.12.16-11"></script>
-<script src="js/actions.js?v=2026.12.16-11"></script>
-<script src="js/scene.js?v=2026.12.16-11"></script>
-<script src="js/sound.js?v=2026.12.16-11"></script>
-<script src="js/ui-game.js?v=2026.12.16-11"></script>
-<script src="js/team.js?v=2026.12.16-11"></script>
-<script src="js/home.js?v=2026.12.16-11"></script>
-<script src="js/net.js?v=2026.12.16-11"></script>
-<script src="js/main.js?v=2026.12.16-11"></script>
+<script src="js/data.js?v=2026.12.17-1"></script>
+<script src="js/defense.js?v=2026.12.17-1"></script>
+<script src="js/rules.js?v=2026.12.17-1"></script>
+<script src="js/ai.js?v=2026.12.17-1"></script>
+<script src="js/actions.js?v=2026.12.17-1"></script>
+<script src="js/scene.js?v=2026.12.17-1"></script>
+<script src="js/sound.js?v=2026.12.17-1"></script>
+<script src="js/ui-game.js?v=2026.12.17-1"></script>
+<script src="js/team.js?v=2026.12.17-1"></script>
+<script src="js/home.js?v=2026.12.17-1"></script>
+<script src="js/net.js?v=2026.12.17-1"></script>
+<script src="js/main.js?v=2026.12.17-1"></script>
 </body></html>

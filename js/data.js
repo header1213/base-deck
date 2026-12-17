@@ -44,11 +44,14 @@ const BUILD_CARDS=Object.keys(CARDS).filter(k=>!CARDS[k].tmp);
 const MERGE={S:'Z',SD:'ZD',LAM:'SEV',UP:'DN'};
 const mergeDeck=d=>{const o={};for(const[k0,n]of Object.entries(d||{})){const k=MERGE[k0]||k0;if(CARDS[k])o[k]=Math.min(3,(o[k]||0)+n)}return o};
 const BATTERS={
-  slug:{n:'거포',d:{PW:3,ZD:1,SD:1,Z:1,S:1,CT:1,DN:1,CK:1}},
-  con:{n:'교타자',d:{CT:2,I:1,SEV:1,LAM:1,Y:1,Z:2,ZD:1,SD:1}},
-  bal:{n:'밸런스',d:{PW:1,Z:1,S:1,CT:2,I:1,SEV:1,LAM:1,DR:1,FCUT:1}}};
+  slug:{n:'거포',d:{PW:3,ZD:2,Z:1,DN:1,CK:1}},
+  con:{n:'교타자',d:{CT:2,I:1,SEV:2,Y:1,Z:1,ZD:1}},
+  bal:{n:'밸런스',d:{PW:1,Z:1,CT:2,I:1,SEV:1,DR:1,FCUT:1}}};
 for(const b of Object.values(BATTERS))b.d=mergeDeck(b.d);
-const DECK_N=10, DECK_COST=36, MAX_COPY=3;
+// 스윙 덱: 8장, 비용 합계 29 이하(예전 10장·36에서 줄임: 덱 색깔이 뚜렷하고, 타석이 길면 안간힘을 볼 일이 생김)
+const DECK_N=8, DECK_COST=29, MAX_COPY=3;
+// 예전 덱(10장 등)을 8장으로: 가장 많이 넣은 카드부터(같으면 비싼 카드부터) 한 장씩 뺌. 비용이 넘치면 그대로 두고 덱 화면에서 고치게 함
+const trimDeck=d=>{const o={...d};while(deckN(o)>DECK_N){const k=Object.keys(o).sort((a,b)=>o[b]-o[a]||CARDS[b].c-CARDS[a].c)[0];if(--o[k]<=0)delete o[k]}return o};
 const deckN=d=>Object.values(d).reduce((a,b)=>a+b,0), deckC=d=>Object.entries(d).reduce((a,[k,n])=>a+CARDS[k].c*n,0);
 // 카드의 연한 칸 두 곳에 동시에 걸칠 수 있는 구종 쌍
 function covers(k,rep){

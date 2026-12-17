@@ -28,4 +28,5 @@
 - 키워드는 js/team.js KW(설명)와 KW_RE에 함께 등록. [간파]·[압박]·[보충]·[슬라이딩]·[도루]·[상승]은 kanpa/press/refill/slideN/stealers·doSteal/liftN로 구현.
 - 타격 보정 +1/−1은 화면 문구에서 늘 [강화]/[약화]로 씁니다("+1", "보정 +1" 같은 표기 금지).
 - 몸에 맞는 공(전체 규칙): 타자 몸쪽 끝 세로줄(우타 0열, 좌타 6열, js/rules.js hbpC)로 온 공을 기다리면 출루(call 'H', 밀어내기).
-- 선수 특성·필살기는 PLAYERS의 x(식별자)로 판정 코드에서 찾습니다. 필살기 조건은 rules.js bspOpts, 다음 스윙형은 NEXT_SW, 주자 필살기는 RUN_SP, 켜고 끄는 특성은 TR_TOG.
+- 선수 특성·필살기는 PLAYERS의 x(식별자)로 판정 코드에서 찾습니다. 필살기 조건은 rules.js bspOpts, 다음 스윙형은 NEXT_SW, 주자 필살기는 RUN_SP, 켜고 끄는 특성은 TR_TOG. 트윈 [잔상]은 스윙 뒤 phase 'zan'(act 'zan')에서 고름.
+- 스윙 덱: DECK_N 8장, 비용 DECK_COST 29 이하(js/data.js). 예전 저장 덱은 trimDeck으로 8장으로 줄임.

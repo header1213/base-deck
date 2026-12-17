@@ -44,8 +44,8 @@ function aiPitch(){
 function aiBat(){
   const pd=G.pend;
   // 필살기: 쓸 수 있으면 대체로 바로 쓴다(동체 시력은 득점권이나 2스트라이크에서)
-  // 잔상(트윈)은 쓰지 않고, 올 오어 낫싱(타이푼)은 2스트라이크에서만(빗맞음·헛스윙이 어차피 삼진에 가까울 때)
-  {const o=bspOpts().filter(k=>pX(k)!=='twin'&&(pX(k)!=='typhoon'||G.strikes===2));if(o.length){const k=o[rnd()*o.length|0],x=pX(k);
+  // 올 오어 낫싱(타이푼)은 2스트라이크에서만(빗맞음·헛스윙이 어차피 삼진에 가까울 때)
+  {const o=bspOpts().filter(k=>pX(k)!=='typhoon'||G.strikes===2);if(o.length){const k=o[rnd()*o.length|0],x=pX(k);
     if(x!=='luca'||G.bases[1]||G.bases[2]||G.strikes===2)if(rnd()<.7)useBsp(k)}}
   // 정확한 눈(루카): 스트라이크·볼을 알면 그쪽 후보만 보고, 볼이면 기다림
   let gh=ghostsOf(G.pend).filter(o=>inG(o.r,o.c));const zB=pd.zk==='B'&&!pd.eye;if(pd.zk==='S'&&!pd.eye){const f=gh.filter(g=>inZ(g.r,g.c));if(f.length)gh=f}
@@ -73,7 +73,8 @@ function resolve(a){
   const nx={};for(const k of NEXT_SW)nx[k]=A[k];G.nx=nx;if(a.type!=='take')for(const k of NEXT_SW)A[k]=0;
   // 수 읽기·패 엿보기: 이번 공으로 던진 카드는 공개 목록에서 지우고, 남은 카드는 '이번 공 전부터 공개'로
   revDrop(pd.pk);if(G.rev)for(const e of G.rev)e.pre=1;
-  const hb=c===hbpC()&&!z;R.side=pd.side||null;
+  const hb=c===(pd.hbC!=null?pd.hbC:hbpC())&&!z;R.side=pd.side||null;
+  if(a.zan)S('잔상','실제 공을 보고 반대 타석으로 → 카드 모양과 스윙 위치가 좌우로 뒤집힘');
   if(a.type==='take'){call=hb?'H':z?'S':'B';const keep=z&&cX(batKey())==='drill';G.skip=z?1:0;R.steps.push(`기다리기 → 공이 ${z?'스트라이크 존':hb?'몸쪽 끝 줄':'볼 존'}에 도착`);
     R.steps.push(hb?'몸쪽 끝 줄 공을 기다림 → 몸에 맞는 공, 1루로 출루':!z?'볼을 골라냄 · 버린 카드만큼 다음 공에 새로 뽑음':'볼을 노렸지만 스트라이크 · 버린 카드는 채우지 못함 (다음 공에 안 뽑음)');
     if(keep){refill(1);R.steps.push('[드릴] 공통 특성 · 스트라이크를 기다림 → [보충] 다음 공에 1장 더 뽑음')}}

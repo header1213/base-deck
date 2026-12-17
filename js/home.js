@@ -28,7 +28,7 @@ function loadDecks(){
   return{pcur:0,bcur:0,p:Array.from({length:NDECK},(_,i)=>pPart(i?blank():B0(first),`투수 덱 ${i+1}`)),b:Array.from({length:NDECK},(_,i)=>bPart(i?blank():B0(first),`타자 덱 ${i+1}`))}}
 // 예전 기본 타순·수비 위치(도미니크 포함)를 손대지 않은 슬롯은 새 기본값으로 바꿈
 const OLD_LU=['p01','p02','p03','p04','p05','p06','p07','p08','p09'],OLD_POS=['CF','SS','RF','1B','3B','LF','DH','C','2B'],sameA=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
-const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.b.forEach(d=>{d.deck=mergeDeck(d.deck);if(sameA(d.lineup,OLD_LU)&&(d.pos==null||sameA(d.pos,OLD_POS))){d.lineup=[...DEF_LINEUP];d.pos=[...DEF_POS]}});s.p.forEach(d=>{if(d.hand!=='L')d.hand='R'});return s})());
+const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.b.forEach(d=>{d.deck=trimDeck(mergeDeck(d.deck));if(sameA(d.lineup,OLD_LU)&&(d.pos==null||sameA(d.pos,OLD_POS))){d.lineup=[...DEF_LINEUP];d.pos=[...DEF_POS]}});s.p.forEach(d=>{if(d.hand!=='L')d.hand='R'});return s})());
 const myP=()=>decks().p[decks().pcur], myBt=()=>decks().b[decks().bcur];
 // 경기에 들고 가는 구성: 고른 투수 덱 + 고른 타자 덱
 const my=()=>{const P=myP(),T=myBt();return{name:`${P.name} · ${T.name}`,hand:P.hand,pit:P.pit,pdeck:P.pdeck,deck:T.deck,lineup:T.lineup,pos:T.pos}};
@@ -86,13 +86,13 @@ function deckTab(){
     <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k,null,B.hand)}</button>`}).join('')}</div>
     ${pdOk(B.pit,B.pdeck)?'<p class="okline">투수 구종 덱 완성</p>':'<p class="warn">구종 3~4개, 덱 10장을 맞춰 주세요.</p>'}`;
   }
-  const bv=SET.bv||'cards',sub=`<div class="seg3"><button class="${bv==='cards'?'on':''}" data-act="bv" data-v="cards">스윙 카드</button><button class="${bv==='order'?'on':''}" data-act="bv" data-v="order">타순 1~9번</button></div>`;
+  const bv=SET.bv||'cards',sub=`<div class="seg3"><button class="${bv==='cards'?'on':''}" data-act="bv" data-v="cards">스윙 카드</button><button class="${bv==='order'?'on':''}" data-act="bv" data-v="order">선수 카드</button></div>`;
   if(bv==='order'){
     const lu=lineupOf(B),lp=posOf(B),used=new Set(lu.filter(Boolean)),gs=SET.gsel||null,emp=lu.filter(k=>!k).length;
-    // 선수 목록 필터(역할군·좌우타)와 정렬(기본·이름·역할군·좌우타·타순 먼저)
-    const pc=SET.pcls||'all',pb=SET.pbat||'all',ps=SET.psrt||'no',CO=Object.keys(CLS),nm=(a,b)=>PLAYERS[a].n.localeCompare(PLAYERS[b].n,'ko');
+    // 선수 목록 필터(역할군·좌우타)와 정렬(기본·이름·역할군·타순 먼저)
+    const pc=SET.pcls||'all',pb=SET.pbat||'all',ps=SET.psrt==='bat'?'no':SET.psrt||'no',CO=Object.keys(CLS),nm=(a,b)=>PLAYERS[a].n.localeCompare(PLAYERS[b].n,'ko');
     const pks=Object.keys(PLAYERS).filter(k=>(pc==='all'||PLAYERS[k].c===pc)&&(pb==='all'||PLAYERS[k].bat===pb));
-    pks.sort(ps==='name'?nm:ps==='cls'?(a,b)=>CO.indexOf(PLAYERS[a].c)-CO.indexOf(PLAYERS[b].c)||nm(a,b):ps==='bat'?(a,b)=>(PLAYERS[a].bat==='좌'?0:1)-(PLAYERS[b].bat==='좌'?0:1)||nm(a,b)
+    pks.sort(ps==='name'?nm:ps==='cls'?(a,b)=>CO.indexOf(PLAYERS[a].c)-CO.indexOf(PLAYERS[b].c)||nm(a,b)
       :ps==='use'?(a,b)=>(used.has(a)?lu.indexOf(a):99)-(used.has(b)?lu.indexOf(b):99)||a.localeCompare(b):(a,b)=>a.localeCompare(b));
     // 수비 위치 격자: 가운데는 투수 자리, 지명타자는 아래 줄
     const cell=p=>{if(!p)return'<div class="fgc mound" aria-hidden="true"></div>';const i=lp.indexOf(p),k=lu[i],P=k&&PLAYERS[k];
@@ -105,7 +105,7 @@ function deckTab(){
     ${(()=>{const o=(v,cur,l)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
       return`<div class="fbar"><label>역할군 <select data-chg="pcls">${o('all',pc,'전체')}${Object.entries(CLS).map(([c,C])=>o(c,pc,C.n)).join('')}</select></label>
       <label>타석 <select data-chg="pbat">${o('all',pb,'전체')}${o('좌',pb,'좌타')}${o('우',pb,'우타')}</select></label>
-      <label>정렬 <select data-chg="psrt">${o('no',ps,'기본')}${o('name',ps,'이름')}${o('cls',ps,'역할군')}${o('bat',ps,'좌우타')}${o('use',ps,'타순 먼저')}</select></label></div>`})()}
+      <label>정렬 <select data-chg="psrt">${o('no',ps,'기본')}${o('name',ps,'이름')}${o('cls',ps,'역할군')}${o('use',ps,'타순 먼저')}</select></label></div>`})()}
     ${pks.length?'':'<p class="muted">조건에 맞는 선수가 없어요.</p>'}
     <div class="ppool">${pks.map(k=>[k,PLAYERS[k]]).map(([k,P])=>`<button class="pcard cb-${P.c}${used.has(k)?' used':''}" data-act="ladd" data-v="${k}"><span class="pp"><b>${P.n} ${clsTag(k)}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]} (누르면 빠짐)`:''}</small></span><span class="tr">${P.tr?`<b>${P.tr}</b> ${kwFmt(P.td)}${kwNote(P.td+' '+P.sd)}`:'<span class="muted">개별 특성 준비 중</span>'}</span><span class="spn"><b>필살기 · ${P.sp}</b> ${kwFmt(P.sd)}</span></button>`).join('')}</div>
     <div class="clsbox">${Object.entries(CLS).map(([c,C])=>`<p class="cb-${c}"><span class="cls cls-${c}">${C.n}</span> 타격: ${kwFmt(C.bat)} 수비: ${C.def}${kwNote(C.bat)}</p>`).join('')}</div>

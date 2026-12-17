@@ -14,8 +14,11 @@ function applyAct0(a){
   else if(a.t==='bsp'){if(bspOpts().includes(a.v)){useBsp(a.v);G.pend.bspShown=true;render();cutin(bt(),PLAYERS[a.v].sp,PLAYERS[a.v].sd)}}
   else if(a.t==='steal'){if(canSteal()){const s=stlOf(bt());s.on=s.on?0:1;s.keep=a.keep?1:0;render()}}
   else if(a.t==='trt'){if(trTogOpts().includes(a.v)){flipSide(a.v);render()}}
-  else if(a.t==='swing')resolve({type:'swing',ci:a.ci,r:a.r,c:a.c});
-  else if(a.t==='take')resolve({type:'take',ci:a.ci});
+  else if(a.t==='swing'){if(G.phase!=='bat')return;
+    // 트윈이 기세가 있으면 바로 판정하지 않고, 실제 공을 보여 주며 잔상을 쓸지 고르게 함
+    if(zanOk()){G.zan={ci:a.ci,r:a.r,c:a.c};G.phase='zan';render()}else resolve({type:'swing',ci:a.ci,r:a.r,c:a.c})}
+  else if(a.t==='zan'){if(G.phase!=='zan')return;const z=G.zan;G.phase='bat';if(a.v)useZan();resolve({type:'swing',ci:z.ci,r:z.r,c:a.v?N-1-z.c:z.c,zan:a.v?1:0})}
+  else if(a.t==='take'){if(G.phase==='bat')resolve({type:'take',ci:a.ci})}
   if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&(G.res.def||G.res.pick)?6500:2600);
 }
 // 견제 가능: 투구 단계·견제할 주자 있음(고스트는 견제 불가)·손패 2장 이상·이번 공에 아직 견제 안 함(주자에 플래시가 있으면 여러 번)

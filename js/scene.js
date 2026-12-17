@@ -50,19 +50,21 @@ function pawn(x,y,k,col,role,mode,back){
   const icon=mode==='chest'&&rc?roleIcon(role,x,y-k*.38,k*.07):'';
   const W=f1(Math.min(6,Math.max(1.6,k*.1))),w=f1(Math.min(2.4,Math.max(.7,k*.03)));
   return`<g stroke="#fff" stroke-width="${W}" stroke-linejoin="round">${b}${front}</g><g stroke="#0d1626" stroke-width="${w}" stroke-linejoin="round">${b}</g>${face}${front}${icon}`}
+// 이름표: 어두운 반투명 이름판, 왼쪽 끝에 역할군 색 띠
+// 글자 크기는 이름 길이와 관계없이, 원근에 따라서도 9~11로만 조금 변함. '아웃' 표시는 이름판 없이 글자만
+function nameTag(x,y,k,lab,role){let tx='';const ty=y+k*.32+7;
+  if(lab&&lab!=='아웃'){const fs=Math.min(11,Math.max(9,9+(k-14)*.05)),n=String(lab).length,rc=role&&RCOL[role],sw=rc?fs*.3:0,
+      w=fs*n+fs*.9+sw,h=fs*1.4,cx=Math.max(w/2+3,Math.min(397-w/2,x)),X=cx-w/2,Y=ty-fs*1.02; // 이름판은 화면(시야 폭 400) 안쪽으로
+    tx=`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h*.3)}" fill="#0d1626" fill-opacity=".78"/>${rc?`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(sw)}" height="${f1(h)}" rx="${f1(sw*.45)}" fill="${rc}"/>`:''}<text x="${f1(cx+sw/2)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(fs)}" font-weight="700" fill="#fff">${lab}</text>`}
+  else if(lab)tx=`<text x="${f1(x)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(Math.max(8,k*.28))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`;
+  return tx}
 function fig(X,Z,c,col,lab,extra='',run=null,wind=null,role=null){
   const[x,y,s]=P3(X,Z,0,c),k=figK(s,c),mode=SKIN.on;
   // 달리기: 통통 뛰며 앞뒤로 기울어짐. 송구 준비(wind 0→1): 통~통 두 번 가볍게 뛰고, 머리 위 막대가 차오름
   if(run!=null)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(run))*k*.14)}) rotate(${f1(Math.sin(run)*8)} ${f1(x)} ${f1(y)})"`;
   else if(wind!=null&&wind<1)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(wind*Math.PI*2))*k*.1)})"`;
   const bar=wind!=null?(()=>{const w=Math.max(16,k*.7),h=Math.max(4,k*.1),bx=x-w/2,by=y-k*1.28-h;return`<rect x="${f1(bx-1)}" y="${f1(by-1)}" width="${f1(w+2)}" height="${f1(h+2)}" rx="${f1(h/2+1)}" fill="#0d1626" opacity=".75"/><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w*Math.min(1,wind))}" height="${f1(h)}" rx="${f1(h/2)}" fill="${wind>=1?'#7fe39a':'#ffe680'}"/>`})():'';
-  // 이름표: 어두운 반투명 이름판, 왼쪽 끝에 역할군 색 띠
-  // 글자 크기는 이름 길이와 관계없이, 원근에 따라서도 9~11로만 조금 변함. '아웃' 표시는 이름판 없이 글자만
-  let tx='';const ty=y+k*.32+7;
-  if(lab&&lab!=='아웃'){const fs=Math.min(11,Math.max(9,9+(k-14)*.05)),n=String(lab).length,rc=role&&RCOL[role],sw=rc?fs*.3:0,
-      w=fs*n+fs*.9+sw,h=fs*1.4,X=x-w/2,Y=ty-fs*1.02;
-    tx=`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h*.3)}" fill="#0d1626" fill-opacity=".78"/>${rc?`<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(sw)}" height="${f1(h)}" rx="${f1(sw*.45)}" fill="${rc}"/>`:''}<text x="${f1(x+sw/2)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(fs)}" font-weight="700" fill="#fff">${lab}</text>`}
-  else if(lab)tx=`<text x="${f1(x)}" y="${f1(ty)}" text-anchor="middle" font-size="${f1(Math.max(8,k*.28))}" font-weight="700" fill="#fff" stroke="#0d1626" stroke-width="3" paint-order="stroke">${lab}</text>`;
+  const tx=nameTag(x,y,k,lab,role);
   return`<g${extra}><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".3"/>${pawn(x,y,k,col,role,mode)}${bar}${tx}</g>`;
 }
 // 그 팀에서 수비 위치 k를 맡은 선수의 역할군(그림용. 판정의 fcX와 달리 관통과 관계없이)
@@ -127,12 +129,15 @@ const NOLEAD_VIS=.09;
 // V: 그릴 상태(없으면 지금 상태). 타격 직후 연출 중에는 판정 전 주자 위치를 그린다
 function sceneBat(V){
   const c=CAMS.bat,bases=V?V.bases:G.bases,nolead=V?V.nolead:G.nolead;let s=stadium(c);const figs=[];
-  for(const k in FIELD){if(k==='C')continue;const[X,Z]=wp(FIELD[k][2]);figs.push([Z,fig(X,Z,c,TCOL[pt()],'','',null,null,roleAt(k,pt()))])}
+  // 이름표(전략 정보): 투수 차례에는 내 수비수 이름, 타자 차례에는 우리 주자 이름. 상대 화면에는 보이지 않음
+  const nmF=!V&&G.phase==='pitch'&&human(pt()),nmR=!V&&(G.phase==='bat'||G.phase==='zan')&&human(bt());
+  const tags=[],tag=(X,Z,lab,role)=>{if(!lab)return;const[x,y,sz]=P3(X,Z,0,c);tags.push(nameTag(x,y,figK(sz,c),lab,role))}; // 이름표는 타자 그림 위에(가려지지 않게)
+  for(const k in FIELD){if(k==='C')continue;const[X,Z]=wp(FIELD[k][2]);figs.push([Z,fig(X,Z,c,TCOL[pt()],'','',null,null,roleAt(k,pt()))]);if(nmF&&k!=='P')tag(X,Z,fName(k,pt()),roleAt(k,pt()))}
   // 주자는 다음 베이스 쪽으로 리드(견제한 공에는 베이스에 붙어 있음)
   // 견제받은 주자는 베이스에 붙되 다음 베이스 쪽으로 반걸음(수비수와 겹치지 않게)
-  bases.forEach((o,i)=>{if(o){const ld=nolead&&pX(o)!=='flash'?NOLEAD_VIS:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,(!V&&G.bsa&&G.bsa.flash&&pX(o)==='flash'?aura(X,Z,c):'')+fig(X,Z,c,TCOL[bt()],'','',null,null,cX(o))])}});
+  bases.forEach((o,i)=>{if(o){const ld=nolead&&pX(o)!=='flash'&&pX(o)!=='ghost'?NOLEAD_VIS:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,(!V&&G.bsa&&G.bsa.flash&&pX(o)==='flash'?aura(X,Z,c):'')+fig(X,Z,c,TCOL[bt()],'','',null,null,cX(o))]);if(nmR)tag(X,Z,PLAYERS[o]?PLAYERS[o].n:'주자',cX(o))}});
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
-  return s+batterFig();
+  return s+batterFig()+tags.join('');
 }
 // 타석의 타자(포수 뒤 시점): 우타는 화면 왼쪽, 좌타는 오른쪽 타석
 function batterFig(){
