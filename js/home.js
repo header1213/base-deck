@@ -33,7 +33,7 @@ const myP=()=>decks().p[decks().pcur], myBt=()=>decks().b[decks().bcur];
 // 경기에 들고 가는 구성: 고른 투수 덱 + 고른 타자 덱
 const my=()=>{const P=myP(),T=myBt();return{name:`${P.name} · ${T.name}`,hand:P.hand,pit:P.pit,pdeck:P.pdeck,deck:T.deck,lineup:T.lineup,pos:T.pos}};
 const pOk=d=>!!d&&Array.isArray(d.pit)&&d.pit.every(k=>PITCHES[k])&&pdOk(d.pit,d.pdeck);
-const bOk=d=>!!d&&!!d.deck&&Object.keys(d.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&d.deck[k]>=1&&d.deck[k]<=MAX_COPY)&&deckN(d.deck)===DECK_N&&deckC(d.deck)<=DECK_COST;
+const bOk=d=>!!d&&luFull(d)&&!!d.deck&&Object.keys(d.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&d.deck[k]>=1&&d.deck[k]<=MAX_COPY)&&deckN(d.deck)===DECK_N&&deckC(d.deck)<=DECK_COST;
 const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}catch(e){}};
 // 타순·수비 위치 바꾸기(끌어다 놓기·두 칸 차례로 누르기). ord: 타순 i↔j(수비 위치도 선수를 따라감), pos: 두 위치의 선수 맞바꿈
 function luSwap(g,a,b){const T=myBt(),lu=[...lineupOf(T)],lp=[...posOf(T)];
@@ -100,7 +100,7 @@ function deckTab(){
     return sw+sub+`<section class="lued">
     <ol class="bord">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<li><span class="bno">${i+1}</span>${P?`<button class="bnm cb-${P.c}" data-act="lout" data-v="${i}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 ${P.n} 빼기"><b>${P.n}</b><small>${lp[i]}</small></button>`:`<span class="bnm emp" data-drag="ord" data-dv="${i}">비어 있음<small>${lp[i]}</small></span>`}</li>`}).join('')}</ol>
     <div class="fgrid">${['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].map(cell).join('')}</div></section>
-    <p class="muted lhint">선수 목록에서 누르면 타순 빈칸에 들어가고, 타순의 선수를 누르면 빠져요. 타순은 끌어다 놓으면 서로 바뀌어요. 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.${emp?` <b class="red">빈 타순 ${emp}칸은 이름 없는 타자가 대신 나와요.</b>`:''}</p>
+    <p class="muted lhint">선수 목록에서 누르면 타순 빈칸에 들어가고, 타순의 선수를 누르면 빠져요. 타순은 끌어다 놓으면 서로 바뀌어요. 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.${emp?` <b class="red">빈 타순이 ${emp}칸 있어 덱이 미완성이에요. 9명을 모두 채워야 경기를 할 수 있어요.</b>`:' <span class="okline">타순 완성</span>'}</p>
     ${SET.lmsg?`<p class="toast">${SET.lmsg}</p>`:''}
     ${(()=>{const o=(v,cur,l)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
       return`<div class="fbar"><label>역할군 <select data-chg="pcls">${o('all',pc,'전체')}${Object.entries(CLS).map(([c,C])=>o(c,pc,C.n)).join('')}</select></label>
@@ -118,7 +118,7 @@ function deckTab(){
   list.sort(srt==='cost'?(a,b)=>CARDS[a].c-CARDS[b].c||pw(b)-pw(a):srt==='power'?(a,b)=>pw(b)-pw(a)||CARDS[a].c-CARDS[b].c:(a,b)=>CARDS[a].n.localeCompare(CARDS[b].n,'ko'));
   return sw+sub+`<section class="mydeck"><div class="mdhd"><b>내 덱 ${n}/${DECK_N}장</b><span class="${cst>DECK_COST?'red':''}">비용 ${cst}/${DECK_COST}</span></div>
     <div class="dgrid">${(()=>{const one=inDeck.flatMap(k=>Array(B.deck[k]).fill(k));return Array.from({length:DECK_N},(_,i)=>{const k=one[i];return k?`<button class="dcard" data-act="dm" data-v="${k}" aria-label="${CARDS[k].n} 한 장 빼기">${mini(k,'min(2.2vw,9px)')}<b>${CARDS[k].n}</b></button>`:'<span class="dslot"></span>'}).join('')})()}</div>
-    <p class="muted mdtip">카드 모양은 우타자 기준이에요. 좌타자는 좌우가 뒤집혀요. 덱 카드를 누르면 빠져요.${n===DECK_N&&cst<=DECK_COST?' <span class="okline">덱 완성</span>':''}</p></section>
+    <p class="muted mdtip">카드 모양은 우타자 기준이에요. 좌타자는 좌우가 뒤집혀요. 덱 카드를 누르면 빠져요.${n===DECK_N&&cst<=DECK_COST?(luFull(B)?' <span class="okline">덱 완성</span>':' <span class="okline">스윙 카드 완성</span> <b class="red">선수 카드에서 타순 9명을 채워야 덱이 완성돼요.</b>'):''}</p></section>
   <div class="fbar"><label>필터 <select data-chg="flt"><option value="all"${flt==='all'?' selected':''}>전체</option><option value="own"${flt==='own'?' selected':''}>보유</option><option value="not"${flt==='not'?' selected':''}>미보유</option></select></label>
     <label>정렬 <select data-chg="srt"><option value="cost"${srt==='cost'?' selected':''}>비용</option><option value="power"${srt==='power'?' selected':''}>파워(진한 칸)</option><option value="name"${srt==='name'?' selected':''}>이름</option></select></label>
     <button class="chip2" data-act="presets">추천 덱</button></div>
@@ -229,7 +229,8 @@ function setupAct(a,v,ev,el){
   else if(a==='editdeck'){SET.tab='deck';if(SET.modal==='deck')SET.dk=SET.mk==='b'?'bat':'pit';SET.modal=null;SET.info=null;SET.msg=''}
   else if(a==='rename'){const D=kd==='p'?P:T,n=prompt(kd==='p'?'투수 덱 이름':'타자 덱 이름',D.name);if(n!=null&&n.trim()){D.name=n.trim().slice(0,12);saveMy()}}
   else if(a==='playball'){SFX.playball();
-    if(!buildOk(B)){SET.tab='deck';SET.dk=pOk(P)?'bat':'pit';render();return}
+    // 미완성이면 덱 화면으로: 투수 덱 → 스윙 카드 → 선수 카드(타순) 순서로 문제 있는 곳을 보여 줌
+    if(!buildOk(B)){SET.tab='deck';SET.dk=pOk(P)?'bat':'pit';if(pOk(P))SET.bv=!bOk({...T,lineup:null})?'cards':!luFull(T)?'order':SET.bv;if(pOk(P)&&!luFull(T))SET.lmsg='타순 9명을 모두 채워야 경기를 할 수 있어요.';render();return}
     if(SET.mode==='online'){SET.modal='mode'}
     else{SET.modal=null;newGame('ai',SET.inn,[B,randB()]);scrollTo(0,0);return}
   }

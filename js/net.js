@@ -44,7 +44,9 @@ function onNetPeers(ch){
   if(!G){if(SET.step==='wait'){render();netCheck()}return}
   if(G.mode==='online'){if(!!was!==!!NET.peer)renderAct();netPump()}
 }
-const buildOk=b=>b&&Array.isArray(b.pit)&&b.pit.length>=NMIN&&b.pit.length<=NPIT&&b.pit.every(k=>PITCHES[k])&&pdOk(b.pit,b.pdeck)&&b.deck&&Object.keys(b.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&b.deck[k]>=1&&b.deck[k]<=MAX_COPY)&&deckN(b.deck)===DECK_N&&deckC(b.deck)<=DECK_COST;
+// 타순 9명이 모두 실제 선수여야 함(빈칸 있으면 미완성)
+const luFull=b=>lineupOf(b).every(k=>k&&PLAYERS[k]);
+const buildOk=b=>b&&luFull(b)&&Array.isArray(b.pit)&&b.pit.length>=NMIN&&b.pit.length<=NPIT&&b.pit.every(k=>PITCHES[k])&&pdOk(b.pit,b.pdeck)&&b.deck&&Object.keys(b.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&b.deck[k]>=1&&b.deck[k]<=MAX_COPY)&&deckN(b.deck)===DECK_N&&deckC(b.deck)<=DECK_COST;
 function netCheck(){
   const P=NET.peer&&NET.peer.presence;
   if(NET.started||!NET.ready||!P||!P.ready||!buildOk(P.build))return;
