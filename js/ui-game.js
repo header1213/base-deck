@@ -182,7 +182,7 @@ function renderOverlay(){
 // ── 정보 서랍
 // 라인업: 지금 타자(수비 팀은 다음 타자)부터 차례로. 공격·수비 팀 타순과 수비 위치, 선수마다 특성·필살기. 지금 타자는 강조
 function luBox(){
-  const one=t=>{const cur=t===bt()?G.li[t]%9:-1;return`<h4 class="luh"><i style="background:${TCOL[t][0]}"></i>${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}</h4><ol class="lulist">${Array.from({length:9},(_,j)=>(G.li[t]+j)%9).map(i=>{const k=G.lu[t][i],P=PLAYERS[k];return`<li class="${i===cur?'now':''}${P?' cb-'+P.c:''}"><span class="no">${i+1}</span><span class="ps">${G.lpos[t][i]}</span><div>${P?`<b>${P.n}</b> ${clsTag(k)} <small>${P.bat}타${pX(k)==='twin'?' (스위치)':''}</small>${i===cur?' <em>타석</em>':''}${P.tr?`<p>${trLine(P,1)}</p>`:''}<p class="lsp"><b>필살기 [${P.sp}]</b> ${kwFmt(P.sd)}</p>`:'<span class="muted">비어 있음</span>'}</div></li>`}).join('')}</ol>`};
+  const one=t=>{const cur=t===bt()?G.li[t]%9:-1;return`<h4 class="luh"><i style="background:${TCOL[t][0]}"></i>${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}</h4><ol class="lulist">${Array.from({length:9},(_,j)=>(G.li[t]+j)%9).map(i=>{const k=G.lu[t][i],P=PLAYERS[k];return`<li class="${i===cur?'now':''}${P?' cb-'+P.c:''}">${P?`<span class="lucard bcw">${batCard(k)}</span>`:'<span class="lucard emp"></span>'}<div><p class="lutop"><span class="no">${i+1}</span><span class="ps">${G.lpos[t][i]}</span>${P?` <b>${P.n}</b> <small>${P.bat}타${pX(k)==='twin'?' (스위치)':''}</small>`:''}${i===cur?' <em>타석</em>':''}</p>${P?`${P.tr?`<p>${trLine(P,1)}</p>`:''}<p class="lsp"><b>필살기 [${P.sp}]</b> ${kwFmt(P.sd)}</p>`:'<span class="muted">비어 있음</span>'}</div></li>`}).join('')}</ol>`};
   return one(bt())+one(pt());
 }
 function deckBox(){

@@ -95,7 +95,7 @@ function deckTab(){
     pks.sort(ps==='name'?nm:ps==='cls'?(a,b)=>CO.indexOf(PLAYERS[a].c)-CO.indexOf(PLAYERS[b].c)||nm(a,b)
       :ps==='use'?(a,b)=>(used.has(a)?lu.indexOf(a):99)-(used.has(b)?lu.indexOf(b):99)||a.localeCompare(b):(a,b)=>a.localeCompare(b));
     // 왼쪽 타순: 카드를 1번부터 겹쳐 쌓아 위쪽 이름 띠만 보이게(맨 아래는 덱 상자가 가림). 누르면 상세 보기, 끌어다 놓으면 타순끼리 바뀜
-    const stack=`<div class="lcol"><div class="lstack">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<div class="lsi" style="--i:${i};z-index:${i+1}"><span class="lsn">${i+1}</span>${P?`<button class="bcw" data-act="pdet" data-v="${k}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 타자 ${P.n} · 상세 보기">${batCard(k)}</button>`:`<div class="lsemp" data-drag="ord" data-dv="${i}"><span>비어 있음</span></div>`}</div>`}).join('')}
+    const stack=`<div class="lcol"><div class="lstack"><div class="lcards">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<div class="lsi" style="--i:${i};z-index:${i+1}"><span class="lsn">${i+1}</span>${P?`<button class="bcw" data-act="pdet" data-v="${k}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 타자 ${P.n} · 상세 보기">${batCard(k)}</button>`:`<div class="lsemp" data-drag="ord" data-dv="${i}"><span>비어 있음</span></div>`}</div>`}).join('')}</div>
       <div class="lpouch" aria-hidden="true"><b>타순</b><span class="${emp?'red':''}">${emp?`빈칸 ${emp}`:'9명 완성'}</span><small>${esc(B.name)}</small></div></div></div>`;
     // 오른쪽 수비 위치: 작은 카드. 가운데는 투수 자리, 지명타자는 아래 줄. 두 칸을 차례로 누르거나 끌어다 놓으면 바뀜
     const cell=p=>{if(!p)return'<div class="lfc lfp bcw" aria-hidden="true">'+cardBack()+'<span class="lfpos">투수</span></div>';const i=lp.indexOf(p),k=lu[i],P=k&&PLAYERS[k];

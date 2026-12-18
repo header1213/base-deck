@@ -165,7 +165,7 @@ th{font-weight:500;color:var(--mut)}.n{text-align:right;font-variant-numeric:tab
 /* 정보: 라인업 */
 .luh{display:flex;align-items:center;gap:6px;margin:10px 0 4px;font-size:14px}.luh i{width:10px;height:10px;border-radius:3px}
 .lulist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.lulist li{display:grid;grid-template-columns:20px 30px 1fr;gap:6px;align-items:start;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:12.5px;line-height:1.35}
+.lulist li{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:start;padding:8px 10px 8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:12.5px;line-height:1.35}
 .lulist li.now{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
 .lulist .no{font-weight:700;color:var(--mut);text-align:center}.lulist .ps{font-weight:700;font-size:11px;color:var(--acc)}
 .lulist p{margin:2px 0 0;font-size:12px}.lulist p.lsp{color:var(--mut)}.lulist p b{color:var(--ink)}.lulist em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);padding:0 6px;border-radius:999px}

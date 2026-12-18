@@ -35,11 +35,13 @@
 .pdet .pdsec h3{margin:0 0 4px;font-size:14px}.pdet .pdsec p{margin:0;font-size:13.5px;line-height:1.5}
 .pdet .kwn{display:block;margin-top:4px}
 /* ── 덱 편집 '선수 카드' 위쪽: 왼쪽 쌓은 타순 + 오른쪽 수비 위치 ── */
-.lued2{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:12px;align-items:stretch;margin-top:6px}
+.lued2{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:12px;align-items:stretch;margin:6px auto 0;max-width:440px} /* 넓은 화면에서도 휴대폰 크기 근처로 */
 .lued2 [data-drag]{touch-action:none;-webkit-user-select:none;user-select:none}
 /* 쌓은 타순: 카드 폭 = 칸 폭 − 번호 자리(30px). 한 장마다 이름 띠 높이(카드 폭 × .262)만큼 내려 쌓음 */
 .lcol{container-type:inline-size;position:relative;min-width:0}
-.lstack{--D:calc((100cqw - 30px) * .262);position:relative;height:100%;min-height:calc(var(--D) * 9 + 92px);clip-path:inset(-12px -12px 0 -12px)} /* 맨 아래 카드가 덱 상자 밑으로 삐져나오지 않게 아래만 자름 */
+.lstack{--D:calc((100cqw - 30px) * .262);position:relative;height:100%;min-height:calc(var(--D) * 9 + 92px)}
+/* 맨 아래 카드가 덱 상자 밑(둥근 모서리 틈 포함)으로 비치지 않게, 카드만 상자 바닥보다 위에서 자름 */
+.lcards{position:absolute;inset:0;clip-path:inset(-12px -12px 22px -12px)}
 .lsi{position:absolute;left:30px;right:0;top:calc(var(--D) * var(--i))}
 .lsi .bcard{box-shadow:0 0 0 1.5px #1d2a44,0 0 0 3px #c9ced8,0 0 0 4px #1d2a44,0 -2px 6px rgba(20,33,58,.22)}
 .lsn{position:absolute;left:-30px;top:calc(var(--D) * .1);width:24px;height:calc(var(--D) * .78);border-radius:7px;background:#0a3a8c;color:#fff;font:700 13px/1 var(--fh);display:flex;align-items:center;justify-content:center}
@@ -69,3 +71,7 @@
 .bb-in{flex-direction:column;gap:.35em}
 .bb-in img{height:auto;filter:drop-shadow(0 .08em .12em rgba(0,0,0,.45));pointer-events:none}.bb-in .bb-ic{width:56%;margin-top:.4em}.bb-in .bb-tx{width:82%}
 .lfp{cursor:default}.lfp .lfpos{top:auto;bottom:-9px} /* 투수 자리는 로고를 가리지 않게 아래 */
+/* 경기 중 정보 창 라인업: 줄마다 작은 카드 */
+.lucard{width:56px;margin:2px}.lucard .bcard{box-shadow:0 0 0 1.5px #1d2a44,0 0 0 3px #c9ced8,0 0 0 4px #1d2a44}
+.lucard.emp{display:block;aspect-ratio:5/7;border-radius:6px;border:2px dashed #b9c4d6}
+.lulist .lutop{margin:0 0 2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}.lulist .lutop b{font-size:14px}.lulist .lutop .no{min-width:16px}
