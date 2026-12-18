@@ -1,0 +1,31 @@
+/* 선수 카드(js/card.js). .bcw가 감싸는 칸(컨테이너): 카드 안의 모든 치수는 em, 1em = 카드 폭의 1/8 */
+.bcw{container-type:inline-size;display:block;width:100%;min-width:0;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.bcard{position:relative;width:100%;aspect-ratio:5/7;font-size:12.5cqw;border-radius:.55em;
+  background:linear-gradient(160deg,#fbf8f1,#ece6d8);box-shadow:0 0 0 2px #1d2a44,0 0 0 4px #c9ced8,0 0 0 5.5px #1d2a44,0 6px 12px rgba(20,33,58,.28)}
+.bc-art{position:absolute;left:.22em;right:.22em;top:.22em;bottom:3.3em;border-radius:.38em .38em .15em .15em;overflow:hidden;box-shadow:0 0 0 1.5px #1d2a44}
+.bc-art svg{display:block;width:100%;height:100%}
+/* 좌/우타: 위 가운데 탭 */
+.bc-side{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:.06em .4em .12em;border-radius:0 0 .5em .5em;background:#fbf8f1;box-shadow:0 0 0 1.5px #1d2a44;line-height:0}
+.bc-side svg{display:block;width:4.1em;height:1.7em}
+/* 이름: 비스듬한 흰 띠 + 남색 그림자(빈티지), 이사만루 Bold 기울임. 글자는 이사만루의 글자 위치에 맞춰 세로 가운데(+.053em) */
+.bc-nm{position:absolute;left:.5em;right:.5em;bottom:1.4em;height:1.7em;display:flex;align-items:center;justify-content:center;background:#fffdf7;border:1.5px solid #1d2a44;border-radius:.12em;transform:skewX(-9deg);box-shadow:.14em .14em 0 #1d2a44}
+.bc-nm b{display:block;color:#111a2c;font-family:var(--fd);font-weight:700;font-size:1.32em;letter-spacing:.01em;line-height:1;white-space:nowrap;transform:skewX(-3deg) translateY(.053em)}
+/* 역할군: 아래 가운데, 역할군 원색 */
+.bc-race{position:absolute;left:50%;bottom:.2em;transform:translateX(-50%);display:flex;align-items:center;gap:.2em;height:1.55em;box-sizing:border-box;line-height:1;padding:0 .55em 0 .4em;border-radius:.35em;
+  background:var(--rc);color:#fff;font-size:.7em;font-weight:800;white-space:nowrap;box-shadow:0 0 0 1.5px #fbf8f1,0 0 0 3px #1d2a44}
+.bc-race svg{flex:none;width:1.05em;height:1.05em;display:block}
+/* 타순에 든 선수: 왼쪽 위 번호 */
+.bc-badge{position:absolute;left:.4em;top:.4em;padding:.12em .4em;border-radius:.3em;background:#fbf8f1;color:#1d2a44;font-size:.62em;font-weight:800;line-height:1.2;box-shadow:0 0 0 1.5px #1d2a44}
+/* 덱 편집 '선수 카드' 목록: 한 줄 3장(넓은 화면은 4장) */
+.ppool.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;padding:8px 6px 12px}
+@media(min-width:600px){.ppool.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ppool.cards .bcw.used .bcard{filter:saturate(.75) brightness(.92)}
+.ppool.cards .bcw:focus-visible{outline:3px solid var(--acc);outline-offset:8px;border-radius:.6em}
+/* 선수 상세 보기 */
+.pdet{display:flex;flex-direction:column;gap:12px}
+.pdet .pdtop{display:flex;gap:14px;align-items:flex-start}
+.pdet .pdtop .bcw{width:42%;flex:none;cursor:default;margin:6px}
+.pdet .pdhd h2{margin:0 0 4px}.pdet .pdhd p{margin:0;color:var(--mut);font-size:13px}
+.pdet .pdsec{border-top:1px solid var(--line);padding-top:8px}
+.pdet .pdsec h3{margin:0 0 4px;font-size:14px}.pdet .pdsec p{margin:0;font-size:13.5px;line-height:1.5}
+.pdet .kwn{display:block;margin-top:4px}

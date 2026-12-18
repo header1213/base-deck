@@ -100,16 +100,16 @@ function deckTab(){
     return sw+sub+`<section class="lued">
     <ol class="bord">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<li><span class="bno">${i+1}</span>${P?`<button class="bnm cb-${P.c}" data-act="lout" data-v="${i}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 ${P.n} 빼기"><b>${P.n}</b><small>${lp[i]}</small></button>`:`<span class="bnm emp" data-drag="ord" data-dv="${i}">비어 있음<small>${lp[i]}</small></span>`}</li>`}).join('')}</ol>
     <div class="fgrid">${['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].map(cell).join('')}</div></section>
-    <p class="muted lhint">선수 목록에서 누르면 타순 빈칸에 들어가고, 타순의 선수를 누르면 빠져요. 타순은 끌어다 놓으면 서로 바뀌어요. 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.${emp?` <b class="red">빈 타순이 ${emp}칸 있어 덱이 미완성이에요. 9명을 모두 채워야 경기를 할 수 있어요.</b>`:' <span class="okline">타순 완성</span>'}</p>
+    <p class="muted lhint">선수 카드를 누르면 특성·필살기를 보고 타순에 넣거나 뺄 수 있어요. 타순의 선수를 누르면 빠져요. 타순은 끌어다 놓으면 서로 바뀌어요. 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.${emp?` <b class="red">빈 타순이 ${emp}칸 있어 덱이 미완성이에요. 9명을 모두 채워야 경기를 할 수 있어요.</b>`:' <span class="okline">타순 완성</span>'}</p>
     ${SET.lmsg?`<p class="toast">${SET.lmsg}</p>`:''}
     ${(()=>{const o=(v,cur,l)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
       return`<div class="fbar"><label>역할군 <select data-chg="pcls">${o('all',pc,'전체')}${Object.entries(CLS).map(([c,C])=>o(c,pc,C.n)).join('')}</select></label>
       <label>타석 <select data-chg="pbat">${o('all',pb,'전체')}${o('좌',pb,'좌타')}${o('우',pb,'우타')}</select></label>
       <label>정렬 <select data-chg="psrt">${o('no',ps,'기본')}${o('name',ps,'이름')}${o('cls',ps,'역할군')}${o('use',ps,'타순 먼저')}</select></label></div>`})()}
     ${pks.length?'':'<p class="muted">조건에 맞는 선수가 없어요.</p>'}
-    <div class="ppool">${pks.map(k=>[k,PLAYERS[k]]).map(([k,P])=>`<button class="pcard cb-${P.c}${used.has(k)?' used':''}" data-act="ladd" data-v="${k}"><span class="pp"><b>${P.n} ${clsTag(k)}</b><small>${P.bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 ${lp[lu.indexOf(k)]} (누르면 빠짐)`:''}</small></span><span class="tr">${P.tr?`<b>${P.tr}</b> ${kwFmt(P.td)}${kwNote(P.td+' '+P.sd)}`:'<span class="muted">개별 특성 준비 중</span>'}</span><span class="spn"><b>필살기 · ${P.sp}</b> ${kwFmt(P.sd)}</span></button>`).join('')}</div>
+    <div class="ppool cards">${pks.map(k=>`<button class="bcw${used.has(k)?' used':''}" data-act="pdet" data-v="${k}" aria-label="${PLAYERS[k].n} ${CLS[PLAYERS[k].c].n} ${PLAYERS[k].bat}타${used.has(k)?` · 타순 ${lu.indexOf(k)+1}번`:''} · 상세 보기">${batCard(k,{badge:used.has(k)?`${lu.indexOf(k)+1}번`:''})}</button>`).join('')}</div>
     <div class="clsbox">${Object.entries(CLS).map(([c,C])=>`<p class="cb-${c}"><span class="cls cls-${c}">${C.n}</span> 타격: ${kwFmt(C.bat)} 수비: ${C.def}${kwNote(C.bat)}</p>`).join('')}</div>
-    <p class="muted">카드 테두리 색이 역할군이에요. 개별 특성은 타석에 있는 동안 늘 적용돼요(리드오프는 주자일 때도). 필살기는 공격 중 기세가 가득 차면 타석의 타자(주자 플래시 포함)가 쓸 수 있어요.</p>`;
+    <p class="muted">카드 아래 띠가 역할군, 위 가운데 그림이 좌/우타(채워진 쪽 타석에 섬)예요. 개별 특성은 타석에 있는 동안 늘 적용되고(주자일 때 적용되는 특성도 있음), 필살기는 공격 중 기세가 차면 쓸 수 있어요.</p>`;
   }
   const n=deckN(B.deck),cst=deckC(B.deck),flt=SET.flt||'all',srt=SET.srt||'cost';
   const inDeck=Object.keys(B.deck).sort((a,b)=>CARDS[a].c-CARDS[b].c||a.localeCompare(b));
@@ -167,6 +167,13 @@ function modalHtml(){
     <div class="btns"><button data-act="leave">나가기</button></div></div></div>`}
   if(SET.modal==='deck'){const kd=SET.mk==='b'?'b':'p',cur=kd==='p'?decks().pcur:decks().bcur,ok=kd==='p'?pOk:bOk,sm=d=>kd==='p'?(d.pit.map(k=>PITCHES[k].n).join(' · ')||'구종 없음'):(Object.keys(d.deck).map(k=>CARDS[k].n).join(' · ')||'카드 없음');
     return`<div class="hmodal" data-act="close"><div class="hbox"><h2>${kd==='p'?'투수':'타자'} 덱 선택</h2><div class="dpick">${decks()[kd].map((d,i)=>`<button class="${cur===i?'on':''}" data-act="pickdeck" data-v="${i}"><span class="no">${i+1}</span><span class="nm"><b>${esc(d.name)}</b><small>${esc(sm(d))}</small></span>${ok(d)?'':'<em>미완성</em>'}</button>`).join('')}</div><div class="btns"><button data-act="editdeck">덱 편집</button><button class="pri" data-act="close">확인</button></div></div></div>`}
+  if(SET.modal==='pdet'&&PLAYERS[SET.pk]){const k=SET.pk,P=PLAYERS[k],C=CLS[P.c],lu=lineupOf(myBt()),i=lu.indexOf(k),full=!lu.includes(null)&&lu.every(Boolean);
+    return`<div class="hmodal" data-act="close"><div class="hbox pdet" role="dialog" aria-label="${P.n} 상세 보기">
+      <div class="pdtop"><div class="bcw">${batCard(k)}</div><div class="pdhd"><h2>${P.n}</h2><p>${clsTag(k)} ${P.bat}타${pX(k)==='twin'?' (스위치 히터)':''}</p>${i>=0?`<p>타순 ${i+1}번 · ${posOf(myBt())[i]}</p>`:''}</div></div>
+      <div class="pdsec"><h3>역할군 [${C.n}]</h3><p>타격: ${kwFmt(C.bat)}<br>수비: ${C.def}</p></div>
+      <div class="pdsec"><h3>특성 [${P.tr}]</h3><p>${kwFmt(P.td)}</p></div>
+      <div class="pdsec"><h3>필살기 [${P.sp}]</h3><p>${kwFmt(P.sd)}</p>${kwNote(C.bat+' '+P.td+' '+P.sd)}</div>
+      <div class="btns"><button data-act="close">닫기</button><button class="pri" data-act="ladd" data-v="${k}"${i<0&&full?' disabled title="타순이 가득 찼어요"':''}>${i>=0?'타순에서 빼기':i<0&&full?'타순이 가득 참':'타순에 넣기'}</button></div></div></div>`}
   if(SET.modal==='mis')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>미션</h2>
     <ul class="mislist">${[['AI 대전 1승','0 / 1'],['안타 5개','0 / 5'],['삼진 3개 잡기','0 / 3']].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>
     <p class="muted">미션 진행과 보상은 준비 중이에요.</p><div class="btns"><button data-act="close">닫기</button></div></div></div>`;
@@ -213,7 +220,8 @@ function setupAct(a,v,ev,el){
       skinSave()}}
   else if(a==='bv'){SET.bv=v;SET.gsel=null;SET.lmsg=''}
   else if(a==='lout'){const lu=[...lineupOf(T)];lu[+v]=null;T.lineup=lu;saveMy();SET.lmsg=''}
-  else if(a==='ladd'){const lu=[...lineupOf(T)],j=lu.indexOf(v);SET.lmsg='';
+  else if(a==='pdet'){SET.modal='pdet';SET.pk=v}
+  else if(a==='ladd'){const lu=[...lineupOf(T)],j=lu.indexOf(v);SET.lmsg='';if(SET.modal==='pdet')SET.modal=null;
     if(j>=0)lu[j]=null;else{const i=lu.findIndex(k=>!k);if(i<0)SET.lmsg='타순이 가득 찼어요. 타순에서 선수를 먼저 빼 주세요.';else lu[i]=v}
     T.lineup=lu;saveMy()}
   else if(a==='gsel'){if(!SET.gsel||SET.gsel===v)SET.gsel=SET.gsel===v?null:v;else{luSwap('pos',SET.gsel,v);SET.gsel=null}}
