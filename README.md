@@ -36,7 +36,7 @@ js/                 순서대로 불러오는 일반 스크립트(전역 스코�
   main.js           render() 진입점, 전역 이벤트·제스처, 초기화
 audio/              효과음·배경음 mp3(CC0). 카드 섞기는 원본 앞 1초만. bgm.mp3 = 배경 음악 + 관중 함성(음악보다 약 9dB 낮게)을 섞어 이음매 없이 반복되게 만든 것
 fonts/              이사만루(GongGothic), G마켓 산스 woff
-assets/             로고(logo.png)·로딩 화면용 작은 로고(logo-sm.webp)·앱 아이콘(icon-1024.png), 원본(logo-src.html), 다시 뽑기(render.py)
+assets/             로고(logo.png)·로딩 화면용 작은 로고(logo-sm.webp)·카드 뒷면용 로고 조각(logo-icon.webp·logo-text.webp, logo.png에서 잘라 냄)·앱 아이콘(icon-1024.png), 원본(logo-src.html), 다시 뽑기(render.py)
 docs/
   batter-ideas.md   타자(역할군·특성·필살기) 아이디어 모음 — 기획 메모
 tools/

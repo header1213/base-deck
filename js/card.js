@@ -26,5 +26,6 @@ function batCard(k,o={}){
     <span class="bc-race"><svg viewBox="-10 -10 20 20" aria-hidden="true">${roleIcon(P.c,0,0,8.5)}</svg><i>${C.n}</i></span>
     ${o.badge?`<span class="bc-badge">${o.badge}</span>`:''}</div>`;
 }
-// 카드 뒷면: 카드와 같은 틀, 남색 마름모 무늬 + 안쪽 테두리, 가운데 로고(수비 배치의 투수 자리, 나중에 카드팩 연출 등)
-const cardBack=()=>`<div class="bcard bback"><span class="bb-in"><img src="assets/logo-sm.webp" alt="" draggable="false"></span></div>`;
+// 카드 뒷면: 카드와 같은 틀, 남색 마름모 무늬 + 안쪽 테두리, 가운데 로고 아이콘(크게)과 글자를 위아래로(수비 배치의 투수 자리, 나중에 카드팩 연출 등)
+// 로고 조각: assets/logo-icon.webp, logo-text.webp (assets/logo.png에서 아이콘·글자 부분만 잘라 냄)
+const cardBack=()=>`<div class="bcard bback"><span class="bb-in"><img class="bb-ic" src="assets/logo-icon.webp" alt="" draggable="false"><img class="bb-tx" src="assets/logo-text.webp" alt="" draggable="false"></span></div>`;
