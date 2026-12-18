@@ -107,7 +107,7 @@ function deckTab(){
       <label>타석 <select data-chg="pbat">${o('all',pb,'전체')}${o('좌',pb,'좌타')}${o('우',pb,'우타')}</select></label>
       <label>정렬 <select data-chg="psrt">${o('no',ps,'기본')}${o('name',ps,'이름')}${o('cls',ps,'역할군')}${o('use',ps,'타순 먼저')}</select></label></div>`})()}
     ${pks.length?'':'<p class="muted">조건에 맞는 선수가 없어요.</p>'}
-    <div class="ppool cards">${pks.map(k=>`<button class="bcw${used.has(k)?' used':''}" data-act="pdet" data-v="${k}" aria-label="${PLAYERS[k].n} ${CLS[PLAYERS[k].c].n} ${PLAYERS[k].bat}타${used.has(k)?` · 타순 ${lu.indexOf(k)+1}번`:''} · 상세 보기">${batCard(k)}${used.has(k)?`<span class="usedtag">타순 ${lu.indexOf(k)+1}번</span>`:''}</button>`).join('')}</div>
+    <div class="ppool cards">${pks.map(k=>`<button class="bcw${used.has(k)?' used':''}" data-act="pdet" data-v="${k}" aria-label="${PLAYERS[k].n} ${CLS[PLAYERS[k].c].n} ${PLAYERS[k].bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 타자`:''} · 상세 보기">${batCard(k)}${used.has(k)?`<span class="usedtag">${lu.indexOf(k)+1}번 타자</span>`:''}</button>`).join('')}</div>
     <div class="clsbox">${Object.entries(CLS).map(([c,C])=>`<p class="cb-${c}"><span class="cls cls-${c}">${C.n}</span> 타격: ${kwFmt(C.bat)} 수비: ${C.def}${kwNote(C.bat)}</p>`).join('')}</div>
     <p class="muted">카드 아래 띠가 역할군, 위 가운데 그림이 좌/우타(채워진 쪽 타석에 섬)예요. 개별 특성은 타석에 있는 동안 늘 적용되고(주자일 때 적용되는 특성도 있음), 필살기는 공격 중 기세가 차면 쓸 수 있어요.</p>`;
   }
@@ -169,7 +169,7 @@ function modalHtml(){
     return`<div class="hmodal" data-act="close"><div class="hbox"><h2>${kd==='p'?'투수':'타자'} 덱 선택</h2><div class="dpick">${decks()[kd].map((d,i)=>`<button class="${cur===i?'on':''}" data-act="pickdeck" data-v="${i}"><span class="no">${i+1}</span><span class="nm"><b>${esc(d.name)}</b><small>${esc(sm(d))}</small></span>${ok(d)?'':'<em>미완성</em>'}</button>`).join('')}</div><div class="btns"><button data-act="editdeck">덱 편집</button><button class="pri" data-act="close">확인</button></div></div></div>`}
   if(SET.modal==='pdet'&&PLAYERS[SET.pk]){const k=SET.pk,P=PLAYERS[k],C=CLS[P.c],lu=lineupOf(myBt()),i=lu.indexOf(k),full=!lu.includes(null)&&lu.every(Boolean);
     return`<div class="hmodal" data-act="close"><div class="hbox pdet" role="dialog" aria-label="${P.n} 상세 보기">
-      <div class="pdtop"><div class="bcw">${batCard(k)}</div><div class="pdhd"><h2>${P.n}</h2><p>${clsTag(k)} ${P.bat}타${pX(k)==='twin'?' (스위치 히터)':''}</p>${i>=0?`<p>타순 ${i+1}번 · ${posOf(myBt())[i]}</p>`:''}</div></div>
+      <div class="pdtop"><div class="bcw">${batCard(k)}</div><div class="pdhd"><h2>${P.n}</h2><p>${clsTag(k)} ${P.bat}타${pX(k)==='twin'?' (스위치 히터)':''}</p>${i>=0?`<p>${i+1}번 타자 · ${posOf(myBt())[i]}</p>`:''}</div></div>
       <div class="pdsec"><h3>역할군 [${C.n}]</h3><p>타격: ${kwFmt(C.bat)}<br>수비: ${C.def}</p></div>
       <div class="pdsec"><h3>특성 [${P.tr}]</h3><p>${kwFmt(P.td)}</p></div>
       <div class="pdsec"><h3>필살기 [${P.sp}]</h3><p>${kwFmt(P.sd)}</p>${kwNote(C.bat+' '+P.td+' '+P.sd)}</div>
