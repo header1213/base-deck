@@ -19,7 +19,10 @@
 /* 덱 편집 '선수 카드' 목록: 한 줄 3장(넓은 화면은 4장) */
 .ppool.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;padding:8px 6px 12px}
 @media(min-width:600px){.ppool.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.ppool.cards .bcw.used .bcard{filter:saturate(.75) brightness(.92)}
+/* 타순에 든 선수: 카드는 흐리게, '타순 N번' 표시는 또렷하게(카드 밖 형제 요소라 흐려지지 않음) */
+.ppool.cards .bcw{position:relative}
+.ppool.cards .bcw.used .bcard{opacity:.4;filter:grayscale(.7)}
+.usedtag{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);padding:5px 10px;border-radius:999px;background:#0a3a8c;color:#fff;font:700 13px/1.1 var(--fh);white-space:nowrap;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(10,30,70,.35);pointer-events:none}
 .ppool.cards .bcw:focus-visible{outline:3px solid var(--acc);outline-offset:8px;border-radius:.6em}
 /* 선수 상세 보기 */
 .pdet{display:flex;flex-direction:column;gap:12px}

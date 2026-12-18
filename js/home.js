@@ -107,7 +107,7 @@ function deckTab(){
       <label>타석 <select data-chg="pbat">${o('all',pb,'전체')}${o('좌',pb,'좌타')}${o('우',pb,'우타')}</select></label>
       <label>정렬 <select data-chg="psrt">${o('no',ps,'기본')}${o('name',ps,'이름')}${o('cls',ps,'역할군')}${o('use',ps,'타순 먼저')}</select></label></div>`})()}
     ${pks.length?'':'<p class="muted">조건에 맞는 선수가 없어요.</p>'}
-    <div class="ppool cards">${pks.map(k=>`<button class="bcw${used.has(k)?' used':''}" data-act="pdet" data-v="${k}" aria-label="${PLAYERS[k].n} ${CLS[PLAYERS[k].c].n} ${PLAYERS[k].bat}타${used.has(k)?` · 타순 ${lu.indexOf(k)+1}번`:''} · 상세 보기">${batCard(k,{badge:used.has(k)?`${lu.indexOf(k)+1}번`:''})}</button>`).join('')}</div>
+    <div class="ppool cards">${pks.map(k=>`<button class="bcw${used.has(k)?' used':''}" data-act="pdet" data-v="${k}" aria-label="${PLAYERS[k].n} ${CLS[PLAYERS[k].c].n} ${PLAYERS[k].bat}타${used.has(k)?` · 타순 ${lu.indexOf(k)+1}번`:''} · 상세 보기">${batCard(k)}${used.has(k)?`<span class="usedtag">타순 ${lu.indexOf(k)+1}번</span>`:''}</button>`).join('')}</div>
     <div class="clsbox">${Object.entries(CLS).map(([c,C])=>`<p class="cb-${c}"><span class="cls cls-${c}">${C.n}</span> 타격: ${kwFmt(C.bat)} 수비: ${C.def}${kwNote(C.bat)}</p>`).join('')}</div>
     <p class="muted">카드 아래 띠가 역할군, 위 가운데 그림이 좌/우타(채워진 쪽 타석에 섬)예요. 개별 특성은 타석에 있는 동안 늘 적용되고(주자일 때 적용되는 특성도 있음), 필살기는 공격 중 기세가 차면 쓸 수 있어요.</p>`;
   }
