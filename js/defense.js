@@ -88,7 +88,9 @@ function ballTo(src,b,excl){
 function runPlay(fd,caught){
   const occ=b=>G.bases[b-1],rs=[];
   // 주자는 기본 리드 1칸(견제구를 던진 공에는 리드 없음). 잡힌 뜬공은 태그업이라 리드 없음
-  for(let i=3;i>=1;i--)if(occ(i)){const k=occ(i);rs.push({cur:i,k,run:runOf(k,0,i,!caught),st:caught?fd.t:RUN_LEAD,tag:caught?1:0,lead:caught?0:leadOf(k)})}
+  // 도루로 스타트를 끊은 주자(도루 버튼 ON): 투구와 함께 뛰었으므로 타구 순간에는 이미 출발해 있음 → 출발 시각 RUN_LEAD − 투구 딜레이(STEAL_D)
+  const sg=!caught&&GG()&&typeof stealers==='function'&&G.pend?stealers():[],jump=sg.length?STEAL_D[PITCHES[G.pend.pk].t]:0;
+  for(let i=3;i>=1;i--)if(occ(i)){const k=occ(i),go=sg.includes(k);rs.push({cur:i,k,run:runOf(k,0,i,!caught),st:caught?fd.t:RUN_LEAD-(go?jump:0),go,tag:caught?1:0,lead:caught?0:leadOf(k)})}
   if(!caught){const k=batKey();rs.push({cur:0,k,run:runOf(k,1,0,1),st:BAT_DELAY,bat:1})} // 타자 주자도 공보다 먼저 닿을 수 있으면 홈까지(그라운드 홈런)
   const src={pos:fd.pos,t:caught?fd.t+(fd.tag!=null?fd.tag:TAG_HOLD):fd.tt,who:fd.who},ARR=(x,b)=>x.st+BG*x.run*(b-x.cur)-(x.lead||0)*x.run;
   const first=b=>ballTo(src,b,[fd.who]);
@@ -137,7 +139,7 @@ function runPlay(fd,caught){
   if(!caught&&G.bsa&&G.bsa.flash){const f=rs.find(x=>!x.bat&&!x.out&&pX(x.k)==='flash');if(f){flash=f.k;const Tb=first(1).at;// 낙구한 공이 1루에 닿을 수 있는 가장 이른 시각보다 먼저 홈에 들어오는 속도
     for(const x of rs)if(!x.bat&&x.cur>=f.cur&&!x.out&&x.fin<4){x.fin=4;x.dash=1;x.run=Math.max(.02,Math.min(x.run*DASH_K,(Tb-.15-x.st)/(BG*(4-x.cur)-(x.lead||0))))}}}
   for(const x of rs)x.arr=ARR(x,x.fin);
-  return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1],safeBat,link:link&&link.k,comet:comet&&comet.k};
+  return{flash,rs,outs,closes,throws,caught,bat:caught?null:rs[rs.length-1],safeBat,link:link&&link.k,comet:comet&&comet.k,jump:rs.some(x=>x.go)};
 }
 
 // [도루]: 투구와 함께 다음 베이스로 뜀(3루 주자는 홈스틸 — 도루 버튼으로는 안 뜀, 특성·필살기용). 인플레이·파울·볼넷이 아닌 공에서만 판정

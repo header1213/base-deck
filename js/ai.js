@@ -253,6 +253,7 @@ function applyCall(call,R){
           else if(x.fin===4)ev.push(`${who} t${x.arr} 홈인${x.dash?' (필살기 [번개처럼])':''}`);
           else{nb[x.fin-1]=x.k||1;if(x.fin>x.cur)ev.push(`${who} ${BN[x.fin]} 세이프 (t${x.arr})`)}
         }
+        if(pl.jump)ev.push('[도루] 투구와 함께 스타트를 끊은 주자가 먼저 출발');
         if(pl.safeBat)ev.push('필살기 [내야 안타] 땅볼 → 타자 1루 세이프');
         if(pl.link)ev.push('필살기 [이어 치기] 1루 주자가 3루까지');
         if(pl.comet)ev.push('필살기 [끝까지 달려] 코멧이 홈까지 달림');

@@ -93,7 +93,7 @@ function renderMis(){
 function renderBat(){
   const el=$('battag'),P=G&&!G.over&&!(G.phase==='result'&&G.res&&G.res.def)&&PLAYERS[batKey()];
   if(!P){el.hidden=true;return}el.hidden=false;el.classList.toggle('open',!!UI.btx);
-  const C=CLS[P.c];el.innerHTML=`<b>${P.n}</b> ${clsTag(batKey())}${P.tr?` · 특성 ${trLine(P)}`:''}${UI.btx&&C?`<br><b>[${C.n}]</b> 타격: ${kwFmt(C.bat)} 수비: ${C.def}${kwNote((P.td||'')+' '+C.bat+' '+P.sd)}`:''}<br>필살기 <b>[${P.sp}]</b> ${UI.btx?kwFmt(P.sd):'<span class="more">설명 ▾</span>'}`;
+  const C=CLS[P.c];el.innerHTML=`<b class="btnm">${P.n}</b> ${clsTag(batKey())}${P.tr?` · 특성 ${trLine(P)}`:''}${UI.btx&&C?`<br><b>[${C.n}]</b> 타격: ${kwFmt(C.bat)} 수비: ${C.def}${kwNote((P.td||'')+' '+C.bat+' '+P.sd)}`:''}<br>필살기 <b>[${P.sp}]</b> ${UI.btx?kwFmt(P.sd):'<span class="more">설명 ▾</span>'}`;
 }
 // 이번 타석에 켜진 타자 필살기 이름
 const bspOn=()=>{const A=G.bsa||{},L=[];for(const x of BSP_ON)if(A[x]&&!(x==='clark'&&A.clarkUsed)){const k=RUN_SP[x]?G.bases.find(b=>pX(b)===x):batKey(),P=PLAYERS[k];if(P)L.push(P.sp+(x==='dom'?` ${A.domN||0}/${DOM_WIN}`:''))}return L.length?`<b class="gold">${L.join(' · ')}</b>`:''};

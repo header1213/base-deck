@@ -75,3 +75,5 @@
 .lucard{width:56px;margin:2px}.lucard .bcard{box-shadow:0 0 0 1.5px #1d2a44,0 0 0 3px #c9ced8,0 0 0 4px #1d2a44}
 .lucard.emp{display:block;aspect-ratio:5/7;border-radius:6px;border:2px dashed #b9c4d6}
 .lulist .lutop{margin:0 0 2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}.lulist .lutop b{font-size:14px}.lulist .lutop .no{min-width:16px}
+/* 경기 중 타자 설명(battag)의 이름: 카드 이름과 같은 글꼴(이사만루 Bold 기울임) */
+.battag .btnm{display:inline-block;font-family:var(--fd);font-weight:700;font-size:1.22em;line-height:1;transform:skewX(-12deg);margin-right:.15em}

@@ -152,7 +152,6 @@ function setTab(){
   ${SET.rules?`<div class="rulesbox rules">${$('rulesSrc').innerHTML}</div>`:''}
   <button data-act="auto"><span>결과 자동 넘기기</span><i>${autoOn()?'켜짐':'꺼짐'}</i></button>
   <button data-act="sfx"><span>효과음</span><i>${SND.on.sfx?'켜짐':'꺼짐'}</i></button>
-  <button data-act="bgm"><span>배경음 (경기 중)</span><i>${SND.on.bgm?'켜짐':'꺼짐'}</i></button>
   <button data-act="lefty"><span>왼손잡이 모드</span><i>${PREF.lefty?'켜짐 (버튼 왼쪽)':'꺼짐'}</i></button>
   <button data-act="stlkeep"><span>도루 유지하기</span><i>${PREF.stealKeep?'켜짐 (타석이 바뀌어도 도루 ON)':'꺼짐'}</i></button>
   <button data-act="theme"><span>화면 테마</span><i>${THEME()==='dark'?'다크 (이전 색감)':'라이트'}</i></button>

@@ -1,11 +1,12 @@
 // 소리: 웹 오디오 하나로 효과음과 배경음을 냄
-// - 파일 효과음(audio/): 버튼 클릭·카드 섞기·카드 한 장·타격음·득점(보통 / 홈런·번개처럼). 배경음은 음악에 함성을 작게 섞은 한 곡을 반복
+// - 파일 효과음(audio/): 버튼 클릭·카드 섞기·카드 한 장·타격음·득점(보통 / 홈런·번개처럼)
+// - 배경음: 지금은 없음(구장 소음이 섞인 곡을 뺌). 다시 넣으려면 SND_FILES에 bgm 파일을 추가하고 설정 화면의 배경음 줄을 되살리면 sndBgm이 그대로 재생함
 // - 합성 효과음: 홈 탭 전환·플레이 볼·필살기(파일 없이 그 자리에서 만들어 냄)
 // - 브라우저는 사용자가 화면을 처음 누르기 전에는 소리를 못 내므로, 첫 터치 때 오디오를 깨우고 파일을 불러옴
 // - 설정의 효과음/배경음 켜기·끄기는 localStorage('sbb-snd')에 저장
 const SND={ctx:null,out:null,sfx:null,bgm:null,buf:{},want:false,src:null,
   on:(()=>{try{const s=JSON.parse(localStorage.getItem('sbb-snd'));if(s)return{sfx:s.sfx!==false,bgm:s.bgm!==false}}catch(e){}return{sfx:true,bgm:true}})()};
-const SND_FILES={click:'audio/click.mp3',score:'audio/score.mp3',scoreBig:'audio/score-big.mp3',shuffle:'audio/card-shuffle.mp3',slide:'audio/card-slide.mp3',bat:'audio/bat-hit.mp3',bgm:'audio/bgm.mp3'};
+const SND_FILES={click:'audio/click.mp3',score:'audio/score.mp3',scoreBig:'audio/score-big.mp3',shuffle:'audio/card-shuffle.mp3',slide:'audio/card-slide.mp3',bat:'audio/bat-hit.mp3'};
 const SND_VOL={sfx:.9,bgm:.75},BGM_IN=1.2,BGM_OUT=1.5;
 function sndSave(){try{localStorage.setItem('sbb-snd',JSON.stringify(SND.on))}catch(e){}}
 function sndUnlock(){
