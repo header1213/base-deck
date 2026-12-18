@@ -98,7 +98,7 @@ function deckTab(){
     const stack=`<div class="lcol"><div class="lstack">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<div class="lsi" style="--i:${i};z-index:${i+1}"><span class="lsn">${i+1}</span>${P?`<button class="bcw" data-act="pdet" data-v="${k}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 타자 ${P.n} · 상세 보기">${batCard(k)}</button>`:`<div class="lsemp" data-drag="ord" data-dv="${i}"><span>비어 있음</span></div>`}</div>`}).join('')}
       <div class="lpouch" aria-hidden="true"><b>타순</b><span class="${emp?'red':''}">${emp?`빈칸 ${emp}`:'9명 완성'}</span><small>${esc(B.name)}</small></div></div></div>`;
     // 오른쪽 수비 위치: 작은 카드. 가운데는 투수 자리, 지명타자는 아래 줄. 두 칸을 차례로 누르거나 끌어다 놓으면 바뀜
-    const cell=p=>{if(!p)return'<div class="lfmound" aria-hidden="true"><span>투수</span></div>';const i=lp.indexOf(p),k=lu[i],P=k&&PLAYERS[k];
+    const cell=p=>{if(!p)return'<div class="lfc lfp bcw" aria-hidden="true">'+cardBack()+'<span class="lfpos">투수</span></div>';const i=lp.indexOf(p),k=lu[i],P=k&&PLAYERS[k];
       return`<button class="lfc bcw${p==='DH'?' dh':''}${gs===p?' on':''}" data-act="gsel" data-v="${p}" data-drag="pos" data-dv="${p}" aria-label="${POSN[p]} ${P?P.n:'비어 있음'}">${P?batCard(k):'<div class="lfemp"></div>'}<span class="lfpos">${p}</span></button>`};
     return sw+sub+`<section class="lued2">${stack}
     <div class="lfield">${['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].map(cell).join('')}</div></section>
