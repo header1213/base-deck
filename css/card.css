@@ -1,21 +1,23 @@
 /* 선수 카드(js/card.js). .bcw가 감싸는 칸(컨테이너): 카드 안의 모든 치수는 em, 1em = 카드 폭의 1/8 */
 .bcw{container-type:inline-size;display:block;width:100%;min-width:0;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;color:inherit;font:inherit;text-align:center;cursor:pointer}
+/* 배치: 위 이름 띠 · 가운데 일러스트 · 아래 한 줄(왼쪽 좌/우타 문양, 오른쪽 역할군). 바깥 틀과 안쪽 요소 사이 여백은 모두 .3em */
 .bcard{position:relative;width:100%;aspect-ratio:5/7;font-size:12.5cqw;border-radius:.55em;
   background:linear-gradient(160deg,#fbf8f1,#ece6d8);box-shadow:0 0 0 2px #1d2a44,0 0 0 4px #c9ced8,0 0 0 5.5px #1d2a44,0 6px 12px rgba(20,33,58,.28)}
-.bc-art{position:absolute;left:.22em;right:.22em;top:.22em;bottom:3.3em;border-radius:.38em .38em .15em .15em;overflow:hidden;box-shadow:0 0 0 1.5px #1d2a44}
+.bc-art{position:absolute;left:.3em;right:.3em;top:2.12em;bottom:1.92em;border-radius:.22em;overflow:hidden;box-shadow:0 0 0 1.5px #1d2a44}
 .bc-art svg{display:block;width:100%;height:100%}
-/* 좌/우타: 위 가운데 탭 */
-.bc-side{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:.06em .4em .12em;border-radius:0 0 .5em .5em;background:#fbf8f1;box-shadow:0 0 0 1.5px #1d2a44;line-height:0}
-.bc-side svg{display:block;width:4.1em;height:1.7em}
 /* 이름: 비스듬한 흰 띠 + 남색 그림자(빈티지), 이사만루 Bold 기울임. 글자는 이사만루의 글자 위치에 맞춰 세로 가운데(+.053em) */
-.bc-nm{position:absolute;left:.5em;right:.5em;bottom:1.4em;height:1.7em;display:flex;align-items:center;justify-content:center;background:#fffdf7;border:1.5px solid #1d2a44;border-radius:.12em;transform:skewX(-9deg);box-shadow:.14em .14em 0 #1d2a44}
-.bc-nm b{display:block;color:#111a2c;font-family:var(--fd);font-weight:700;font-size:1.32em;letter-spacing:.01em;line-height:1;white-space:nowrap;transform:skewX(-3deg) translateY(.053em)}
-/* 역할군: 아래 가운데, 역할군 원색 */
-.bc-race{position:absolute;left:50%;bottom:.2em;transform:translateX(-50%);display:flex;align-items:center;gap:.2em;height:1.55em;box-sizing:border-box;line-height:1;padding:0 .55em 0 .4em;border-radius:.35em;
-  background:var(--rc);color:#fff;font-size:.7em;font-weight:800;white-space:nowrap;box-shadow:0 0 0 1.5px #fbf8f1,0 0 0 3px #1d2a44}
-.bc-race svg{flex:none;width:1.05em;height:1.05em;display:block}
-/* 타순에 든 선수: 왼쪽 위 번호 */
-.bc-badge{position:absolute;left:.4em;top:.4em;padding:.12em .4em;border-radius:.3em;background:#fbf8f1;color:#1d2a44;font-size:.62em;font-weight:800;line-height:1.2;box-shadow:0 0 0 1.5px #1d2a44}
+.bc-nm{position:absolute;left:.42em;right:.52em;top:.3em;height:1.56em;display:flex;align-items:center;justify-content:center;background:#fffdf7;border:1.5px solid #1d2a44;border-radius:.12em;transform:skewX(-9deg);box-shadow:.13em .13em 0 #1d2a44}
+.bc-nm b{display:block;color:#111a2c;font-family:var(--fd);font-weight:700;font-size:1.26em;letter-spacing:.01em;line-height:1;white-space:nowrap;transform:skewX(-3deg) translateY(.053em)}
+/* 아래 줄: 두 표시의 세로 가운데를 맞춤(아래에서 .96em) */
+.bc-side{position:absolute;left:.3em;bottom:.3em;height:1.32em;box-sizing:border-box;display:flex;align-items:center;padding:0 .26em;border-radius:.3em;background:#fbf8f1;box-shadow:0 0 0 1.5px #1d2a44;line-height:0}
+.bc-side svg{display:block;width:2.7em;height:1.12em}
+/* 역할군: 역할군 원색, 좌/우타 문양보다 조금 낮게 */
+.bc-race{position:absolute;right:.3em;bottom:.38em;display:flex;align-items:center;gap:.2em;height:1.16em;box-sizing:border-box;line-height:1;padding:0 .4em 0 .3em;border-radius:.3em;
+  background:var(--rc);color:#fff;font-size:1em;font-weight:800;white-space:nowrap;box-shadow:0 0 0 1.5px #1d2a44}
+.bc-race i{font-style:normal;font-size:.62em}
+.bc-race svg{flex:none;width:.66em;height:.66em;display:block}
+/* 왼쪽 위 작은 표시(지금은 안 씀) */
+.bc-badge{position:absolute;left:.4em;top:2.3em;padding:.12em .4em;border-radius:.3em;background:#fbf8f1;color:#1d2a44;font-size:.62em;font-weight:800;line-height:1.2;box-shadow:0 0 0 1.5px #1d2a44}
 /* 덱 편집 '선수 카드' 목록: 한 줄 3장(넓은 화면은 4장) */
 .ppool.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;padding:8px 6px 12px}
 @media(min-width:600px){.ppool.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -32,3 +34,30 @@
 .pdet .pdsec{border-top:1px solid var(--line);padding-top:8px}
 .pdet .pdsec h3{margin:0 0 4px;font-size:14px}.pdet .pdsec p{margin:0;font-size:13.5px;line-height:1.5}
 .pdet .kwn{display:block;margin-top:4px}
+/* ── 덱 편집 '선수 카드' 위쪽: 왼쪽 쌓은 타순 + 오른쪽 수비 위치 ── */
+.lued2{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:12px;align-items:stretch;margin-top:6px}
+.lued2 [data-drag]{touch-action:none;-webkit-user-select:none;user-select:none}
+/* 쌓은 타순: 카드 폭 = 칸 폭 − 번호 자리(30px). 한 장마다 이름 띠 높이(카드 폭 × .262)만큼 내려 쌓음 */
+.lcol{container-type:inline-size;position:relative;min-width:0}
+.lstack{--D:calc((100cqw - 30px) * .262);position:relative;height:100%;min-height:calc(var(--D) * 9 + 92px);clip-path:inset(-12px -12px 0 -12px)} /* 맨 아래 카드가 덱 상자 밑으로 삐져나오지 않게 아래만 자름 */
+.lsi{position:absolute;left:30px;right:0;top:calc(var(--D) * var(--i))}
+.lsi .bcard{box-shadow:0 0 0 1.5px #1d2a44,0 0 0 3px #c9ced8,0 0 0 4px #1d2a44,0 -2px 6px rgba(20,33,58,.22)}
+.lsn{position:absolute;left:-30px;top:calc(var(--D) * .1);width:24px;height:calc(var(--D) * .78);border-radius:7px;background:#0a3a8c;color:#fff;font:700 13px/1 var(--fh);display:flex;align-items:center;justify-content:center}
+.lsemp{aspect-ratio:5/7;box-sizing:border-box;border-radius:8px;border:2px dashed #b9c4d6;background:#f4f6fa;color:#8a95a8;font-size:12px;font-weight:700;text-align:center;padding-top:calc(var(--D) * .28)}
+/* 덱 상자: 맨 아래 카드를 가림(위 가운데 엄지 홈, 바느질 선) */
+.lpouch{position:absolute;left:24px;right:-6px;top:calc(var(--D) * 9.02);bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:14px 8px 10px;
+  border-radius:8px 8px 14px 14px;background:linear-gradient(#2b3f66,#16213a);color:#fff;box-shadow:0 -3px 8px rgba(13,22,38,.3),inset 0 2px 0 rgba(255,255,255,.14);
+  -webkit-mask:radial-gradient(circle 15px at 50% 0,transparent 14px,#000 15px);mask:radial-gradient(circle 15px at 50% 0,transparent 14px,#000 15px)}
+.lpouch::after{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(255,255,255,.28);border-radius:5px 5px 10px 10px;pointer-events:none}
+.lpouch b{font-family:var(--fd);font-weight:700;font-size:20px;transform:skewX(-10deg);letter-spacing:.04em}
+.lpouch span{font:700 12.5px var(--fh);color:#bfe7c9}.lpouch span.red{color:#ff9d93}
+.lpouch small{font-size:10.5px;opacity:.65;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 수비 위치: 작은 카드, 위치 표시는 이름 띠 바로 아래 */
+.lfield{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 7px;align-content:start;padding:2px 2px 0}
+.lfc{position:relative}.lfc.dh{grid-column:2}
+.lfc .bcard{box-shadow:0 0 0 1.5px #1d2a44,0 0 0 3px #c9ced8,0 0 0 4px #1d2a44}
+.lfc.on .bcard{box-shadow:0 0 0 1.5px #1d2a44,0 0 0 4px #f5c518,0 0 0 5.5px #1d2a44}
+.lfpos{position:absolute;left:50%;top:25.5cqw;transform:translateX(-50%);z-index:2;padding:0 5px;height:18px;border-radius:6px;background:#fff;color:#d6213a;font:700 11px/18px var(--fh);box-shadow:0 0 0 1.5px #1d2a44;pointer-events:none;white-space:nowrap}
+.lfemp,.lfmound{aspect-ratio:5/7;box-sizing:border-box;border-radius:8px;border:2px dashed #b9c4d6;background:#f4f6fa}
+.lfmound{display:flex;align-items:center;justify-content:center;color:#8a95a8;font-size:11px;background:repeating-linear-gradient(135deg,rgba(185,196,214,.25) 0 6px,transparent 6px 12px)}
+.ldiv{display:flex;align-items:center;gap:10px;margin:20px 2px 12px;color:var(--mut);font-weight:700;font-size:13px}.ldiv::before,.ldiv::after{content:"";flex:1;height:1px;background:var(--line)}

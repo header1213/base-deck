@@ -94,14 +94,17 @@ function deckTab(){
     const pks=Object.keys(PLAYERS).filter(k=>(pc==='all'||PLAYERS[k].c===pc)&&(pb==='all'||PLAYERS[k].bat===pb));
     pks.sort(ps==='name'?nm:ps==='cls'?(a,b)=>CO.indexOf(PLAYERS[a].c)-CO.indexOf(PLAYERS[b].c)||nm(a,b)
       :ps==='use'?(a,b)=>(used.has(a)?lu.indexOf(a):99)-(used.has(b)?lu.indexOf(b):99)||a.localeCompare(b):(a,b)=>a.localeCompare(b));
-    // 수비 위치 격자: 가운데는 투수 자리, 지명타자는 아래 줄
-    const cell=p=>{if(!p)return'<div class="fgc mound" aria-hidden="true"></div>';const i=lp.indexOf(p),k=lu[i],P=k&&PLAYERS[k];
-      return`<button class="fgc${P?' cb-'+P.c:''}${p==='DH'?' dh':''}${gs===p?' on':''}${P?'':' emp'}" data-act="gsel" data-v="${p}" data-drag="pos" data-dv="${p}" aria-label="${POSN[p]} ${P?P.n:'비어 있음'}"><span class="fp">${p}</span><b>${P?P.n:'비어 있음'}</b><small>${i+1}번</small></button>`};
-    return sw+sub+`<section class="lued">
-    <ol class="bord">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<li><span class="bno">${i+1}</span>${P?`<button class="bnm cb-${P.c}" data-act="lout" data-v="${i}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 ${P.n} 빼기"><b>${P.n}</b><small>${lp[i]}</small></button>`:`<span class="bnm emp" data-drag="ord" data-dv="${i}">비어 있음<small>${lp[i]}</small></span>`}</li>`}).join('')}</ol>
-    <div class="fgrid">${['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].map(cell).join('')}</div></section>
-    <p class="muted lhint">선수 카드를 누르면 특성·필살기를 보고 타순에 넣거나 뺄 수 있어요. 타순의 선수를 누르면 빠져요. 타순은 끌어다 놓으면 서로 바뀌어요. 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.${emp?` <b class="red">빈 타순이 ${emp}칸 있어 덱이 미완성이에요. 9명을 모두 채워야 경기를 할 수 있어요.</b>`:' <span class="okline">타순 완성</span>'}</p>
+    // 왼쪽 타순: 카드를 1번부터 겹쳐 쌓아 위쪽 이름 띠만 보이게(맨 아래는 덱 상자가 가림). 누르면 상세 보기, 끌어다 놓으면 타순끼리 바뀜
+    const stack=`<div class="lcol"><div class="lstack">${lu.map((k,i)=>{const P=k&&PLAYERS[k];return`<div class="lsi" style="--i:${i};z-index:${i+1}"><span class="lsn">${i+1}</span>${P?`<button class="bcw" data-act="pdet" data-v="${k}" data-drag="ord" data-dv="${i}" aria-label="${i+1}번 타자 ${P.n} · 상세 보기">${batCard(k)}</button>`:`<div class="lsemp" data-drag="ord" data-dv="${i}"><span>비어 있음</span></div>`}</div>`}).join('')}
+      <div class="lpouch" aria-hidden="true"><b>타순</b><span class="${emp?'red':''}">${emp?`빈칸 ${emp}`:'9명 완성'}</span><small>${esc(B.name)}</small></div></div></div>`;
+    // 오른쪽 수비 위치: 작은 카드. 가운데는 투수 자리, 지명타자는 아래 줄. 두 칸을 차례로 누르거나 끌어다 놓으면 바뀜
+    const cell=p=>{if(!p)return'<div class="lfmound" aria-hidden="true"><span>투수</span></div>';const i=lp.indexOf(p),k=lu[i],P=k&&PLAYERS[k];
+      return`<button class="lfc bcw${p==='DH'?' dh':''}${gs===p?' on':''}" data-act="gsel" data-v="${p}" data-drag="pos" data-dv="${p}" aria-label="${POSN[p]} ${P?P.n:'비어 있음'}">${P?batCard(k):'<div class="lfemp"></div>'}<span class="lfpos">${p}</span></button>`};
+    return sw+sub+`<section class="lued2">${stack}
+    <div class="lfield">${['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].map(cell).join('')}</div></section>
+    <p class="muted lhint">카드를 누르면 특성·필살기를 보고 타순에 넣거나 뺄 수 있어요. 타순 카드는 끌어다 놓아 순서를 바꾸고, 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.${emp?` <b class="red">빈 타순이 ${emp}칸 있어 덱이 미완성이에요. 9명을 모두 채워야 경기를 할 수 있어요.</b>`:''}</p>
     ${SET.lmsg?`<p class="toast">${SET.lmsg}</p>`:''}
+    <div class="ldiv"><span>선수 목록</span></div>
     ${(()=>{const o=(v,cur,l)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
       return`<div class="fbar"><label>역할군 <select data-chg="pcls">${o('all',pc,'전체')}${Object.entries(CLS).map(([c,C])=>o(c,pc,C.n)).join('')}</select></label>
       <label>타석 <select data-chg="pbat">${o('all',pb,'전체')}${o('좌',pb,'좌타')}${o('우',pb,'우타')}</select></label>
@@ -109,7 +112,7 @@ function deckTab(){
     ${pks.length?'':'<p class="muted">조건에 맞는 선수가 없어요.</p>'}
     <div class="ppool cards">${pks.map(k=>`<button class="bcw${used.has(k)?' used':''}" data-act="pdet" data-v="${k}" aria-label="${PLAYERS[k].n} ${CLS[PLAYERS[k].c].n} ${PLAYERS[k].bat}타${used.has(k)?` · ${lu.indexOf(k)+1}번 타자`:''} · 상세 보기">${batCard(k)}${used.has(k)?`<span class="usedtag">${lu.indexOf(k)+1}번 타자</span>`:''}</button>`).join('')}</div>
     <div class="clsbox">${Object.entries(CLS).map(([c,C])=>`<p class="cb-${c}"><span class="cls cls-${c}">${C.n}</span> 타격: ${kwFmt(C.bat)} 수비: ${C.def}${kwNote(C.bat)}</p>`).join('')}</div>
-    <p class="muted">카드 아래 띠가 역할군, 위 가운데 그림이 좌/우타(채워진 쪽 타석에 섬)예요. 개별 특성은 타석에 있는 동안 늘 적용되고(주자일 때 적용되는 특성도 있음), 필살기는 공격 중 기세가 차면 쓸 수 있어요.</p>`;
+    <p class="muted">카드 아래 오른쪽이 역할군, 왼쪽 그림이 좌/우타(채워진 쪽 타석에 섬)예요. 개별 특성은 타석에 있는 동안 늘 적용되고(주자일 때 적용되는 특성도 있음), 필살기는 공격 중 기세가 차면 쓸 수 있어요.</p>`;
   }
   const n=deckN(B.deck),cst=deckC(B.deck),flt=SET.flt||'all',srt=SET.srt||'cost';
   const inDeck=Object.keys(B.deck).sort((a,b)=>CARDS[a].c-CARDS[b].c||a.localeCompare(b));

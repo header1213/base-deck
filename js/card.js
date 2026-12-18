@@ -1,11 +1,11 @@
-// 선수 카드(타자): 일러스트(지금은 게임 말 그림) · 위 가운데 좌/우타 문양 · 이름 띠 · 아래 역할군 표시
+// 선수 카드(타자): 위 이름 띠 · 일러스트(지금은 게임 말 그림) · 아래 한 줄에 좌/우타 문양(왼쪽)과 역할군(오른쪽)
 // 크기는 감싸는 칸(.bcw, 컨테이너) 폭에 맞춰 비율대로 커지고 작아짐(1em = 카드 폭의 1/8). 모양은 css/card.css
 // 쓰는 곳: 덱 편집 '선수 카드' 목록, 선수 상세 보기
 const cardMix=(a,b,p)=>{const h=x=>{const n=parseInt(x.slice(1),16);return[n>>16,n>>8&255,n&255]},A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v*(1-p)+B[i]*p).toString(16).padStart(2,'0')).join('')};
 let cardSeq=0;
 // 일러스트 자리: 어두운 밤 경기장 톤 배경 + 뒤에 역할군 색 빛 + 배트를 든 말(흰 유니폼, 가슴에 역할군 문양). 배트는 타석 쪽
 function cardArt(k){
-  const P=PLAYERS[k],rc=RCOL[P.c],id='ca'+(cardSeq++),W=200,H=265,cx=W/2,fy=H*.95,s=H*.6,L=P.bat==='좌'?-1:1,bx=cx+L*s*.12,by=fy-s*.3;
+  const P=PLAYERS[k],rc=RCOL[P.c],id='ca'+(cardSeq++),W=200,H=230,cx=W/2,fy=H*.97,s=H*.66,L=P.bat==='좌'?-1:1,bx=cx+L*s*.12,by=fy-s*.3;
   let rays='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2,b=a+.08,R=W*1.3,y0=H*.42;rays+=`<path d="M${cx},${y0}L${f1(cx+Math.cos(a)*R)},${f1(y0+Math.sin(a)*R)}L${f1(cx+Math.cos(b)*R)},${f1(y0+Math.sin(b)*R)}Z" fill="#fff" opacity=".045"/>`}
   const bat=`<g transform="rotate(${L*32} ${f1(bx)} ${f1(by)})"><rect x="${f1(bx-s*.04)}" y="${f1(by-s*.78)}" width="${f1(s*.08)}" height="${f1(s*.78)}" rx="${f1(s*.04)}" fill="#d9a066" stroke="#0d1626" stroke-width="2.4"/><rect x="${f1(bx-s*.025)}" y="${f1(by-s*.1)}" width="${f1(s*.05)}" height="${f1(s*.14)}" rx="${f1(s*.02)}" fill="#3a2a1a"/></g>`;
   return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${id}g" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="${cardMix('#3a4a6b',rc,.12)}"/><stop offset="1" stop-color="#151b29"/></radialGradient><filter id="${id}b"><feGaussianBlur stdDeviation="14"/></filter></defs>
@@ -23,6 +23,6 @@ function batCard(k,o={}){
   return`<div class="bcard" style="--rc:${RCOL[P.c]}"><div class="bc-art">${cardArt(k)}</div>
     <span class="bc-side" title="${P.bat}타">${sideMark(P.bat)}</span>
     <div class="bc-nm"><b>${P.n}</b></div>
-    <span class="bc-race"><svg viewBox="-10 -10 20 20" aria-hidden="true">${roleIcon(P.c,0,0,8.5)}</svg>${C.n}</span>
+    <span class="bc-race"><svg viewBox="-10 -10 20 20" aria-hidden="true">${roleIcon(P.c,0,0,8.5)}</svg><i>${C.n}</i></span>
     ${o.badge?`<span class="bc-badge">${o.badge}</span>`:''}</div>`;
 }
