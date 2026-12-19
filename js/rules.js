@@ -1,11 +1,12 @@
 // 경기 진행 규칙: 체력·기세·필살기·견제·타석/투구/판정 흐름
-// ── 체력: 경기 시작 때 STA_MAX, 다시 마운드에 오를 때마다 REST 회복. 7 이상 정상, 3~6 지침, 0~2 한계
-// 연장: 정규 이닝 뒤 동점이면 최대 1회(1이닝 경기)·2회(3·5이닝)·3회(9이닝)까지. 그래도 동점이면 무승부
+// ── 경기는 GAME_INN(3)이닝 고정. 연장: 정규 이닝 뒤 동점이면 최대 2회까지, 그래도 동점이면 무승부
+const GAME_INN=3;
 const EXTRA=n=>n>=9?3:n>=3?2:1, lastInn=()=>G.inn+EXTRA(G.inn);
-const STA_MAX=12, REST=4;
+// 체력: 경기 시작 때 STA_MAX, 공수 교대 회복 없음(경기 내내 나눠 씀). 7 이상 정상, 3~6 지침, 0~2 한계
+const STA_MAX=20;
 // 타석이 타자 아웃으로 끝나면 회복: 아웃 1개 +3, 병살(아웃 2개 이상) +5. 출루하면 회복 없음. 견제사는 세지 않음
 const OUT_REC=[0,3,5,5];
-// 타임아웃(act 'visit'): 수비 이닝마다 한 번. 구종 덱 전체를 다시 섞고 손패를 새로 뽑음(4장, 3구종 덱은 5장)
+// 타임아웃(act 'visit'): 수비 이닝마다 한 번. 구종 덱 전체를 다시 섞고 손패를 새로 뽑음(3장, 3구종 덱은 4장)
 function doVisit(t){G.visit[t]=0;initP(t);G.rev=[];pDraw(t);G.pc[t].newN=G.pc[t].hand.length;G.pseq=(G.pseq||0)+1;G.prev=null;G.msg=`${TEAM[t]} 타임아웃 · 구종 덱을 다시 섞음`}
 const canVisit=()=>!!G&&G.phase==='pitch'&&!!G.visit[pt()]&&G.pc[pt()].disc.length>0
 const stgOf=s=>s>=7?0:s>=3?1:2, STG=['정상','지침','한계'];
@@ -21,7 +22,7 @@ const shownOf=p=>{const e=p.e||mvOf(p.pk);return{r:p.r-e.up,c:p.c-e.arm}};
 const pitchCost=pk=>1+(G.prev&&Math.abs(PITCHES[pk].t-PITCHES[G.prev.pk].t)===2?1:0);
 // ── 기세와 필살기: 팀마다 기세 5칸. 가득 차면 수비 때는 투수 필살기, 공격 때는 타자 필살기를 한 번 쓸 수 있음
 const MO_NEED=10,MO_MAX=25; // 기세: 수비 때 아웃 1개 = +1, 공격 때 출루 1번 = +1. 필살기 한 번에 10 소모, 최대 25까지 모아 둠
-const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'맞혀도 앞으로 못 보내는 공 (타자 [약화 2])'}};
+const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'정타도 약한 타구로 만드는 공 (타자 [약화 2])'}};
 // ── 타자 필살기: 선수마다 하나(PLAYERS의 sp·sd). 지금 쓸 수 있는 것 = 타석 타자의 필살기(조건 충족 시) + 주자 필살기(플래시·블레이즈·코멧·고스트)
 // G.bsa: 이번 타석에 켜진 필살기. NEXT_SW는 다음 스윙 한 번(resolve의 nx), 나머지는 타석 끝까지
 // 이번 공만: luca(pend.eye)·zero(pend.zero)·ghost(pend.dstl). 즉시: counter·fortress·rock(쓰는 순간 효과, bsa로 타석당 한 번)
@@ -77,10 +78,11 @@ const BSP_ON=['hawk','clark','julio','leon','val','maxim','dom','noah','hermes',
 // 안타(타석 결과 문구): 단타·2루타·3루타·홈런·내야 안타·기습 번트 안타 등. 병살타는 아님
 const isHit=e=>!!e&&/안타|루타|홈런/.test(e)&&!/병살/.test(e);
 function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX,G.mo[t]+n);const s=`${TEAM[t]} 기세 +${n} (${why})`;if(R)(R.mo=R.mo||[]).push(s);else G.msg=(G.msg?G.msg+' · ':'')+s}
-// 투수 덱 상태: 반 이닝마다 섞어서 3장 들고 시작, 매 투구 직전에 1장 뽑아 4장 중에서 고름. 3구종 덱은 1장 더(4장 들고 시작 → 5장 중에서)
-// 견제: 손패 한 장을 버리고(타자에게 공개) 이번 공 주자 리드를 없앤다. 버린 만큼 손패는 이닝 끝까지 줄어든 채
+// 투수 덱 상태: 반 이닝마다 섞어서 2장 들고 시작, 매 투구 직전에 1장 뽑아 3장 중에서 고름. 3구종 덱은 1장 더(3장 들고 시작 → 4장 중에서)
+const pHand=t=>3+(G.pit[t].length<=3?1:0);
+// 견제: 손패 한 장을 버리고(타자에게 공개) 이번 공 주자 리드를 없앤다. 버린 만큼 손패는 그 타석 동안만 줄어든 채(pkl), 다음 타석 첫 공 때 메움(ref)
 function doPick(t,i){
-  const p=G.pc[t],k=p.hand.splice(i,1)[0];if(!k)return;p.disc.push(k);G.nolead=1;revDrop(k,1);
+  const p=G.pc[t],k=p.hand.splice(i,1)[0];if(!k)return;p.disc.push(k);p.pkl=(p.pkl||0)+1;G.nolead=1;revDrop(k,1);
   const b=pickB(),out=rnd()<PICK_OUT;
   // 견제 연출(화면 전용): 판정 전 주자 상태와 수비 팀을 기억해 두면 다음 그리기 때 재생
   G.pickFx={b,out,b0:[...G.bases],ft:t,o0:G.outs,s0:[...G.score]};
@@ -94,7 +96,7 @@ function doPick(t,i){
 function pickB(){const ok=i=>G.bases[i]&&pX(G.bases[i])!=='ghost',fi=G.bases.findIndex(x=>pX(x)==='flash');if(fi>=0)return fi+1;for(const i of [0,1,2])if(ok(i))return i+1;return 0}
 // 수 읽기·패 엿보기(카운터): 타자에게 공개된 투수 손패 G.rev=[{k, pre}]. pre: 이번 공을 던지기 전부터 공개돼 있던 카드(던진 공은 판정 때 지움)
 function revDrop(k,any){const R=G.rev;if(!R)return;const i=R.findIndex(e=>e.k===k&&(any||e.pre));if(i>=0)R.splice(i,1)}
-function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[],fresh:1};for(let i=0;i<3+(G.pit[t].length<=3?1:0);i++)pDraw(t)}
+function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[],fresh:1};for(let i=0;i<pHand(t)-1;i++)pDraw(t)}
 function pDraw(t){const p=G.pc[t];if(!p.draw.length){p.draw=shuffle(p.disc);p.disc=[]}if(p.draw.length)p.hand.push(p.draw.pop())}
 // 타자가 볼 때 아직 던질 수 있는 구종 = 최초 장수 − 버린 장수 > 0
 const possible=t=>G.pit[t].filter(k=>G.pdeck[t][k]-G.pc[t].disc.filter(x=>x===k).length>0);
@@ -180,7 +182,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.19-2';
+const VER='2026.12.19-3';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
@@ -201,7 +203,9 @@ function startAB(){
   G.bs={draw:shuffle(deck),hand:[],disc:[]};G.aiRec=[];
   const x=pX(batKey());
   // 큰 손(포트리스): 타석을 시작할 때 1장 더
-  for(let i=0;i<3+(x==='fortress'?1:0);i++)drawCard();
+  for(let i=0;i<2+(x==='fortress'?1:0);i++)drawCard();
+  // 지난 타석에 견제로 줄어든 투수 손패는 이번 타석 첫 공 때 메움
+  {const ph=G.pc[pt()];if(ph.pkl){ph.ref=ph.pkl;ph.pkl=0}}
   G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.bsa={};G.prev=null;G.skip=0;G.extra=0;G.foul2=0;G.tun=0;G.swung=0;G.kanpaNext=0;G.nx={};G.trc=G.trc||{};
   // 연결(링크): 같은 이닝의 직전 타자가 안타 · 불붙은 방망이(리볼버): 이 선수의 직전 타석이 안타
   G.linkOn=x==='link'&&!!G.lastHit;G.revHot=x==='revolver'&&!!(G.phit&&G.phit[batKey()]);
@@ -215,7 +219,7 @@ function drawCard(){const b=G.bs,x=pX(batKey());b.hand.push(b.draw.length?b.draw
 function beginPitch(){
   G.res=null;G.pend=null;G.nolead=0;G.draft={pk:null,r:null,c:null,sr:null,sc:null};G.phase='pitch';
   // 화면 연출용: 투구마다 진입 번호를 올리고, 이번에 새로 받은 구종 수를 기록(덱을 새로 꾸린 직후면 손패 전부)
-  {const ph=G.pc[pt()],h0=ph.fresh?0:ph.hand.length;pDraw(pt());ph.newN=ph.hand.length-h0;ph.fresh=0;G.pseq=(G.pseq||0)+1}
+  {const ph=G.pc[pt()],h0=ph.fresh?0:ph.hand.length;for(let i=1+(ph.ref||0);i>0;i--)pDraw(pt());ph.ref=0;ph.newN=ph.hand.length-h0;ph.fresh=0;G.pseq=(G.pseq||0)+1}
   if(!human(pt())){if(G.mode==='online'){render();return netPump()}const hv=G.half,iv=G.inning;if(aiPitch()===false||G.half!==hv||G.inning!==iv){if(G&&G.phase==='result'&&!G.over)render();return}return toBat()}
   render();
 }

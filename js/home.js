@@ -45,7 +45,7 @@ const deckSlots=(act,kd)=>{const L=decks()[kd],cur=kd==='p'?decks().pcur:decks()
 const cellsOf=k=>{const s=CARDS[k].p.join('');return{d:[...s].filter(x=>x==='D').length,l:[...s].filter(x=>x==='L').length}};
 const OWNED=k=>true;
 const MIS_DAY={t:'AI 대전에서 1승 하기',v:0,n:1}; // 대표 미션(진행도 저장은 추후) // 아직 모든 카드 보유(해금 구조는 추후)
-function modeLabel(){return SET.mode==='ai'?`AI 대전 · ${SET.side==='home'?'▼ 홈':SET.side==='rand'?'무작위':'▲ 원정'} · ${SET.inn}회`:'실시간 대전 · 방 코드'}
+function modeLabel(){return SET.mode==='ai'?`AI 대전 · ${SET.side==='home'?'▼ 홈':SET.side==='rand'?'무작위':'▲ 원정'} · ${GAME_INN}회`:'실시간 대전 · 방 코드'}
 function renderSetup(){
   const tab=SET.tab||'play',ti=tabIx(tab),from=SET.tabR!=null?tabIx(SET.tabR):ti;
   const top=`<header class="topbar"><span class="res"><i class="cg"></i>골드 <b>${PROF.gold.toLocaleString()}</b></span><span class="res"><i class="cd"></i>다이아 <b>${PROF.dia}</b></span><span class="res lv">레벨 <b>${PROF.lv}</b></span></header>`;
@@ -162,7 +162,7 @@ function modalHtml(){
   if(SET.step==='wait'){
     const P=NET.peer&&NET.peer.presence,rd=P&&P.ready;
     return`<div class="hmodal"><div class="hbox"><h2>대기실</h2><p class="muted">방 코드</p><p class="roomcode">${esc(NET.code)}</p>
-    <p class="muted">친구에게 이 코드를 알려주세요. 나는 <b>${TEAM[NET.me]}</b>팀이에요${NET.me===0?` · ${NET.inn}회 경기`:''}.</p>
+    <p class="muted">친구에게 이 코드를 알려주세요. 나는 <b>${TEAM[NET.me]}</b>팀이에요.</p>
     <ul class="plist"><li><span class="dot on"></span>나 · 준비 완료</li><li><span class="dot${P?' on':''}"></span>상대 · ${!P?'아직 안 들어왔어요':rd?'준비 완료':'준비 중'}</li></ul>
     <p class="wait"><span class="dot"></span>${!P?'상대를 기다리는 중…':rd?'곧 시작해요…':'상대가 준비되면 바로 시작해요'}</p>
     <p class="muted">연결 상태: ${NET.room&&NET.room.connected&&NET.room.connected()?'연결됨':'연결 중'} · 이 방에 열린 화면 ${NET.n||1}개</p>
@@ -183,11 +183,9 @@ function modalHtml(){
     const ai=SET.mode==='ai';
     return`<div class="hmodal" data-act="close"><div class="hbox"><h2>게임 모드</h2>
     <div class="modes">${[['ai','AI 대전','AI와 한 경기'],['online','실시간 대전','방 코드로 친구와']].map(([v,n,d])=>`<button class="mode${SET.mode===v?' on':''}" data-act="mode" data-v="${v}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
-    ${ai?`<p class="lbl">내 팀</p><div class="seg s3">${[['away','▲ 원정'],['rand','무작위'],['home','▼ 홈']].map(([v,n])=>`<button class="${SET.side===v?'on':''}" data-act="side" data-v="${v}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-10px">원정은 초에 먼저 공격, 홈은 말에 공격해요.</p>
-    <p class="lbl">이닝</p><div class="seg">${[1,3,5,9].map(n=>`<button class="${SET.inn===n?'on':''}" data-act="inn" data-v="${n}">${n}회</button>`).join('')}</div>
+    ${ai?`<p class="lbl">내 팀</p><div class="seg s3">${[['away','▲ 원정'],['rand','무작위'],['home','▼ 홈']].map(([v,n])=>`<button class="${SET.side===v?'on':''}" data-act="side" data-v="${v}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-10px;word-break:keep-all">원정은 초에 먼저 공격, 홈은 말에 공격해요. 경기는 3이닝이에요.</p>
     <div class="btns"><button class="pri" data-act="close">확인</button></div>`:`
-    <div class="lobby"><div><h3 class="sub">방 만들기</h3><p class="muted">방장은 원정팀이에요. 이닝도 방장이 정해요.</p>
-      <div class="seg">${[1,3,5,9].map(n=>`<button class="${SET.inn===n?'on':''}" data-act="inn" data-v="${n}">${n}회</button>`).join('')}</div>
+    <div class="lobby"><div><h3 class="sub">방 만들기</h3><p class="muted">방장은 원정팀이에요. 경기는 3이닝이에요.</p>
       <button class="pri" data-act="host"${NET.status==='busy'?' disabled':''}>방 만들기</button></div>
     <div><h3 class="sub">코드로 입장</h3><p class="muted">친구가 알려준 4글자 코드를 넣으세요. 입장하면 홈팀이에요.</p>
       <input id="code" class="code" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: k7m2" aria-label="방 코드" value="${SET.code||''}">
@@ -208,7 +206,6 @@ function setupAct(a,v,ev,el){
   else if(a==='online'){SET.mode='online';SET.modal='mode';saveSet()}
   else if(a==='mode'){SET.mode=v;SET.msg='';saveSet()}
   else if(a==='rules')SET.rules=!SET.rules;
-  else if(a==='inn'){SET.inn=+v;saveSet()}
   else if(a==='side'){SET.side=v;saveSet()}
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
@@ -242,7 +239,7 @@ function setupAct(a,v,ev,el){
     // 미완성이면 덱 화면으로: 투수 덱 → 스윙 카드 → 선수 카드(타순) 순서로 문제 있는 곳을 보여 줌
     if(!buildOk(B)){SET.tab='deck';SET.dk=pOk(P)?'bat':'pit';if(pOk(P))SET.bv=!bOk({...T,lineup:null})?'cards':!luFull(T)?'order':SET.bv;if(pOk(P)&&!luFull(T))SET.lmsg='타순 9명을 모두 채워야 경기를 할 수 있어요.';render();return}
     if(SET.mode==='online'){SET.modal='mode'}
-    else{SET.modal=null;newGame('ai',SET.inn,[B,randB()]);scrollTo(0,0);return}
+    else{SET.modal=null;newGame('ai',GAME_INN,[B,randB()]);scrollTo(0,0);return}
   }
   else if(a==='leave'){netLeave();SET.step='home';SET.modal='mode'}
   else if(a==='host'){if(!buildOk(B)){SET.msg='먼저 덱을 완성해 주세요.';render();return}SET.msg='';netEnter(Array.from({length:4},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),0);return}

@@ -9,7 +9,7 @@ function aiPitch(){
   // 타임아웃: 손패가 한 구종뿐이거나, 다 쓴 구종이 2개 이상이거나, 득점권 주자가 있는데 다 쓴 구종이 생기면
   {const t=pt(),gone=G.pit[t].length-possible(t).length;if(canVisit()&&(new Set(G.pc[t].hand).size<=1||gone>=2||gone>=1&&(G.bases[1]||G.bases[2])))doVisit(t)}
   const rep=[...new Set(G.pc[pt()].hand)],stg=curStg(),types=Object.keys(G.deck[bt()]),cands=[];
-  {const h=G.pc[pt()].hand,dup=h.findIndex((k,i)=>h.indexOf(k)!==i);if(pickB()&&pickB()<=2&&!G.nolead&&h.length>=4&&dup>=0&&rnd()<.2){const hv=G.half,iv=G.inning;doPick(pt(),dup);if(G.phase!=='pitch'||G.half!==hv||G.inning!==iv||G.over)return false}}
+  {const h=G.pc[pt()].hand,dup=h.findIndex((k,i)=>h.indexOf(k)!==i);if(pickB()&&pickB()<=2&&!G.nolead&&h.length>=pHand(pt())&&dup>=0&&rnd()<.2){const hv=G.half,iv=G.inning;doPick(pt(),dup);if(G.phase!=='pitch'||G.half!==hv||G.inning!==iv||G.over)return false}}
   const full=G.mo[pt()]>=MO_NEED,sp=full&&G.strikes===2&&rnd()<.8?'win':full&&(G.bases[1]||G.bases[2])&&rnd()<.6?'rise':null;
   const M=G.mis;
   for(const pk of rep)for(let r=0;r<N;r++)for(let c=0;c<N;c++){
@@ -89,7 +89,7 @@ function resolve(a){
     R.steps.push(`위치: ${cv==='D'?'진한 칸 → 정타':cv==='L'?'연한 칸 → 빗맞음':'카드의 어느 칸에도 맞지 않음'}${nx.needle&&cv?' (필살기 [핀포인트] 진한 칸 상하좌우도 진한 칸)':''}`);
     if(cv)R.steps.push(`구속 변화: ${tn.t}`);
     // 결과 사다리: 보정 합계 st([강화] +1, [약화] −1씩)만큼 칸을 오르내림
-    //  정타:   +1↑ 완벽한 타구 · 0 좋은 타구 · −1 약한 타구(배트 끝이면 파울) · −2↓ 파울
+    //  정타:   +1↑ 완벽한 타구 · 0 좋은 타구 · −1↓ 약한 타구
     //  빗맞음: +1↑ 빗맞은 타구 · 0 파울 · −1↓ 헛스윙.  도금이면 빗맞음도 정타 사다리를 따름
     let st=cv?tn.m:0,gold=cv==='D';const shaken=cv&&tn.m<0;R.cv=cv;R.sh=shaken;
     const lo=r>=4,hi=r<=2,first=!G.log.length;
@@ -115,10 +115,10 @@ function resolve(a){
       if(gold&&x==='core'&&st===-1){st=0;T('정타 집중','정타 보정 합계 −1 → 0으로 봄')}
     }
     if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`빗맞음 ${A.domN}/${DOM_WIN}`)}
-    const dc=c-a.c,edge=dc!==0,sg=v=>v>0?`+${v}`:v<0?`−${-v}`:'0';
+    const dc=c-a.c,sg=v=>v>0?`+${v}`:v<0?`−${-v}`:'0';
     if(cv)R.steps.push(`보정 합계 ${sg(st)} (${gold?'정타':'빗맞음'} 기준)`);
     // 결과: q(4·3·2) = 정타 사다리의 타구, 'B' = 빗맞은 타구, 'F' 파울, 'S' 헛스윙
-    let res=!cv?'S':gold?(st>=1?4:st===0?3:st===-1?(edge?'Fe':2):'F'):(st>=1?'B':st===0?'F':'S');
+    let res=!cv?'S':gold?(st>=1?4:st===0?3:2):(st>=1?'B':st===0?'F':'S');
     if(cv&&!gold&&x==='typhoon'){res='S';T('풀스윙 체질','빗맞음 → 헛스윙')}
     // 보정과 관계없이 완벽한 타구 / 좋은 타구(필살기)
     if(gold&&hi&&nx.scope){res=4;S('정점 타격','높은 공 정타 → 완벽한 타구')}
@@ -135,8 +135,7 @@ function resolve(a){
       if(A.clark&&!A.clarkUsed){A.clarkUsed=1;call=z?'F':'B';S('선구안',`헛스윙을 ${z?'파울':'볼'}로 바꿈`)}
       else if(x==='julio'){call='S';G.skip=1;refill(1);R.steps.push(`${cv?'빗맞음이 밀려 헛스윙':'헛스윙'} · 다음 공에 카드를 뽑지 않음`);T('거포','헛스윙 → [보충] 다음 공에 1장 더 뽑음')}
       else{call='S';G.skip=1;R.steps.push(`${cv?'빗맞음이 밀려 헛스윙':'헛스윙'} · 다음 공에 카드를 뽑지 않음`)}}
-    else if(res==='F'){call='F';R.steps.push(gold?'정타가 크게 밀려 → 파울':'빗맞음 → 파울')}
-    else if(res==='Fe'){call='F';R.steps.push('약한 타구가 카드 옆 열(배트 끝)에 맞음 → 파울')}
+    else if(res==='F'){call='F';R.steps.push('빗맞음 → 파울')}
     else{
       // [상승] n: 타구 높이를 n단계 올림(땅볼 → 라인드라이브 → 뜬공)
       const tr0=r<=2?'F':r===3?'N':'G',up=liftN(gold,lo,nx,x),tr=TRS[Math.min(2,TRS.indexOf(tr0)+up.n)],dir=dc<0?'당겨친':dc>0?'밀어친':'중견수 방향',bl=res==='B';
@@ -310,7 +309,7 @@ function endHalf(){
   G.outs=0;G.bases=[0,0,0];
   if(G.half===0){if(G.inning>=G.inn&&G.score[1]>G.score[0])return gameOver();G.half=1}
   else{if(G.inning>=G.inn&&(G.score[0]!==G.score[1]||G.inning>=lastInn()))return gameOver();G.inning++;G.half=0} // 동점이면 연장(최대 lastInn까지)
-  {const t=pt(),b=G.sta[t];G.sta[t]=Math.min(STA_MAX,b+REST);G.visit[t]=1;initP(t);G.msg=`3아웃, 공수 교대 · ${TEAM[t]} 투수 체력 +${G.sta[t]-b}`}startAB();
+  {const t=pt();G.visit[t]=1;initP(t);G.msg='3아웃, 공수 교대'}startAB();
 }
 function gameOver(){G.over=true;G.phase='over';render()}
 

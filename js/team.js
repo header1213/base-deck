@@ -2,8 +2,8 @@
 // ───────── 설정 화면 ─────────
 let SET={mode:'ai',side:'away',inn:3,step:'home',tab:'play',t:0,b:[null,null],info:null,msg:''};
 // 게임 모드·내 팀(원정/홈/무작위)·이닝은 기기에 저장
-try{const s=JSON.parse(localStorage.getItem('sbb-set'))||{};if(s.mode==='ai'||s.mode==='online')SET.mode=s.mode;if(['away','home','rand'].includes(s.side))SET.side=s.side;if([1,3,5,9].includes(s.inn))SET.inn=s.inn}catch(e){}
-const saveSet=()=>{try{localStorage.setItem('sbb-set',JSON.stringify({mode:SET.mode,side:SET.side,inn:SET.inn}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('sbb-set'))||{};if(s.mode==='ai'||s.mode==='online')SET.mode=s.mode;if(['away','home','rand'].includes(s.side))SET.side=s.side;}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('sbb-set',JSON.stringify({mode:SET.mode,side:SET.side}))}catch(e){}};
 // 타자 선수(가상). c: 역할군(CLS), x: 특성·필살기 식별자. 특성은 타석에 있는 동안(플래시·헤르메스는 주자일 때도, 하인리히는 수비 때) 늘 적용,
 // 필살기는 기세가 가득 찼을 때 공격 중에 한 번 쓴다(sp: 이름, sd: 설명, when: 쓸 수 있는 때)
 // 역할군: 선수마다 하나. 공통 특성은 타격(bat)·수비(def) 하나씩. col: 선수 카드 테두리 색
@@ -66,7 +66,7 @@ const PLAYERS={
   // ── 드릴
   p37:{c:'drill',n:'카운터',bat:'우',x:'counter',tr:'수 읽기',td:'타석을 시작할 때 투수 손패 한 장이 공개됩니다 (무작위).',sp:'패 엿보기',sd:'쓰는 즉시 투수 손패가 모두 공개됩니다 (이번 공 다음부터 던질 수 있는 공). 공개된 카드는 타석이 끝날 때까지 보입니다.'},
   p38:{c:'drill',n:'체인',bat:'우',x:'chain',tr:'파울 커트',td:'2스트라이크에서 파울을 치면 다음 공에 [간파]',sp:'지치게 하기',sd:'2스트라이크에서 쓸 수 있습니다. 이번 타석 동안 파울마다 [압박], 기세 +1.'},
-  p39:{c:'drill',n:'포트리스',bat:'좌',x:'fortress',tr:'큰 손',td:'타석을 시작할 때 카드를 1장 더 뽑습니다 (첫 공에 손패 5장).',sp:'카드 순환',sd:'쓰는 즉시 손패를 모두 버리고 같은 수만큼 새로 뽑습니다.'},
+  p39:{c:'drill',n:'포트리스',bat:'좌',x:'fortress',tr:'큰 손',td:'타석을 시작할 때 카드를 1장 더 뽑습니다 (첫 공에 손패 4장).',sp:'카드 순환',sd:'쓰는 즉시 손패를 모두 버리고 같은 수만큼 새로 뽑습니다.'},
   p40:{c:'drill',n:'록',bat:'우',x:'rock',tr:'최후의 수단',td:'덱이 다 떨어지면 안간힘 대신 정조준 카드를 받습니다.',sp:'바닥 긁기',sd:'덱이 다 떨어졌을 때 쓸 수 있습니다. 쓰는 즉시 버린 카드를 모두 덱에 다시 섞습니다.'},
   p41:{c:'drill',n:'아틀라스',bat:'좌',x:'atlas',tr:'밀어내기 압박',td:'볼넷으로 출루하면 [압박 2]',sp:'끈질긴 승부',sd:'이번 타석 동안 볼넷으로 출루하면 [압박 3], 기세 +2.'}};
 // 기본 타순: 1 플래시 2 호크 3 발렌타인 4 훌리오 5 레온 6 막심 7 클라크 8 헤르메스 9 노아

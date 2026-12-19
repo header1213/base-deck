@@ -35,7 +35,7 @@ async function netEnter(code,me){
     R.onPeers(onNetPeers,e=>{NET.status='';SET.msg='연결이 끊겼어요 ('+e.code+')';render()});
     netSend();
     // 내 덱으로 바로 준비 완료
-    NET.ready=true;NET.build=JSON.parse(JSON.stringify(my()));if(me===0){NET.seed=(Math.random()*2**31)|0;NET.inn=SET.inn}netSend();SET.step='wait';SET.modal=null;render();netCheck();
+    NET.ready=true;NET.build=JSON.parse(JSON.stringify(my()));if(me===0){NET.seed=(Math.random()*2**31)|0;NET.inn=GAME_INN}netSend();SET.step='wait';SET.modal=null;render();netCheck();
   }catch(e){NET.status='';SET.msg=e&&e.message&&!e.code?e.message:'방에 들어가지 못했어요'+(e&&e.code?` (${e.code})`:'');render()}
 }
 function onNetPeers(ch){
