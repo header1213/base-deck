@@ -120,8 +120,8 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
 `;
       if(G.mo[pt()]>=MO_NEED)sp=`${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
-      const vb=G.visit[pt()]?'<button data-act="visit" title="구종 덱을 다시 섞고 4장을 새로 뽑아요 (경기당 1번)">마운드 방문</button>':'';
-      // 가로 화면은 마운드 방문을 무대 아래 여백에 띄워 오른쪽 패널(손패) 자리를 확보
+      const vb=canVisit()?'<button data-act="visit" title="구종 덱을 모두 다시 섞고 손패를 새로 뽑아요 (수비 이닝마다 1번)">타임아웃</button>':'';
+      // 가로 화면은 타임아웃 버튼을 무대 아래 여백에 띄워 오른쪽 패널(손패) 자리를 확보
       if(LAND.matches)vis=vb;else h+=`      <div class="row1">${vb}<span style="flex:1"></span>${infoBtn}</div>`;
     }
   }else if(G.phase==='bat'){
@@ -189,7 +189,7 @@ function deckBox(){
   const b=G.bs,cnt=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{}),x=cnt(b.disc),all=G.deck[bt()];
   return`<table><thead><tr><th>카드</th><th>모양</th><th class="n">최초</th><th class="n">사용·버림</th></tr></thead><tbody>${Object.keys(all).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,8)}</td><td class="n">${all[k]}</td><td class="n">${x[k]||0}</td></tr>`).join('')}</tbody></table><p class="muted">덱 ${b.draw.length}장 · 손패 ${b.hand.length}장. 남은 카드 구성은 비공개.${b.draw.length?'':' 덱이 바닥나서 이제부터는 안간힘(진한 칸 1개) 카드만 받아요.'}</p>`;
 }
-const repBox=()=>{const t=pt(),hp=hideP(),sta=seenSta(),stg=G.phase==='pitch'?curStg():G.pend?G.pend.stg:curStg(),pc=G.pc[t],dsc=hp?G.pv.disc:pc.disc,used=k=>dsc.filter(x=>x===k).length;return`<p class="muted">체력 ${sta}/${STA_MAX} · ${STG[stgOf(sta)]} · 마운드 방문 ${G.visit[t]?'남음':'사용함'} · 투수 덱 ${pc.draw.length}장, 손패 ${hp?G.pv.hand:pc.hand.length}장</p><table><thead><tr><th>구종</th><th>구속</th><th>움직임</th><th class="n">최초</th><th class="n">사용</th></tr></thead><tbody>${G.pit[t].map(k=>{const e=effMv(k,stg),P=PITCHES[k],ch=e.up!==P.up||e.arm!==P.arm,u=used(k),out=u>=G.pdeck[t][k];return`<tr${out?' class="gone"':''}><td>${P.n}${out?' <span class="muted">(소진)</span>':''}</td><td>${SPD[P.t]}</td><td>${mv(e)}${ch?` <span class="muted">(원래 ${mv(P)})</span>`:''}</td><td class="n">${G.pdeck[t][k]}</td><td class="n">${u}</td></tr>`}).join('')}</tbody></table><p class="muted">소진된 구종은 다시 섞일 때까지 던질 수 없어서 후보 칸에서도 빠져요.</p>`};
+const repBox=()=>{const t=pt(),hp=hideP(),sta=seenSta(),stg=G.phase==='pitch'?curStg():G.pend?G.pend.stg:curStg(),pc=G.pc[t],dsc=hp?G.pv.disc:pc.disc,used=k=>dsc.filter(x=>x===k).length;return`<p class="muted">체력 ${sta}/${STA_MAX} · ${STG[stgOf(sta)]} · 이번 이닝 타임아웃 ${G.visit[t]?'남음':'사용함'} · 투수 덱 ${pc.draw.length}장, 손패 ${hp?G.pv.hand:pc.hand.length}장</p><table><thead><tr><th>구종</th><th>구속</th><th>움직임</th><th class="n">최초</th><th class="n">사용</th></tr></thead><tbody>${G.pit[t].map(k=>{const e=effMv(k,stg),P=PITCHES[k],ch=e.up!==P.up||e.arm!==P.arm,u=used(k),out=u>=G.pdeck[t][k];return`<tr${out?' class="gone"':''}><td>${P.n}${out?' <span class="muted">(소진)</span>':''}</td><td>${SPD[P.t]}</td><td>${mv(e)}${ch?` <span class="muted">(원래 ${mv(P)})</span>`:''}</td><td class="n">${G.pdeck[t][k]}</td><td class="n">${u}</td></tr>`}).join('')}</tbody></table><p class="muted">소진된 구종은 다시 섞일 때까지 던질 수 없어서 후보 칸에서도 빠져요.</p>`};
 // 타석 기록: 이번 타석부터 거슬러 올라가며 투구(구종·높이·타격 결과)와 견제, 타석 결과(점수)
 const evRes=e=>{
   const pts=e.runs?` <b class="gold">(${e.runs}점)</b>`:'';

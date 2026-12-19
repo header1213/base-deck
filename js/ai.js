@@ -6,7 +6,8 @@ function dangerOf(gh,types){
   return best/gh.length;
 }
 function aiPitch(){
-  if(G.visit[pt()]&&new Set(G.pc[pt()].hand).size<=1&&G.inning>1)doVisit(pt()); // 손패가 한 구종뿐이면 방문
+  // 타임아웃: 손패가 한 구종뿐이거나, 다 쓴 구종이 2개 이상이거나, 득점권 주자가 있는데 다 쓴 구종이 생기면
+  {const t=pt(),gone=G.pit[t].length-possible(t).length;if(canVisit()&&(new Set(G.pc[t].hand).size<=1||gone>=2||gone>=1&&(G.bases[1]||G.bases[2])))doVisit(t)}
   const rep=[...new Set(G.pc[pt()].hand)],stg=curStg(),types=Object.keys(G.deck[bt()]),cands=[];
   {const h=G.pc[pt()].hand,dup=h.findIndex((k,i)=>h.indexOf(k)!==i);if(pickB()&&pickB()<=2&&!G.nolead&&h.length>=4&&dup>=0&&rnd()<.2){const hv=G.half,iv=G.inning;doPick(pt(),dup);if(G.phase!=='pitch'||G.half!==hv||G.inning!==iv||G.over)return false}}
   const full=G.mo[pt()]>=MO_NEED,sp=full&&G.strikes===2&&rnd()<.8?'win':full&&(G.bases[1]||G.bases[2])&&rnd()<.6?'rise':null;
@@ -309,7 +310,7 @@ function endHalf(){
   G.outs=0;G.bases=[0,0,0];
   if(G.half===0){if(G.inning>=G.inn&&G.score[1]>G.score[0])return gameOver();G.half=1}
   else{if(G.inning>=G.inn&&(G.score[0]!==G.score[1]||G.inning>=lastInn()))return gameOver();G.inning++;G.half=0} // 동점이면 연장(최대 lastInn까지)
-  {const t=pt(),b=G.sta[t];G.sta[t]=Math.min(STA_MAX,b+REST);initP(t);G.msg=`3아웃, 공수 교대 · ${TEAM[t]} 투수 체력 +${G.sta[t]-b}`}startAB();
+  {const t=pt(),b=G.sta[t];G.sta[t]=Math.min(STA_MAX,b+REST);G.visit[t]=1;initP(t);G.msg=`3아웃, 공수 교대 · ${TEAM[t]} 투수 체력 +${G.sta[t]-b}`}startAB();
 }
 function gameOver(){G.over=true;G.phase='over';render()}
 

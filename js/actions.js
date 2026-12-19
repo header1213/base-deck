@@ -8,7 +8,7 @@ function applyAct0(a){
   if(G.phase==='result'&&!G.over&&(a.t==='mis'||a.t==='pitch'||a.t==='visit'||a.t==='pick'))next();
   if(G.over)return;
   if(a.t==='mis'){G.mis.pick=a.v;render()}
-  else if(a.t==='visit'){doVisit(pt());render()}
+  else if(a.t==='visit'){if(canVisit()){doVisit(pt());render()}}
   else if(a.t==='pick'){if(canPick()){doPick(pt(),a.i);if(G.phase==='pitch'){G.draft={pk:null,pi:null,r:null,c:null,sr:null,sc:null,sp:G.draft.sp}}render()}}
   else if(a.t==='pitch'){commitPitch(a.pk,a.r,a.c,a.sp||undefined);toBat()}
   else if(a.t==='bsp'){if(bspOpts().includes(a.v)){useBsp(a.v);G.pend.bspShown=true;render();cutin(bt(),PLAYERS[a.v].sp,PLAYERS[a.v].sd)}}

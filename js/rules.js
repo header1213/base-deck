@@ -5,8 +5,9 @@ const EXTRA=n=>n>=9?3:n>=3?2:1, lastInn=()=>G.inn+EXTRA(G.inn);
 const STA_MAX=12, REST=4;
 // 타석이 타자 아웃으로 끝나면 회복: 아웃 1개 +3, 병살(아웃 2개 이상) +5. 출루하면 회복 없음. 견제사는 세지 않음
 const OUT_REC=[0,3,5,5];
-// 마운드 방문: 구종 덱 전체를 다시 섞고 손패 4장을 새로 뽑음
-function doVisit(t){G.visit[t]=0;initP(t);G.rev=[];pDraw(t);G.pc[t].newN=G.pc[t].hand.length;G.pseq=(G.pseq||0)+1;G.prev=null;G.msg=`${TEAM[t]} 마운드 방문 · 구종 덱을 다시 섞음`}
+// 타임아웃(act 'visit'): 수비 이닝마다 한 번. 구종 덱 전체를 다시 섞고 손패를 새로 뽑음(4장, 3구종 덱은 5장)
+function doVisit(t){G.visit[t]=0;initP(t);G.rev=[];pDraw(t);G.pc[t].newN=G.pc[t].hand.length;G.pseq=(G.pseq||0)+1;G.prev=null;G.msg=`${TEAM[t]} 타임아웃 · 구종 덱을 다시 섞음`}
+const canVisit=()=>!!G&&G.phase==='pitch'&&!!G.visit[pt()]&&G.pc[pt()].disc.length>0
 const stgOf=s=>s>=7?0:s>=3?1:2, STG=['정상','지침','한계'];
 const shrink=v=>Math.abs(v)===2?Math.sign(v):v;
 // 좌투는 옆 무브먼트 방향이 반대
@@ -76,7 +77,7 @@ const BSP_ON=['hawk','clark','julio','leon','val','maxim','dom','noah','hermes',
 // 안타(타석 결과 문구): 단타·2루타·3루타·홈런·내야 안타·기습 번트 안타 등. 병살타는 아님
 const isHit=e=>!!e&&/안타|루타|홈런/.test(e)&&!/병살/.test(e);
 function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX,G.mo[t]+n);const s=`${TEAM[t]} 기세 +${n} (${why})`;if(R)(R.mo=R.mo||[]).push(s);else G.msg=(G.msg?G.msg+' · ':'')+s}
-// 투수 덱 상태: 반 이닝마다 섞어서 3장 들고 시작, 매 투구 직전에 1장 뽑아 4장 중에서 고름
+// 투수 덱 상태: 반 이닝마다 섞어서 3장 들고 시작, 매 투구 직전에 1장 뽑아 4장 중에서 고름. 3구종 덱은 1장 더(4장 들고 시작 → 5장 중에서)
 // 견제: 손패 한 장을 버리고(타자에게 공개) 이번 공 주자 리드를 없앤다. 버린 만큼 손패는 이닝 끝까지 줄어든 채
 function doPick(t,i){
   const p=G.pc[t],k=p.hand.splice(i,1)[0];if(!k)return;p.disc.push(k);G.nolead=1;revDrop(k,1);
@@ -93,7 +94,7 @@ function doPick(t,i){
 function pickB(){const ok=i=>G.bases[i]&&pX(G.bases[i])!=='ghost',fi=G.bases.findIndex(x=>pX(x)==='flash');if(fi>=0)return fi+1;for(const i of [0,1,2])if(ok(i))return i+1;return 0}
 // 수 읽기·패 엿보기(카운터): 타자에게 공개된 투수 손패 G.rev=[{k, pre}]. pre: 이번 공을 던지기 전부터 공개돼 있던 카드(던진 공은 판정 때 지움)
 function revDrop(k,any){const R=G.rev;if(!R)return;const i=R.findIndex(e=>e.k===k&&(any||e.pre));if(i>=0)R.splice(i,1)}
-function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[],fresh:1};for(let i=0;i<3;i++)pDraw(t)}
+function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(let i=0;i<n;i++)d.push(k);G.pc[t]={draw:shuffle(d),hand:[],disc:[],fresh:1};for(let i=0;i<3+(G.pit[t].length<=3?1:0);i++)pDraw(t)}
 function pDraw(t){const p=G.pc[t];if(!p.draw.length){p.draw=shuffle(p.disc);p.disc=[]}if(p.draw.length)p.hand.push(p.draw.pop())}
 // 타자가 볼 때 아직 던질 수 있는 구종 = 최초 장수 − 버린 장수 > 0
 const possible=t=>G.pit[t].filter(k=>G.pdeck[t][k]-G.pc[t].disc.filter(x=>x===k).length>0);
@@ -179,7 +180,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.19-1';
+const VER='2026.12.19-2';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
