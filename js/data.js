@@ -62,6 +62,7 @@ function covers(k,rep){
   }
   return out;
 }
+// 바꾸면 규칙 화면 판정표(index.html '판정표')의 안타 가능성 문구도 함께 맞출 것
 const TABLE={4:{F:{hr:1},N:{d:10,t:0},G:{d:6,t:0}},3:{F:{d:10,t:4},N:{d:8,t:3},G:{d:4,t:2}},2:{F:{iff:1},N:{d:4,t:3},G:{d:3,t:2}}};
 // 표 칸이 배열이면 타구마다 그중 하나(뜬 좋은 타구: 절반은 깊게, 절반은 외야 앞에 뚝 떨어지는 공)
 const pickCell=e=>Array.isArray(e)?e[rnd()*e.length|0]:e;
