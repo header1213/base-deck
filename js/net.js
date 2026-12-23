@@ -46,13 +46,13 @@ function onNetPeers(ch){
 }
 // 타순 9명이 모두 실제 선수여야 함(빈칸 있으면 미완성)
 const luFull=b=>lineupOf(b).every(k=>k&&PLAYERS[k]);
-const buildOk=b=>b&&luFull(b)&&Array.isArray(b.pit)&&b.pit.length>=NMIN&&b.pit.length<=NPIT&&b.pit.every(k=>PITCHES[k])&&pdOk(b.pit,b.pdeck)&&b.deck&&Object.keys(b.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&b.deck[k]>=1&&b.deck[k]<=MAX_COPY)&&deckN(b.deck)===DECK_N&&deckC(b.deck)<=DECK_COST;
+const buildOk=b=>b&&luFull(b)&&(b.pk==null||!!PCARDS[b.pk])&&Array.isArray(b.pit)&&b.pit.length>=NMIN&&b.pit.length<=NPIT&&b.pit.every(k=>PITCHES[k])&&pdOk(b.pit,b.pdeck)&&b.deck&&Object.keys(b.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&b.deck[k]>=1&&b.deck[k]<=MAX_COPY)&&deckN(b.deck)===DECK_N&&deckC(b.deck)<=DECK_COST;
 function netCheck(){
   const P=NET.peer&&NET.peer.presence;
   if(NET.started||!NET.ready||!P||!P.ready||!buildOk(P.build))return;
   const host=NET.me===0?{seed:NET.seed,inn:NET.inn}:{seed:P.seed,inn:P.inn};
   if(!host.seed||![1,3,5,9].includes(host.inn))return;
-  NET.started=true;const B=[];B[NET.me]=NET.build;B[1-NET.me]={pit:[...P.build.pit],pdeck:{...P.build.pdeck},deck:{...P.build.deck},hand:P.build.hand==='L'?'L':'R',lineup:Array.isArray(P.build.lineup)?[...P.build.lineup]:null,pos:Array.isArray(P.build.pos)?[...P.build.pos]:null};
+  NET.started=true;const B=[];B[NET.me]=NET.build;B[1-NET.me]={pk:P.build.pk,pit:[...P.build.pit],pdeck:{...P.build.pdeck},deck:{...P.build.deck},hand:P.build.hand==='L'?'L':'R',lineup:Array.isArray(P.build.lineup)?[...P.build.lineup]:null,pos:Array.isArray(P.build.pos)?[...P.build.pos]:null};
   newGame('online',host.inn,B,host.seed);scrollTo(0,0);
 }
 function netLeave(){try{NET.room&&NET.room.leave()}catch(e){}Object.assign(NET,{room:null,peer:null,mine:[],ready:false,started:false,status:''})}

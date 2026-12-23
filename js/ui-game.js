@@ -7,7 +7,7 @@ function renderGrid(){
   if(ph==='bat'){
     sh=shownOf(G.pend);if(G.mode==='online'&&human(pt()))tgt=G.pend; // 내가 던진 공은 내 화면에만 도착 칸 표시
     // 구종마다 그 공이라면 받을 구속 변화 보정(tunnel()과 같은 규칙): [강화] 초록, [약화] 빨강
-    for(const o of ghostsOf(G.pend))if(inG(o.r,o.c)){const m=tunnel(G.pend,o.k).m,lab=o.z0?'도착':PITCHES[o.k].ab;
+    for(const o of ghostsOf(G.pend))if(inG(o.r,o.c)){const m=tunnel(G.pend,o.k,1).m,lab=o.z0?'도착':PITCHES[o.k].ab;
       (gh[o.r+','+o.c]=gh[o.r+','+o.c]||[]).push(m>0?`<i class="up">${lab}</i>`:m<0?`<i class="dn">${lab}</i>`:lab)}
     if(G.sel.ci!=null&&G.sel.r!=null)card={k:G.bs.hand[G.sel.ci],r:G.sel.r,c:G.sel.c,pin:!!G.bsa.needle};
   }
@@ -76,7 +76,7 @@ function renderHud(){
   <div class="cnt"><div><em>B</em>${dots(V.balls,3,'b')}</div><div><em>S</em>${dots(V.strikes,2,'s')}</div><div><em>O</em>${dots(Math.min(2,V.outs),2,'o')}</div></div>
   <button class="quit" data-act="quit" aria-label="경기 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16 8l4 4-4 4"/></svg><span>나가기</span></button>`;
   const sv=seenSta(),sg=stgOf(sv);
-  $('sta').innerHTML=`<span>${TEAM[pt()]} 투수</span><i><b style="width:${sv/STA_MAX*100}%" class="s${sg}"></b></i><span class="s${sg}t">${sv} · ${STG[sg]}</span>`;
+  $('sta').innerHTML=`<span style="white-space:nowrap">${TEAM[pt()]} <span class="btnm">${PCARDS[G.pk[pt()]].n}</span></span><i><b style="width:${sv/STA_MAX*100}%" class="s${sg}"></b></i><span class="s${sg}t">${sv} · ${STG[sg]}</span>`;
   const act=G.over?'경기 종료':G.phase==='pitch'?`${TEAM[pt()]} 투구`:G.phase==='bat'||G.phase==='zan'?`${TEAM[bt()]} 타격`:'판정';
   const bo=G.li[bt()]%9,pk=G.lu&&G.lu[bt()][bo],P=pk&&PLAYERS[pk];
   $('tag').innerHTML=`<b>${act}</b> · ${TEAM[bt()]} ${bo+1}번${G.lpos?` ${G.lpos[bt()][bo]}`:''}${P?` ${P.n}`:' 타자'}${G.msg?` · ${G.msg}`:''}`;
@@ -111,7 +111,7 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
   }
   else if(G.over){const[a,b]=G.score;h=`<div class="row1"><p class="big" style="flex:1">${G.win!=null?TEAM[G.win]+' 승리 (투수가 쓰러짐)':a===b?'무승부':(a>b?'원정':'홈')+' 승리'} · ${a} : ${b}</p></div><div class="row1"><button class="pri" data-act="new">경기 종료</button>${infoBtn}</div>`}
   else if(G.phase==='pitch'){
-    const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk):0;
+    const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk,d.sp):0;
     if(!M.pick){mo=`<div class="mbox"><p class="mt">이번 타석 투수 미션</p><p class="ms">하나를 고르세요 · 타자에게도 공개돼요</p>${M.offer.map(k=>`<button data-act="mis" data-v="${k}"><b>${MISSIONS[k].n}</b><span>${MISSIONS[k].d}</span><em>→ ${kwFmt(MISSIONS[k].rw)}</em></button>`).join('')}</div>`;
       h=`<p class="hint"><b>화면 가운데에서 미션을 고르세요</b></p><div class="row1"><span style="flex:1"></span>${infoBtn}</div>`}
     else{
@@ -119,7 +119,7 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
       const tip=!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b>화면을 탭하면 투구</b>${pkTip}${G.prev?`<br><small>직전 공과 같은 칸에 보이면 <b class="red">같은 구속</b>은 타자 ${kwFmt('[강화]')}, <b class="grn">터널링</b>은 타자 ${kwFmt('[약화]')} (체력 −2)</small>`:''}`;
       h=`<p class="hint">${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${tip}${cost>1?' · <b class="red">체력 −2</b>':''}</p>
 `;
-      if(G.mo[pt()]>=MO_NEED)sp=`${['rise','win'].map(k=>`<button class="${d.sp===k?'on':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
+      if(G.mo[pt()]>=MO_NEED)sp=`${spOpts(pt()).map(k=>`<button class="${d.sp===k?'on':''}${SP[k].own?' own':''}" data-act="psp" data-v="${k}" title="${SP[k].d}">${SP[k].n}</button>`).join('')}`;
       const vb=canVisit()?'<button data-act="visit" title="구종 덱을 모두 다시 섞고 손패를 새로 뽑아요 (수비 이닝마다 1번)">타임아웃</button>':'';
       // 가로 화면은 타임아웃 버튼을 무대 아래 여백에 띄워 오른쪽 패널(손패) 자리를 확보
       if(LAND.matches)vis=vb;else h+=`      <div class="row1">${vb}<span style="flex:1"></span>${infoBtn}</div>`;
@@ -132,7 +132,7 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
       !G.bsa.metro&&Q&&bx==='val'?`<b class="blue">[육감]</b> 직전 공(${Q.n})과 같은 구속 ${kwFmt('[강화]')}`:'',!G.bsa.metro&&Q&&bx==='metro'?`<b class="blue">[템포]</b> 직전 공(${Q.n})과 같은 구종 ${kwFmt('[강화]')}`:'',
       G.linkOn&&!G.swung?`<b class="blue">[연결]</b> 첫 스윙 ${kwFmt('[강화]')}`:'',
       G.rev&&G.rev.length?`<b class="blue">투수 손패 공개</b> ${G.rev.map(e=>PITCHES[e.k].n).join('·')}`:'',
-      pd.eye?'<b class="gold">동체 시력</b>':'',pd.zero?`<b class="gold">퍼스트 스트라이크</b> ${inZ(pd.r,pd.c)?'존 안 · 도착 칸 공개':'아무것도 안 보임 → 볼'}`:'',pd.dstl?'<b class="gold">딜레이드 스틸</b>':'',bspOn()].filter(Boolean).join(' · ');
+      Object.keys(G.psa||{}).filter(k=>k!==pd.sp).map(k=>`<b class="red">투수 [${SP[k].n}]</b>`).join(' · '),pd.eye?'<b class="gold">동체 시력</b>':'',pd.zero?`<b class="gold">퍼스트 스트라이크</b> ${inZ(pd.r,pd.c)?'존 안 · 도착 칸 공개':'아무것도 안 보임 → 볼'}`:'',pd.dstl?'<b class="gold">딜레이드 스틸</b>':'',bspOn()].filter(Boolean).join(' · ');
     const tip=s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b>화면을 탭하면 스윙</b> · 카드를 위로 던지면 기다리기';
     h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>
 `;
@@ -189,7 +189,8 @@ function deckBox(){
   const b=G.bs,cnt=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{}),x=cnt(b.disc),all=G.deck[bt()];
   return`<table><thead><tr><th>카드</th><th>모양</th><th class="n">최초</th><th class="n">사용·버림</th></tr></thead><tbody>${Object.keys(all).map(k=>`<tr><td>${CARDS[k].n}</td><td>${mini(k,8)}</td><td class="n">${all[k]}</td><td class="n">${x[k]||0}</td></tr>`).join('')}</tbody></table><p class="muted">덱 ${b.draw.length}장 · 손패 ${b.hand.length}장. 남은 카드 구성은 비공개.${b.draw.length?'':' 덱이 바닥나서 이제부터는 안간힘(진한 칸 1개) 카드만 받아요.'}</p>`;
 }
-const repBox=()=>{const t=pt(),hp=hideP(),sta=seenSta(),stg=G.phase==='pitch'?curStg():G.pend?G.pend.stg:curStg(),pc=G.pc[t],dsc=hp?G.pv.disc:pc.disc,used=k=>dsc.filter(x=>x===k).length;return`<p class="muted">체력 ${sta}/${STA_MAX} · ${STG[stgOf(sta)]} · 이번 이닝 타임아웃 ${G.visit[t]?'남음':'사용함'} · 투수 덱 ${pc.draw.length}장, 손패 ${hp?G.pv.hand:pc.hand.length}장</p><table><thead><tr><th>구종</th><th>구속</th><th>움직임</th><th class="n">최초</th><th class="n">사용</th></tr></thead><tbody>${G.pit[t].map(k=>{const e=effMv(k,stg),P=PITCHES[k],ch=e.up!==P.up||e.arm!==P.arm,u=used(k),out=u>=G.pdeck[t][k];return`<tr${out?' class="gone"':''}><td>${P.n}${out?' <span class="muted">(소진)</span>':''}</td><td>${SPD[P.t]}</td><td>${mv(e)}${ch?` <span class="muted">(원래 ${mv(P)})</span>`:''}</td><td class="n">${G.pdeck[t][k]}</td><td class="n">${u}</td></tr>`}).join('')}</tbody></table><p class="muted">소진된 구종은 다시 섞일 때까지 던질 수 없어서 후보 칸에서도 빠져요.</p>`};
+const pcHead=t=>{const k=G.pk[t],Q=PCARDS[k];return`<div class="pchd"><span class="lucard bcw">${pitCard(k)}</span><div><p class="lutop"><b class="btnm">${Q.n}</b> ${Q.hand==='L'?'좌투':'우투'}</p><p><b>[${Q.tr}]</b> ${kwFmt(Q.td)}</p><p><b>필살기 [${Q.sp}]</b> ${kwFmt(Q.sd)}</p></div></div>`};
+const repBox=()=>{const t=pt(),hp=hideP(),sta=seenSta(),stg=G.phase==='pitch'?curStg():G.pend?G.pend.stg:curStg(),pc=G.pc[t],dsc=hp?G.pv.disc:pc.disc,used=k=>dsc.filter(x=>x===k).length;return`${pcHead(t)}<p class="muted">체력 ${sta}/${STA_MAX} · ${STG[stgOf(sta)]} · 이번 이닝 타임아웃 ${G.visit[t]?'남음':'사용함'} · 투수 덱 ${pc.draw.length}장, 손패 ${hp?G.pv.hand:pc.hand.length}장</p><table><thead><tr><th>구종</th><th>구속</th><th>움직임</th><th class="n">최초</th><th class="n">사용</th></tr></thead><tbody>${G.pit[t].map(k=>{const e=effMv(k,stg),P=PITCHES[k],ch=e.up!==P.up||e.arm!==P.arm,u=used(k),out=u>=G.pdeck[t][k];return`<tr${out?' class="gone"':''}><td>${P.n}${out?' <span class="muted">(소진)</span>':''}</td><td>${SPD[P.t]}</td><td>${mv(e)}${ch?` <span class="muted">(원래 ${mv(P)})</span>`:''}</td><td class="n">${G.pdeck[t][k]}</td><td class="n">${u}</td></tr>`}).join('')}</tbody></table><p class="muted">소진된 구종은 다시 섞일 때까지 던질 수 없어서 후보 칸에서도 빠져요.</p>`};
 // 타석 기록: 이번 타석부터 거슬러 올라가며 투구(구종·높이·타격 결과)와 견제, 타석 결과(점수)
 const evRes=e=>{
   const pts=e.runs?` <b class="gold">(${e.runs}점)</b>`:'';

@@ -69,6 +69,22 @@ const PLAYERS={
   p39:{c:'drill',n:'포트리스',bat:'좌',x:'fortress',tr:'큰 손',td:'타석을 시작할 때 카드를 1장 더 뽑습니다 (첫 공에 손패 4장).',sp:'카드 순환',sd:'쓰는 즉시 손패를 모두 버리고 같은 수만큼 새로 뽑습니다.'},
   p40:{c:'drill',n:'록',bat:'우',x:'rock',tr:'최후의 수단',td:'덱이 다 떨어지면 안간힘 대신 정조준 카드를 받습니다.',sp:'바닥 긁기',sd:'덱이 다 떨어졌을 때 쓸 수 있습니다. 쓰는 즉시 버린 카드를 모두 덱에 다시 섞습니다.'},
   p41:{c:'drill',n:'아틀라스',bat:'좌',x:'atlas',tr:'밀어내기 압박',td:'볼넷으로 출루하면 [압박 2]',sp:'끈질긴 승부',sd:'이번 타석 동안 볼넷으로 출루하면 [압박 3], 기세 +2.'}};
+// 투수 카드: 한 경기에 한 명(교체 없음). 역할군 없이 좌/우투(hand)·특성(x로 판정 코드에서 찾음)·고유 필살기 하나.
+// 구종은 투수 덱에서 자유롭게 고르고, 특성은 어울리는 구종 조합(ex: 예시)을 밀어 줌. 필살기는 공용 2종(라이징·위닝샷)과 함께 고를 수 있음
+// 필살기 지속: 이번 공(마구·폭포·스크루·결정구·완벽한 배합) / 이번 공부터 타석 끝까지(타이밍 뺏기·전력투구·병살 유도 → G.psa)
+const PCARDS={
+  q01:{n:'템포',hand:'R',x:'tempo',tr:'완급',td:'구속이 2단계 다른 공을 이어 던지면 보이는 칸이 달라도 타이밍이 흔들립니다(타자 [약화]). 그래도 체력은 1 더 들지 않습니다.',sp:'타이밍 뺏기',sd:'이번 공부터 타석이 끝날 때까지, 구속이 1단계만 달라도 2단계 차이처럼 타이밍이 흔들립니다(타자 [약화]).',ex:'포심·커브·너클커브처럼 빠른 공과 느린 공을 섞는 덱'},
+  q02:{n:'스핀',hand:'L',x:'spin',tr:'회전력',td:'2스트라이크에서 움직임이 2칸인 구종(옆이든 아래든)을 빗맞히면 타자 [약화](파울 대신 헛스윙). 한계가 되어도 움직임이 줄지 않습니다.',sp:'마구',sd:'이번 공은 옆으로 한 칸 더 휩니다(옆 움직임이 없는 구종은 그대로).',ex:'슬라이더·스위퍼·커브·스크루볼처럼 크게 휘는 덱'},
+  q03:{n:'트리오',hand:'R',x:'trio',tr:'3구종 장인',td:'3구종 덱이면 타석마다 미션을 2장이 아니라 3장 중에서 고르고, 미션을 달성할 때마다 기세 +2 더.',sp:'완벽한 배합',sd:'이번 공에 타자 [약화]. 그리고 이번 타석의 미션을 바로 달성합니다(이미 달성했으면 쓸 수 없음).',ex:'포심·슬라이더·체인지업 같은 3구종 덱'},
+  q04:{n:'원픽',hand:'R',x:'onepick',tr:'주무기',td:'덱에 4장 넣은 구종(주무기)을 두 번 연속 던지면, 보이는 칸과 관계없이 알고도 못 칩니다: 타자 [약화].',sp:'결정구',sd:'이번 공을 던진 뒤, 다음 공에 주무기(가장 많이 넣은 구종) 한 장을 덱이나 버린 카드에서 손패로 더 가져옵니다.',ex:'한 구종을 4장 넣은 덱'},
+  q05:{n:'폴',hand:'R',x:'fall',tr:'낙차',td:'아래로 2칸 이상 떨어지는 공을 맞히면 타구 높이가 한 단계 낮아집니다(뜬공 → 라인드라이브 → 땅볼). 타자의 [상승]과는 서로 상쇄.',sp:'폭포',sd:'이번 공은 실제 도착이 한 칸 더 아래로 떨어집니다.',ex:'스플리터·커브·너클커브처럼 떨어지는 공이 많은 덱'},
+  q06:{n:'볼트',hand:'R',x:'bolt',tr:'묵직한 공',td:'체력이 정상(7 이상)일 때 빠른 구종이 높게(스트라이크 존 맨 위 줄 이상) 도착했는데 정타로 맞히면 타자 [약화].',sp:'전력투구',sd:'이번 공부터 타석이 끝날 때까지 모든 공에 타자 [약화]. 대신 그동안 투구 체력이 2배로 듭니다.',ex:'포심·투심·커터 같은 빠른 공이 많은 덱'},
+  q07:{n:'리버스',hand:'L',x:'rev',tr:'역회전',td:'직전 공과 같은 칸이나 바로 왼쪽·오른쪽 칸에서 보이는데 옆으로 휘는 방향이 반대인 구종이면 타자 [약화].',sp:'스크루',sd:'이번 공은 옆으로 한 칸 덜 휩니다(옆 움직임이 없는 구종은 그대로).',ex:'슬라이더와 체인지업처럼 양쪽으로 휘는 구종을 섞은 덱'},
+  q08:{n:'앵커',hand:'R',x:'anchor',tr:'위기관리',td:'득점권(2·3루)에 주자가 있을 때 시작한 타석을 아웃으로 끝내면 체력 +2 더.',sp:'병살 유도',sd:'이번 공부터 타석이 끝날 때까지 땅볼을 잡은 내야수가 공을 더 빨리 처리합니다(병살이 쉬움).',ex:'어떤 덱에도 어울리는 운영형'}};
+for(const P of Object.values(PCARDS))SP[P.x]={n:P.sp,d:P.sd,own:1};
+// 투수 카드가 없던 예전 덱: 우투는 앵커, 좌투는 스핀
+const PDEF={R:'q08',L:'q02'};
+const pcKey=d=>d&&PCARDS[d.pk]?d.pk:PDEF[d&&d.hand==='L'?'L':'R'];
 // 기본 타순: 1 플래시 2 호크 3 발렌타인 4 훌리오 5 레온 6 막심 7 클라크 8 헤르메스 9 노아
 const DEF_LINEUP=['p01','p02','p06','p04','p05','p07','p03','p10','p09'];
 // 수비 위치는 선수에 고정하지 않고 타순 칸마다 사용자가 정한다(지명타자 포함 9자리, 투수는 투수 덱)
@@ -77,7 +93,7 @@ const POS=['C','1B','2B','3B','SS','LF','CF','RF','DH'],POSN={C:'포수','1B':'1
 const DEF_POS=['SS','3B','DH','RF','LF','CF','C','2B','1B'];
 const posOf=b=>Array.isArray(b&&b.pos)&&b.pos.length===9&&new Set(b.pos).size===9&&b.pos.every(p=>POS.includes(p))?b.pos:DEF_POS;
 const lineupOf=b=>Array.isArray(b&&b.lineup)&&b.lineup.length===9&&b.lineup.every(k=>!k||PLAYERS[k])?b.lineup:DEF_LINEUP;
-const blank=()=>({hand:'R',pit:[...PITCHERS[0].p],pdeck:presetPD(PITCHERS[0]),deck:{...BATTERS.bal.d},lineup:[...DEF_LINEUP],pos:[...DEF_POS]});
+const blank=()=>({pk:PITCHERS[0].pk,hand:PCARDS[PITCHERS[0].pk].hand,pit:[...PITCHERS[0].p],pdeck:presetPD(PITCHERS[0]),deck:{...BATTERS.bal.d},lineup:[...DEF_LINEUP],pos:[...DEF_POS]});
 function loadB(t){try{const s=JSON.parse(localStorage.getItem('sbb-build-'+t));if(s&&s.pit&&s.deck&&s.pit.length>=NMIN&&s.pit.length<=NPIT&&s.pit.every(k=>PITCHES[k])&&Object.keys(s.deck).every(k=>CARDS[k])&&deckN(s.deck)===DECK_N&&deckC(s.deck)<=DECK_COST){if(!pdOk(s.pit,s.pdeck))s.pdeck=evenPD(s.pit);return s}}catch(e){}return blank()}
 function saveB(t){try{localStorage.setItem('sbb-build-'+t,JSON.stringify({pit:SET.b[t].pit,pdeck:SET.b[t].pdeck,deck:SET.b[t].deck}))}catch(e){}}
-function randB(){const P=PITCHERS[Math.random()*PITCHERS.length|0],K=Object.keys(BATTERS),D=BATTERS[K[Math.random()*K.length|0]];return{pit:[...P.p],pdeck:presetPD(P),deck:{...D.d},name:`${P.n} · ${D.n}`}}
+function randB(){const P=PITCHERS[Math.random()*PITCHERS.length|0],K=Object.keys(BATTERS),D=BATTERS[K[Math.random()*K.length|0]];return{pk:P.pk,hand:PCARDS[P.pk].hand,pit:[...P.p],pdeck:presetPD(P),deck:{...D.d},name:`${P.n} · ${D.n}`}}

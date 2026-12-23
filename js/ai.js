@@ -10,7 +10,12 @@ function aiPitch(){
   {const t=pt(),gone=G.pit[t].length-possible(t).length;if(canVisit()&&(new Set(G.pc[t].hand).size<=1||gone>=2||gone>=1&&(G.bases[1]||G.bases[2])))doVisit(t)}
   const rep=[...new Set(G.pc[pt()].hand)],stg=curStg(),types=Object.keys(G.deck[bt()]),cands=[];
   {const h=G.pc[pt()].hand,dup=h.findIndex((k,i)=>h.indexOf(k)!==i);if(pickB()&&pickB()<=2&&!G.nolead&&h.length>=pHand(pt())&&dup>=0&&rnd()<.2){const hv=G.half,iv=G.inning;doPick(pt(),dup);if(G.phase!=='pitch'||G.half!==hv||G.inning!==iv||G.over)return false}}
-  const full=G.mo[pt()]>=MO_NEED,sp=full&&G.strikes===2&&rnd()<.8?'win':full&&(G.bases[1]||G.bases[2])&&rnd()<.6?'rise':null;
+  const full=G.mo[pt()]>=MO_NEED,risp=G.bases[1]||G.bases[2];let sp=full&&G.strikes===2&&rnd()<.8?'win':full&&risp&&rnd()<.6?'rise':null;
+  // 투수 고유 필살기: 움직임형은 라이징 대신 절반쯤, 타석 지속형은 타석 초반, 나머지는 쓸 만할 때
+  if(full){const ox=ptX(),ok=spOpts(pt()).includes(ox),h=G.pc[pt()].hand;
+    if(ok&&sp==='rise'&&['spin','fall','rev'].includes(ox)&&rnd()<.5)sp=ox;
+    else if(ok&&!sp&&G.log.length<=1&&(ox==='bolt'&&risp||ox==='anchor'&&G.bases[0]&&G.outs<2||ox==='tempo'&&G.bases.some(Boolean))&&rnd()<.6)sp=ox;
+    else if(ok&&!sp&&(ox==='trio'&&G.mo[pt()]>=MO_NEED*2&&G.mis&&G.mis.pick&&!G.mis.done&&rnd()<.5||ox==='onepick'&&!h.includes(mainPk(pt()))&&rnd()<.6))sp=ox}
   const M=G.mis;
   for(const pk of rep)for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const e0=effFor(pk,stg,sp);if(!valid(pk,r,c,e0))continue;
@@ -112,6 +117,11 @@ function resolve(a){
       if(A.jackal&&!z)K(1,'필살기 [아무 공이나] 볼 존 공');
       if(gold&&x==='needle'&&CARDS[ck].p.join('').split('D').length===2)K(1,'특성 [바늘구멍] 진한 칸 1개 카드로 정타');
       if(gold&&x==='silk'&&P.t===2)K(1,'특성 [체인지업 킬러] 중간 구속 공 정타');
+      // 투수 특성·필살기
+      if(ptX()==='bolt'&&cv==='D'&&pd.stg===0&&P.t===1&&r<=2)K(-1,'투수 특성 [묵직한 공] 체력 정상 · 높은 빠른 공 정타');
+      if(ptX()==='spin'&&cv!=='D'&&G.strikes===2&&(Math.abs(P.up)===2||Math.abs(P.arm)===2))K(-1,'투수 특성 [회전력] 2스트라이크 · 크게 휘는 공 빗맞음');
+      if(pd.sp==='trio')K(-1,'투수 필살기 [완벽한 배합]');
+      if(G.psa&&G.psa.bolt)K(-1,'투수 필살기 [전력투구]');
       if(gold&&x==='core'&&st===-1){st=0;T('정타 집중','정타 보정 합계 −1 → 0으로 봄')}
     }
     if(cv==='L'&&A.dom){A.domN=(A.domN||0)+1;S('커트, 커트!',`빗맞음 ${A.domN}/${DOM_WIN}`)}
@@ -138,7 +148,8 @@ function resolve(a){
     else if(res==='F'){call='F';R.steps.push('빗맞음 → 파울')}
     else{
       // [상승] n: 타구 높이를 n단계 올림(땅볼 → 라인드라이브 → 뜬공)
-      const tr0=r<=2?'F':r===3?'N':'G',up=liftN(gold,lo,nx,x),tr=TRS[Math.min(2,TRS.indexOf(tr0)+up.n)],dir=dc<0?'당겨친':dc>0?'밀어친':'중견수 방향',bl=res==='B';
+      const fallG=ptX()==='fall'&&pd.e.up>=2&&r<4,tr0=TRS[Math.max(0,TRS.indexOf(r>=4?'G':r<=2?'F':'N')-(fallG?1:0))],up=liftN(gold,lo,nx,x),tr=TRS[Math.min(2,TRS.indexOf(tr0)+up.n)],dir=dc<0?'당겨친':dc>0?'밀어친':'중견수 방향',bl=res==='B';
+      if(fallG)R.steps.push(`투수 특성 [낙차] 크게 떨어지는 공 · 타구 높이 한 단계 아래(${TRJ[tr0]})`);
       if(up.n)R.steps.push(`[상승${up.n>1?' '+up.n:''}] ${up.src}${tr!==tr0?` · ${TRJ[tr0]} → ${TRJ[tr]}`:' · 이미 뜬공'}`);
       let e=pickCell(bl?BLOOP[tr]:TABLE[res][tr]);
       R.steps.push(`${bl?'빗맞은 타구':res>=4?'완벽한 타구':res===3?'좋은 타구':'약한 타구'} · ${height(r)} 공 → ${bl?(tr==='G'?'느리게 튀는 땅볼':'내야를 살짝 넘는 짧은 뜬공'):`${TRJ[tr]} · ${cellTxt(e)}`}`);
@@ -206,7 +217,9 @@ function resolve(a){
     if(M.pick==='first'&&firstPitch&&(call==='S'||call==='F')){M.done=true;pd.mis='first';G.sta[t]=Math.min(STA_MAX,G.sta[t]+2)}
     if(M.pick==='k3'&&R.end==='삼진'&&G.log.length<4){M.done=true;pd.mis='k3';G.sta[t]=Math.min(STA_MAX,G.sta[t]+2);gain(t,2,'미션',R)}
   }
-  if(pd.mis){if(pd.mis==='tunnel')gain(t,3,'미션',R);R.mis=pd.mis;(R.mo=R.mo||[]).unshift(`${TEAM[t]} 미션 달성: ${MISSIONS[pd.mis].n} → ${MISSIONS[pd.mis].rw}`)}
+  if(pd.mis){if(pd.mis==='tunnel')gain(t,3,'미션',R);if(pd.mis==='k3'&&pd.sp==='trio')gain(t,2,'미션',R);R.mis=pd.mis;(R.mo=R.mo||[]).unshift(`${TEAM[t]} 미션 달성: ${MISSIONS[pd.mis].n} → ${MISSIONS[pd.mis].rw}`);
+    // 트리오 [3구종 장인]: 3구종 덱이면 미션 달성마다 기세 +2 더
+    if(pcX(t)==='trio'&&G.pit[t].length===3)gain(t,2,'[3구종 장인]',R)}
   G.log.push({pk:R.pk,r,c,txt:R.inplay?R.end:call==='S'?(a.type==='take'?'루킹 스트라이크':'헛스윙'):call==='B'?'볼':call==='H'?'몸에 맞는 공':'파울'});
   recAB({pk:R.pk,r,c,a:a.type,cv:R.cv||null,sh:!!R.sh,bunt:!!(nx.hermes&&a.type!=='take'),call,end:R.end||null,runs:R.runs,sp:[pd.sp?SP[pd.sp].n:null,R.bsp&&PLAYERS[R.bsp]?PLAYERS[R.bsp].sp:null].filter(Boolean)});
   G.res=R;G.phase='result';render();
@@ -299,7 +312,7 @@ function next(){
   // 이닝(또는 경기)이 끝나는 순간에 공수 교대 / 경기 종료 연출
   if(G.outs>=3||finNow())inningCut(finNow()?'end':'half');
   if(G.win!=null)return gameOver();
-  G.li[bt()]++;G.paHalf++;{const k=Math.max(0,Math.min(3,G.outs-(G.o0||0)));G.sta[pt()]=Math.min(STA_MAX,G.sta[pt()]+OUT_REC[k])}
+  G.li[bt()]++;G.paHalf++;{const k=Math.max(0,Math.min(3,G.outs-(G.o0||0)));G.sta[pt()]=Math.min(STA_MAX,G.sta[pt()]+OUT_REC[k]+(k&&G.risp0&&ptX()==='anchor'?2:0))} // 앵커 [위기관리]: 득점권에서 시작한 타석을 아웃으로 끝내면 +2 더
   if(G.half===1&&G.inning>=G.inn&&G.score[1]>G.score[0])return gameOver();
   if(G.outs>=3)return endHalf();
   startAB();

@@ -7,8 +7,9 @@ const PITCHES={
   KC:{n:'너클커브',ab:'너클',t:3,up:2,arm:0}, SV:{n:'슬러브',ab:'슬러',t:3,up:1,arm:2},
   SC:{n:'스크루볼',ab:'스크',t:3,up:1,arm:-2}, CC:{n:'서클체인지업',ab:'서클',t:2,up:1,arm:-2}};
 const SPD=['','빠름','중간','느림'];
-const PITCHERS=[{n:'파이어볼러',p:['FF','FC','SL','FS'],c:[4,2,2,2]},{n:'기교파',p:['SI','CH','CU','SW'],c:[3,3,2,2]},{n:'싱커볼러',p:['SI','CC','SV','KC'],c:[4,2,2,2]},{n:'느림의 미학',p:['FF','CH','CU','SC'],c:[2,3,3,2]},
-  {n:'정통파 3구종',p:['FF','SL','CH'],c:[4,3,3]},{n:'스플리터 에이스',p:['FF','FS','CU'],c:[4,4,2]},{n:'땅볼 유도 3구종',p:['SI','CH','SW'],c:[4,3,3]}];
+// 추천 구종 덱. pk: 어울리는 투수 카드(js/team.js PCARDS) — AI 팀은 이 짝으로 나옴
+const PITCHERS=[{n:'파이어볼러',p:['FF','FC','SL','FS'],c:[4,2,2,2],pk:'q06'},{n:'기교파',p:['SI','CH','CU','SW'],c:[3,3,2,2],pk:'q07'},{n:'싱커볼러',p:['SI','CC','SV','KC'],c:[4,2,2,2],pk:'q08'},{n:'느림의 미학',p:['FF','CH','CU','SC'],c:[2,3,3,2],pk:'q01'},
+  {n:'정통파 3구종',p:['FF','SL','CH'],c:[4,3,3],pk:'q03'},{n:'스플리터 에이스',p:['FF','FS','KC'],c:[3,4,3],pk:'q05'},{n:'땅볼 유도 3구종',p:['SI','CH','SW'],c:[4,3,3],pk:'q04'},{n:'회전파',p:['SL','SW','CU','SC'],c:[3,3,2,2],pk:'q02'}];
 // 구종은 3개 또는 4개
 const NMIN=3,NPIT=4;
 const evenPD=pit=>Object.fromEntries(pit.map((k,i)=>[k,Math.floor(10/pit.length)+(i<10%pit.length?1:0)]));

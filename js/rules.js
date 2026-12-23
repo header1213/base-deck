@@ -14,12 +14,20 @@ const shrink=v=>Math.abs(v)===2?Math.sign(v):v;
 // 좌투는 옆 무브먼트 방향이 반대
 const curPH=()=>G&&G.phand?G.phand[pt()]:'R';
 const baseMv=(k,hd)=>{const P=PITCHES[k];return{up:P.up,arm:(hd||curPH())==='L'?-P.arm:P.arm}};
-// 한계(stg 2)에서만 움직임 2칸 → 1칸. 지침(stg 1)은 타자가 [간파](commitPitch)
-const effMv=(k,stg,hd)=>{const P=baseMv(k,hd);return stg>=2?{up:shrink(P.up),arm:shrink(P.arm)}:P};
+// 한계(stg 2)에서만 움직임 2칸 → 1칸(스핀 [회전력]은 그대로). 지침(stg 1)은 타자가 [간파](commitPitch)
+const effMv=(k,stg,hd)=>{const P=baseMv(k,hd);return stg>=2&&ptX()!=='spin'?{up:shrink(P.up),arm:shrink(P.arm)}:P};
 const curStg=()=>G?stgOf(G.sta[pt()]):0;
 const mvOf=k=>effMv(k,curStg());
 const shownOf=p=>{const e=p.e||mvOf(p.pk);return{r:p.r-e.up,c:p.c-e.arm}};
-const pitchCost=pk=>1+(G.prev&&Math.abs(PITCHES[pk].t-PITCHES[G.prev.pk].t)===2?1:0);
+// ── 투수 카드(js/team.js PCARDS): G.pk[팀]. pcX = 그 팀 투수의 특성·필살기 식별자, ptX = 지금 던지는 투수
+const pcX=t=>G&&G.pk&&PCARDS[G.pk[t]]?PCARDS[G.pk[t]].x:null, ptX=()=>pcX(pt());
+// 투수 필살기 선택지: 공용 2종 + 투수 고유 1개. 이번 타석에 이미 켠 것(타석 지속형)·미션을 이미 달성했을 때의 완벽한 배합은 빠짐
+const spOpts=t=>{const x=pcX(t);return['rise','win',x].filter(k=>k&&!(G.psa&&G.psa[k])&&!(k==='trio'&&G.mis&&G.mis.done))};
+const PSA_ON=['tempo','bolt','anchor']; // 이번 공부터 타석 끝까지 켜지는 투수 필살기
+// 주무기: 덱에 가장 많이 넣은 구종(같으면 먼저 고른 것)
+const mainPk=t=>G.pit[t].reduce((a,k)=>G.pdeck[t][k]>G.pdeck[t][a]?k:a,G.pit[t][0]);
+// 투구 체력: 1, 직전 공과 구속 2단계 차이면 +1(템포 [완급]은 없음). 전력투구 중이면 2배
+const pitchCost=(pk,sp)=>(1+(G.prev&&Math.abs(PITCHES[pk].t-PITCHES[G.prev.pk].t)===2&&ptX()!=='tempo'?1:0))*((G.psa&&G.psa.bolt)||sp==='bolt'?2:1);
 // ── 기세와 필살기: 팀마다 기세 5칸. 가득 차면 수비 때는 투수 필살기, 공격 때는 타자 필살기를 한 번 쓸 수 있음
 const MO_NEED=10,MO_MAX=25; // 기세: 수비 때 아웃 1개 = +1, 공격 때 출루 1번 = +1. 필살기 한 번에 10 소모, 최대 25까지 모아 둠
 const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'정타도 약한 타구로 만드는 공 (타자 [약화 2])'}};
@@ -100,7 +108,8 @@ function initP(t){const d=[];for(const[k,n] of Object.entries(G.pdeck[t]))for(le
 function pDraw(t){const p=G.pc[t];if(!p.draw.length){p.draw=shuffle(p.disc);p.disc=[]}if(p.draw.length)p.hand.push(p.draw.pop())}
 // 타자가 볼 때 아직 던질 수 있는 구종 = 최초 장수 − 버린 장수 > 0
 const possible=t=>G.pit[t].filter(k=>G.pdeck[t][k]-G.pc[t].disc.filter(x=>x===k).length>0);
-const effFor=(k,stg,sp)=>{const e=effMv(k,stg);return sp==='rise'?{up:e.up-1,arm:e.arm}:e};
+// 필살기로 바뀌는 실제 움직임: 라이징 한 칸 위 · 폭포 한 칸 아래 · 마구 옆으로 한 칸 더 · 스크루 옆으로 한 칸 덜
+const effFor=(k,stg,sp)=>{const e=effMv(k,stg),g=Math.sign(e.arm);return sp==='rise'?{up:e.up-1,arm:e.arm}:sp==='fall'?{up:e.up+1,arm:e.arm}:sp==='spin'?{up:e.up,arm:e.arm+g}:sp==='rev'?{up:e.up,arm:e.arm-g}:e};
 // 예상 도착 후보: 동체 시력(루카)은 실제 도착과 구종, 퍼스트 스트라이크(제로)는 존 안이면 도착 칸만(볼이면 아무것도 없음)
 function ghostsAll(p){if(p.eye)return[{k:p.pk,r:p.r,c:p.c,eye:1}];if(p.zero)return inZ(p.r,p.c)?[{k:p.pk,r:p.r,c:p.c,z0:1}]:[];const s=shownOf(p),hd_=p.hide||[];return(p.poss||possible(pt())).filter(k=>!hd_.includes(k)).map(k=>{const e=effMv(k,p.stg);return{k,r:s.r+e.up,c:s.c+e.arm}})}
 // 미션 판정(투구 시점): 직전 공과 이번 공으로 판단
@@ -112,13 +121,16 @@ function misHit(key,pk,r,c,e){
   return false;
 }
 function commitPitch(pk,r,c,sp){
+  // 필살기는 선택지에 있고 기세가 찼을 때만(아니면 없던 것으로)
+  if(sp&&(!spOpts(pt()).includes(sp)||G.mo[pt()]<MO_NEED))sp=null;
+  if(PSA_ON.includes(sp))G.psa[sp]=1;
   const t=pt(),stg=curStg(),poss=possible(t),un=poss.filter(k=>k!==pk),e=effFor(pk,stg,sp);
   // 타자가 스윙하기 전까지 보여줄 '던지기 전' 투수 상태
   G.pv={sta:G.sta[t],disc:G.pc[t].disc.slice(),hand:G.pc[t].hand.length,done:!!(G.mis&&G.mis.done)};
   // 정확한 눈(루카): 타석에서 처음 볼을 골라낸 바로 다음 공은 스트라이크인지 볼인지 보임
   const zk=pX(batKey())==='luca'&&G.balls===1&&G.log.length&&G.log[G.log.length-1].txt==='볼'?(inZ(r,c)?'S':'B'):null;
   const side=sideOf(),hbC=hbpC();
-  G.pend={pk,r,c,e,stg,poss,zk,hide:[],cost:pitchCost(pk),sp:sp||null,pow:sp==='win'?2:0,side,hbC};
+  G.pend={pk,r,c,e,stg,poss,zk,hide:[],cost:pitchCost(pk,sp),sp:sp||null,pow:sp==='win'?2:0,side,hbC};
   // [간파]: 투수가 지침 이상이면 1번 · 실크 필살기 [변화 대응]이 켜져 있으면 1번 · 체인 [파울 커트]로 쌓인 만큼
   if(stg>=1)kanpa(G.pend,1);
   if(G.bsa.silk)kanpa(G.pend,1);
@@ -128,6 +140,10 @@ function commitPitch(pk,r,c,sp){
   const M=G.mis;
   if(M&&M.pick&&!M.done&&misHit(M.pick,pk,r,c,e)){M.done=true;G.pend.mis=M.pick;
     if(M.pick==='slow')G.pend.pow+=1;else if(M.pick==='hilo')G.sta[t]=Math.min(STA_MAX,G.sta[t]+2)}
+  // 완벽한 배합(트리오): 고른 미션을 바로 달성. 기세 보상(같은 터널·빠른 승부)은 결과 때(resolve)
+  if(sp==='trio'&&M&&M.pick&&!M.done){M.done=true;G.pend.mis=M.pick;if(M.pick==='slow')G.pend.pow+=1;else if(M.pick!=='tunnel')G.sta[t]=Math.min(STA_MAX,G.sta[t]+2)}
+  // 결정구(원픽): 다음 공에 주무기 한 장을 더 가져옴(beginPitch)
+  if(sp==='onepick')G.pc[t].tut=1;
 }
 const ghostsOf=p=>ghostsAll(p);
 // [간파] n: 이번 공이 아닌 구종 n개를 예상 후보에서 뺌(이미 빠진 것 제외)
@@ -155,19 +171,32 @@ const pat=(k,pin)=>{const p=lhb()?CARDS[k].p.map(s=>[...s].reverse().join('')):C
 function cover(k,sr,sc,ar,ac,pin){const p=pat(k,pin),y=ar-sr+1,x=ac-sc+1;if(y<0||y>2||x<0||x>2)return null;const ch=p[y][x];return ch==='.'?null:ch}
 function mini(k,s=12,canon){const p=canon?CARDS[k].p:pat(k),u=typeof s==='number'?s+'px':s;return`<span class="mini" style="grid-template-columns:repeat(3,${u})">${p.join('').split('').map((ch,i)=>`<i class="${ch==='.'?'e':ch}${i===4?' ctr':''}" style="width:${u};height:${u}"></i>`).join('')}</span>`}
 // 구속 변화(터널링): 이전 공 대비 이번 공의 타격 보정 m(+1 [강화] / −1 [약화]). pk: 다른 구종이었다면(예상 후보 색칠용)
-function tunnel(pend,pk=pend.pk){
+// pub: 타자 화면용(이번 공에 막 쓴 필살기는 결과 전까지 숨김)
+function tunnel(pend,pk=pend.pk,pub){
   const x=pX(batKey()),A=G.bsa||{};
   if(A.metro)return{m:1,t:'필살기 [완벽한 박자] · 구속 변화와 관계없이 [강화]'};
   if(!G.prev)return{m:0,t:'타석 첫 공 · 보정 없음'};
   const Q=PITCHES[G.prev.pk],s=shownOf(pend),d=Math.abs(PITCHES[pk].t-Q.t);
   if(x==='metro'&&pk===G.prev.pk)return{m:1,t:`이전 공과 같은 구종(${Q.n}) · [템포] 위치와 관계없이 [강화]`};
+  // 원픽 [주무기]: 4장 넣은 구종을 연속으로 던지면 위치와 관계없이 [약화](알고도 못 침)
+  if(ptX()==='onepick'&&G.pdeck[pt()][pk]===4&&pk===G.prev.pk)return{m:-1,t:`이전 공과 같은 주무기(${Q.n}) 연속 · 투수 특성 [주무기] 알고도 못 침 [약화]`};
+  // 리버스 [역회전]: 보이는 칸이 직전 공과 같거나 바로 왼쪽·오른쪽이고 옆으로 휘는 방향이 반대면 [약화] 하나 더
+  const rv=ptX()==='rev'&&s.r===G.prev.s.r&&Math.abs(s.c-G.prev.s.c)<=1&&baseMv(pk).arm*baseMv(G.prev.pk).arm<0,RV=' · 투수 특성 [역회전] 휘는 방향이 반대 [약화]';
+  // 타이밍 뺏기(템포 필살기): 구속 1단계 차이도 2단계처럼
+  const tp=G.psa&&G.psa.tempo&&!(pub&&pend.sp==='tempo')&&d===1,dd=tp?2:d,TP=tp?'투수 필살기 [타이밍 뺏기] ':'';
   if(s.r!==G.prev.s.r||s.c!==G.prev.s.c){
-    if(x==='val'&&!d)return{m:1,t:`이전 공(${Q.n})과 같은 구속 · [육감] 위치와 관계없이 [강화]`};
-    return{m:0,t:'이전 공과 보이는 위치가 다름 · 보정 없음'}}
-  if(!d)return{m:1,t:`이전 공(${Q.n})과 같은 위치·같은 구속 · 눈에 익음 [강화]`};
-  if(d===1)return{m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 1단계 차이 · 보정 없음`};
-  if(cX(batKey())==='laser')return{m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 2단계 차이 · [레이저] 흔들리지 않음`};
-  return{m:-1,t:`이전 공(${Q.n})과 같은 위치, 구속 2단계 차이 · 타이밍 흔들림 [약화]`};
+    // 템포 [완급]: 구속 2단계 차이는 보이는 칸이 달라도 타이밍이 흔들림
+    if(ptX()==='tempo'&&dd===2)return cX(batKey())==='laser'?{m:0,t:`이전 공(${Q.n})과 구속 ${d}단계 차이 · [레이저] 흔들리지 않음`}:{m:-1,t:`이전 공(${Q.n})과 구속 ${d}단계 차이 · ${TP}투수 특성 [완급] 위치와 관계없이 타이밍 흔들림 [약화]`};
+    if(x==='val'&&!d)return{m:rv?0:1,t:`이전 공(${Q.n})과 같은 구속 · [육감] 위치와 관계없이 [강화]${rv?RV:''}`};
+    return rv?{m:-1,t:`이전 공과 보이는 위치가 바로 옆${RV}`}:{m:0,t:'이전 공과 보이는 위치가 다름 · 보정 없음'}}
+  let o;
+  if(!d)o={m:1,t:`이전 공(${Q.n})과 같은 위치·같은 구속 · 눈에 익음 [강화]`};
+  else if(dd===1)o={m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 1단계 차이 · 보정 없음`};
+  else if(cX(batKey())==='laser')o={m:0,t:`이전 공(${Q.n})과 같은 위치, 구속 ${d}단계 차이 · [레이저] 흔들리지 않음`};
+  else o={m:-1,t:`이전 공(${Q.n})과 같은 위치, 구속 ${d}단계 차이 · ${TP}타이밍 흔들림 [약화]`};
+  // 리버스 [역회전]: 옆으로 휘는 방향이 직전 공과 반대면 [약화] 하나 더
+  if(rv)o={m:o.m-1,t:o.t+RV};
+  return o;
 }
 
 let G=null;
@@ -182,14 +211,14 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.23-1';
+const VER='2026.12.23-2';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
 function newGame(mode,inn,B,seed){
   let me=0;if(mode==='ai'){me=SET.side==='home'?1:SET.side==='rand'?(Math.random()<.5?0:1):0;if(me)B=[B[1],B[0]]}
   rnd=mode==='online'?seeded(seed):Math.random;
-  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],phand:[B[0].hand==='L'?'L':'R',B[1].hand==='L'?'L':'R'],lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],bsa:{},win:null,li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,hist:[],cur:null,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
+  G={mode,inn,nAct:0,pit:[B[0].pit,B[1].pit],pdeck:[B[0].pdeck,B[1].pdeck],pc:[null,null],deck:[B[0].deck,B[1].deck],pk:[pcKey(B[0]),pcKey(B[1])],phand:[PCARDS[pcKey(B[0])].hand,PCARDS[pcKey(B[1])].hand],psa:{},lu:[lineupOf(B[0]),lineupOf(B[1])],lpos:[posOf(B[0]),posOf(B[1])],inning:1,half:0,score:[0,0],outs:0,balls:0,strikes:0,bases:[0,0,0],bsa:{},win:null,li:[0,0],sta:[STA_MAX,STA_MAX],visit:[1,1],mo:[0,0],paHalf:0,hist:[],cur:null,phase:'pitch',pend:null,prev:null,draft:{},sel:{},bs:null,log:[],res:null,over:false,msg:'',me};
   initP(pt());startAB();
 }
 // 타석 기록(화면 전용): G.cur는 이번 타석, G.hist는 끝난 타석들. 판정에는 쓰지 않음
@@ -206,12 +235,13 @@ function startAB(){
   for(let i=0;i<2+(x==='fortress'?1:0);i++)drawCard();
   // 지난 타석에 견제로 줄어든 투수 손패는 이번 타석 첫 공 때 메움
   {const ph=G.pc[pt()];if(ph.pkl){ph.ref=ph.pkl;ph.pkl=0}}
-  G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.bsa={};G.prev=null;G.skip=0;G.extra=0;G.foul2=0;G.tun=0;G.swung=0;G.kanpaNext=0;G.nx={};G.trc=G.trc||{};
+  G.o0=G.outs;G.balls=G.strikes=0;G.log=[];G.bsa={};G.psa={};G.risp0=!!(G.bases[1]||G.bases[2]);G.prev=null;G.skip=0;G.extra=0;G.foul2=0;G.tun=0;G.swung=0;G.kanpaNext=0;G.nx={};G.trc=G.trc||{};
   // 연결(링크): 같은 이닝의 직전 타자가 안타 · 불붙은 방망이(리볼버): 이 선수의 직전 타석이 안타
   G.linkOn=x==='link'&&!!G.lastHit;G.revHot=x==='revolver'&&!!(G.phit&&G.phit[batKey()]);
   // 수 읽기(카운터): 타석을 시작할 때 투수 손패 한 장 공개
   G.rev=[];if(x==='counter'){const h=G.pc[pt()].hand;if(h.length)G.rev=[{k:h[rnd()*h.length|0],pre:1}]}
-  const mk=shuffle(Object.keys(MISSIONS)).slice(0,2);G.mis={offer:mk,pick:G.mode==='ai'&&!human(pt())?mk[rnd()*2|0]:null,done:false};
+  // 미션 2장(트리오 [3구종 장인] + 3구종 덱이면 3장) 중에서
+  const mk=shuffle(Object.keys(MISSIONS)).slice(0,ptX()==='trio'&&G.pit[pt()].length===3?3:2);G.mis={offer:mk,pick:G.mode==='ai'&&!human(pt())?mk[rnd()*mk.length|0]:null,done:false};
   beginPitch();
 }
 // 타석 중 덱이 바닥나면 다시 섞지 않고 '안간힘'(진한 칸 1개) 카드만 계속 받는다. 도미니크(끈질김)는 '커트', 록(최후의 수단)은 '정조준'
@@ -219,7 +249,10 @@ function drawCard(){const b=G.bs,x=pX(batKey());b.hand.push(b.draw.length?b.draw
 function beginPitch(){
   G.res=null;G.pend=null;G.nolead=0;G.draft={pk:null,r:null,c:null,sr:null,sc:null};G.phase='pitch';
   // 화면 연출용: 투구마다 진입 번호를 올리고, 이번에 새로 받은 구종 수를 기록(덱을 새로 꾸린 직후면 손패 전부)
-  {const ph=G.pc[pt()],h0=ph.fresh?0:ph.hand.length;for(let i=1+(ph.ref||0);i>0;i--)pDraw(pt());ph.ref=0;ph.newN=ph.hand.length-h0;ph.fresh=0;G.pseq=(G.pseq||0)+1}
+  {const ph=G.pc[pt()],h0=ph.fresh?0:ph.hand.length;for(let i=1+(ph.ref||0);i>0;i--)pDraw(pt());ph.ref=0;
+  // 결정구(원픽): 주무기 한 장을 덱(없으면 버린 카드)에서 손패로
+  if(ph.tut){ph.tut=0;const m=mainPk(pt());for(const L of[ph.draw,ph.disc]){const i=L.lastIndexOf(m);if(i>=0){ph.hand.push(L.splice(i,1)[0]);break}}}
+  ph.newN=ph.hand.length-h0;ph.fresh=0;G.pseq=(G.pseq||0)+1}
   if(!human(pt())){if(G.mode==='online'){render();return netPump()}const hv=G.half,iv=G.inning;if(aiPitch()===false||G.half!==hv||G.inning!==iv){if(G&&G.phase==='result'&&!G.over)render();return}return toBat()}
   render();
 }

@@ -9,9 +9,9 @@ const ICON={
   set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};
 const TABS=[['shop','상점'],['deck','덱'],['play','플레이'],['soc','친구·기록'],['set','설정']];
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
-// 덱 슬롯: 투수 덱과 타자 덱을 따로 5칸씩. {pcur,bcur,p:[{name,hand,pit,pdeck}],b:[{name,deck,lineup,pos}]}
+// 덱 슬롯: 투수 덱과 타자 덱을 따로 5칸씩. {pcur,bcur,p:[{name,pk,hand,pit,pdeck}],b:[{name,deck,lineup,pos}]}. pk: 투수 카드, hand는 투수 카드를 따름
 const NDECK=5;
-const pPart=(d,name)=>({name,hand:d.hand==='L'?'L':'R',pit:d.pit,pdeck:d.pdeck});
+const pPart=(d,name)=>{const pk=pcKey(d);return{name,pk,hand:PCARDS[pk].hand,pit:d.pit,pdeck:d.pdeck}};
 const bPart=(d,name)=>({name,deck:d.deck,lineup:d.lineup,pos:d.pos});
 const clampI=v=>Math.max(0,Math.min(NDECK-1,v|0));
 function loadDecks(){
@@ -28,10 +28,10 @@ function loadDecks(){
   return{pcur:0,bcur:0,p:Array.from({length:NDECK},(_,i)=>pPart(i?blank():B0(first),`투수 덱 ${i+1}`)),b:Array.from({length:NDECK},(_,i)=>bPart(i?blank():B0(first),`타자 덱 ${i+1}`))}}
 // 예전 기본 타순·수비 위치(도미니크 포함)를 손대지 않은 슬롯은 새 기본값으로 바꿈
 const OLD_LU=['p01','p02','p03','p04','p05','p06','p07','p08','p09'],OLD_POS=['CF','SS','RF','1B','3B','LF','DH','C','2B'],sameA=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
-const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.b.forEach(d=>{d.deck=trimDeck(mergeDeck(d.deck));if(sameA(d.lineup,OLD_LU)&&(d.pos==null||sameA(d.pos,OLD_POS))){d.lineup=[...DEF_LINEUP];d.pos=[...DEF_POS]}});s.p.forEach(d=>{if(d.hand!=='L')d.hand='R'});return s})());
+const decks=()=>SET.decks||(SET.decks=(()=>{const s=loadDecks();s.b.forEach(d=>{d.deck=trimDeck(mergeDeck(d.deck));if(sameA(d.lineup,OLD_LU)&&(d.pos==null||sameA(d.pos,OLD_POS))){d.lineup=[...DEF_LINEUP];d.pos=[...DEF_POS]}});s.p.forEach(d=>{d.pk=pcKey(d);d.hand=PCARDS[d.pk].hand});return s})());
 const myP=()=>decks().p[decks().pcur], myBt=()=>decks().b[decks().bcur];
 // 경기에 들고 가는 구성: 고른 투수 덱 + 고른 타자 덱
-const my=()=>{const P=myP(),T=myBt();return{name:`${P.name} · ${T.name}`,hand:P.hand,pit:P.pit,pdeck:P.pdeck,deck:T.deck,lineup:T.lineup,pos:T.pos}};
+const my=()=>{const P=myP(),T=myBt();return{name:`${P.name} · ${T.name}`,pk:P.pk,hand:P.hand,pit:P.pit,pdeck:P.pdeck,deck:T.deck,lineup:T.lineup,pos:T.pos}};
 const pOk=d=>!!d&&Array.isArray(d.pit)&&d.pit.every(k=>PITCHES[k])&&pdOk(d.pit,d.pdeck);
 const bOk=d=>!!d&&luFull(d)&&!!d.deck&&Object.keys(d.deck).every(k=>CARDS[k]&&!CARDS[k].tmp&&d.deck[k]>=1&&d.deck[k]<=MAX_COPY)&&deckN(d.deck)===DECK_N&&deckC(d.deck)<=DECK_COST;
 const saveMy=()=>{try{localStorage.setItem('sbb-decks',JSON.stringify(decks()))}catch(e){}};
@@ -78,7 +78,14 @@ function deckTab(){
   const sw=`<div class="seg2"><button class="${dk==='bat'?'on':''}" data-act="dk" data-v="bat">타자 덱</button><button class="${dk==='pit'?'on':''}" data-act="dk" data-v="pit">투수 덱</button></div>
   <div class="dkrow">${deckSlots('slot',dk==='pit'?'p':'b')}<button class="dname" data-act="rename" aria-label="덱 이름 바꾸기"><span>${esc(B.name)}</span>${PEN}</button></div>`;
   if(dk==='pit'){
-    return sw+`<div class="seg3"><button class="${B.hand!=='L'?'on':''}" data-act="phand" data-v="R">우투</button><button class="${B.hand==='L'?'on':''}" data-act="phand" data-v="L">좌투</button></div>
+    const Q=PCARDS[pcKey(B)];
+    // 위: 고른 투수 카드와 특성·필살기 · 가운데: 투수 카드 8장(누르면 바로 바뀜) · 아래: 구종 덱(지금처럼 자유롭게)
+    return sw+`<section class="pcsel"><div class="bcw pcbig">${pitCard(pcKey(B))}</div><div class="pcinfo"><h3><span class="btnm">${Q.n}</span> <small>${Q.hand==='L'?'좌투':'우투'}</small></h3>
+      <p><b>특성 [${Q.tr}]</b> ${kwFmt(Q.td)}</p><p><b>필살기 [${Q.sp}]</b> ${kwFmt(Q.sd)}</p><p class="muted">어울리는 덱: ${Q.ex}</p>${kwNote(Q.td+' '+Q.sd)}</div></section>
+    <div class="ldiv"><span>투수 카드</span></div>
+    <div class="ppool cards pcpool">${Object.keys(PCARDS).map(k=>`<button class="bcw${k===pcKey(B)?' on':''}" data-act="ppk" data-v="${k}" aria-pressed="${k===pcKey(B)}" aria-label="${PCARDS[k].n} ${PCARDS[k].hand==='L'?'좌투':'우투'} · 특성 ${PCARDS[k].tr}">${pitCard(k)}</button>`).join('')}</div>
+    <p class="muted">투수는 특성 하나와 고유 필살기 하나를 가져요. 필살기는 공용 필살기(라이징 패스트볼·위닝샷)와 함께 골라 쓸 수 있어요. 구종은 자유롭게 골라 특성과 어울리는 조합을 찾아보세요.</p>
+    <div class="ldiv"><span>구종 덱</span></div>
     <h2 class="sub">구종 ${B.pit.length}/${NPIT} · 구종 덱 ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2>
     <p class="muted">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 노리기 쉬워요.</p>
     <div class="row">${PITCHERS.map((p,i)=>`<button class="chip2" data-act="bpp" data-v="${i}">${p.n}</button>`).join('')}</div>
@@ -167,7 +174,7 @@ function modalHtml(){
     <p class="wait"><span class="dot"></span>${!P?'상대를 기다리는 중…':rd?'곧 시작해요…':'상대가 준비되면 바로 시작해요'}</p>
     <p class="muted">연결 상태: ${NET.room&&NET.room.connected&&NET.room.connected()?'연결됨':'연결 중'} · 이 방에 열린 화면 ${NET.n||1}개</p>
     <div class="btns"><button data-act="leave">나가기</button></div></div></div>`}
-  if(SET.modal==='deck'){const kd=SET.mk==='b'?'b':'p',cur=kd==='p'?decks().pcur:decks().bcur,ok=kd==='p'?pOk:bOk,sm=d=>kd==='p'?(d.pit.map(k=>PITCHES[k].n).join(' · ')||'구종 없음'):(Object.keys(d.deck).map(k=>CARDS[k].n).join(' · ')||'카드 없음');
+  if(SET.modal==='deck'){const kd=SET.mk==='b'?'b':'p',cur=kd==='p'?decks().pcur:decks().bcur,ok=kd==='p'?pOk:bOk,sm=d=>kd==='p'?`${PCARDS[pcKey(d)].n} · `+(d.pit.map(k=>PITCHES[k].n).join(' · ')||'구종 없음'):(Object.keys(d.deck).map(k=>CARDS[k].n).join(' · ')||'카드 없음');
     return`<div class="hmodal" data-act="close"><div class="hbox"><h2>${kd==='p'?'투수':'타자'} 덱 선택</h2><div class="dpick">${decks()[kd].map((d,i)=>`<button class="${cur===i?'on':''}" data-act="pickdeck" data-v="${i}"><span class="no">${i+1}</span><span class="nm"><b>${esc(d.name)}</b><small>${esc(sm(d))}</small></span>${ok(d)?'':'<em>미완성</em>'}</button>`).join('')}</div><div class="btns"><button data-act="editdeck">덱 편집</button><button class="pri" data-act="close">확인</button></div></div></div>`}
   if(SET.modal==='pdet'&&PLAYERS[SET.pk]){const k=SET.pk,P=PLAYERS[k],C=CLS[P.c],lu=lineupOf(myBt()),i=lu.indexOf(k),full=!lu.includes(null)&&lu.every(Boolean);
     return`<div class="hmodal" data-act="close"><div class="hbox pdet" role="dialog" aria-label="${P.n} 상세 보기">
@@ -209,7 +216,7 @@ function setupAct(a,v,ev,el){
   else if(a==='side'){SET.side=v;saveSet()}
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
-  else if(a==='phand'){P.hand=v;saveMy()}
+  else if(a==='ppk'&&PCARDS[v]){P.pk=v;P.hand=PCARDS[v].hand;saveMy()}
   else if(a==='skin'){const S=SKINS[v];
     // 처음 누르면 구매하고 바로 적용, 가진 스킨은 적용, 적용 중인 스킨은 해제. 한 번에 하나만 적용
     if(S&&SKIN.on===v){SKIN.on=null;SET.msg=`[${S.n}] 해제했어요.`;skinSave()}

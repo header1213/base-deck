@@ -29,8 +29,8 @@ js/                 순서대로 불러오는 일반 스크립트(전역 스코�
   scene.js          경기장 SVG: 카메라·구장·선수·타격/수비 장면·수비 연출(playField)
   sound.js          소리: 효과음(파일·합성)·경기 중 배경음, 설정의 효과음/배경음 켜기
   ui-game.js        경기 화면 UI: 그리드·손패·HUD·조작줄·정보 시트·공수교대/득점 연출
-  team.js           설정 상태(SET)·가상 선수·타순·덱 저장
-  card.js           선수 카드 그리기(batCard: 일러스트 자리·좌/우타 문양·이름 띠·역할군 표시)
+  team.js           설정 상태(SET)·가상 선수(PLAYERS)·투수 카드(PCARDS)·타순·덱 저장
+  card.js           선수 카드 그리기(batCard: 일러스트 자리·좌/우타 문양·이름 띠·역할군 표시 / pitCard: 투수 카드·좌/우투 문양)
   home.js           메인 화면(상점·덱·플레이·친구/기록·설정 탭)
   net.js            실시간 대전 연결(Claude 안: room, 밖: PeerJS)
   main.js           render() 진입점, 전역 이벤트·제스처, 초기화
