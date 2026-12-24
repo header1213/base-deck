@@ -253,12 +253,12 @@ function playField(df,first){
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
   // 다시 보기: 확대는 약하게(lite), 판정 순간 멈춤도 짧게
   svg.classList.toggle('lite',!first);
-  const show=t=>{dyn.innerHTML=sceneDef(df,t)};
+  const show=t=>{GL3.re=()=>{dyn.innerHTML=sceneDef(df,t)};GL3.re()};
   $('resov').hidden=true;
   if(reduced()){$('resov').hidden=false;return show(end)}
   const tf=df.fd.t,t0=df.fd.tk?0:-PRE,FAST=1,cg=df.fd.caught&&!(pl&&pl.closes.length),cl=pl&&pl.closes[0]||(cg?{T:tf}:null),T=cl?(cl.x?closeCall(cl):cl.T):0;let t=t0,last=null,hold=0;
   const end2=cl?Math.max(end,T+1.2):end;
-  if(cl){const bp=P3(...wp(cg?df.fd.pos:BASES[cl.base%4]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`}
+  if(cl){GL3.tgt=wp(cg?df.fd.pos:BASES[cl.base%4]);const bp=P3(...GL3.tgt,0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`}
   // 아웃이 확정되는 순간에 큰 '아웃!' 도장
   // 아웃마다 도장: 잡힌 뜬공 → 태그업 아웃(더블 플레이), 포스 아웃 → 병살
   const F=FIELD[df.fd.who][0],stamps=[];
@@ -302,7 +302,7 @@ function pickAnim(fx,done){
   st.classList.add('def');$('grid').hidden=true;$('hand').hidden=true;$('sta').hidden=true;$('resov').hidden=true;for(const id of['spbox','togbox','stlbox'])$(id).hidden=true;
   $('act').innerHTML=`<p class="hint"><b>${TEAM[fx.ft]} 견제</b> · ${BN[fx.b]} 주자</p>`;
   svg.innerHTML=stadium(CAMS.def)+'<g id="dyn"></g>';const dyn=$('dyn');
-  const bp=P3(...wp(BASES[fx.b]),0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`;
+  GL3.tgt=wp(BASES[fx.b]);const bp=P3(...GL3.tgt,0,CAMS.def);svg.style.transformOrigin=`${(bp[0]/4).toFixed(1)}% ${((bp[1]+100)/7).toFixed(1)}%`;
   let t=0,last=null,hold=0,called=false,fin=false;
   const finish=()=>{if(fin)return;fin=true;cancelAnimationFrame(animT);clearTimeout(wd);svg.classList.remove('closeup');svg.style.transformOrigin='';st.classList.remove('def');HUDV=null;playField.stop=null;done()};
   const call=()=>{if(called)return;called=true;if(fx.out){outStamp(`${BN[fx.b]} · 견제사`,'','아웃!');HUDV={...HUDV,outs:HUDV.outs+1,bases:HUDV.bases.map((o,i)=>i===fx.b-1?0:o)};hud()}};
@@ -313,7 +313,7 @@ function pickAnim(fx,done){
     if(hold>0)hold-=dt;else{const slow=t>T-.5&&t<T+.02,nt=Math.min(END,t+dt*(slow?.4:1));if(t<T+.02&&nt>=T+.02)hold=.7;t=nt}
     svg.classList.toggle('closeup',t>T-.5&&(t<T+.02||hold>0));
     if(t>=T+.02)call();
-    dyn.innerHTML=scenePick(fx,t);
+    GL3.re=()=>{dyn.innerHTML=scenePick(fx,t)};GL3.re();
     if(t<END||hold>0)animT=requestAnimationFrame(step);else setTimeout(finish,250)}catch(e){console.error(e);finish()}};
   dyn.innerHTML=scenePick(fx,0);animT=requestAnimationFrame(step);
 }

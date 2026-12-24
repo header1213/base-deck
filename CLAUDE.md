@@ -13,8 +13,10 @@
 - 버전: 변경마다 `python3 tools/bump.py`로 올립니다. `js/rules.js`의 `VER`(형식 `YYYY.MM.DD-N`)와 index.html의 css·js 주소 `?v=`(브라우저 캐시 무효화)를 함께 맞춥니다. 손으로 고치지 마세요.
 - 작업은 별도 지시가 없으면 main 브랜치에 바로 커밋·푸시합니다(GitHub Pages가 main만 배포하므로 브랜치 미리보기 링크가 없음).
 
+- 3D 경기장(js/gl.js, 시험판·기본 꺼짐): 판정·진행은 모르고 그리기만 함. scene.js 장면 함수가 `glBegin(c)`~`glEnd()` 사이에 fig()·ump()·ballSvg() 등으로 위치를 `GL3.rec`에 기록하고, 글자(이름표·판정)는 SVG로 위에 겹침. 카메라는 GCAM, 화면 좌표 변환은 P3()가 glP3()로 넘김 → 장면을 고칠 때 SVG 쪽과 기록 쪽을 함께. 새 그림 요소를 SVG 문자열로만 추가하면 3D에서도 위에 겹쳐 보임.
+
 ## 확인 방법
-- 스모크 테스트: `python3 tools/smoke.py` (AI와 한 경기를 끝까지, 페이지 오류 0이어야 통과)
+- 스모크 테스트: `python3 tools/smoke.py` (AI와 한 경기를 끝까지, 페이지 오류 0이어야 통과). 3D 경기장은 주소에 `?gl=1`을 붙이고 chromium을 `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`로 띄워 확인
 - 수비 밸런스 확률: `node tools/sim/outcomes.js` — 무거운 시뮬레이션 반복은 피하고, 필요한 경우 반복 수를 작게.
 
 ## 현재 밸런스 기준(바꿀 때 사용자와 상의)

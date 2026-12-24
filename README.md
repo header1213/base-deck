@@ -27,6 +27,8 @@ js/                 순서대로 불러오는 일반 스크립트(전역 스코�
   ai.js             AI 투수·타자
   actions.js        act()/applyAct(): 화면 조작과 온라인 상대 행동을 같은 경로로 처리
   scene.js          경기장 SVG: 카메라·구장·선수·타격/수비 장면·수비 연출(playField)
+  gl.js             3D 경기장(WebGL, 시험판): scene.js가 기록한 선수·공 위치를 three.js로 그림. 설정 '3D 경기장' 또는 ?gl=1
+  vendor/           three.js r159(MIT, three-LICENSE.txt). 3D 경기장을 켤 때만 불러옴
   sound.js          소리: 효과음(파일·합성)·경기 중 배경음, 설정의 효과음/배경음 켜기
   ui-game.js        경기 화면 UI: 그리드·손패·HUD·조작줄·정보 시트·공수교대/득점 연출
   team.js           설정 상태(SET)·가상 선수(PLAYERS)·투수 카드(PCARDS)·타순·덱 저장

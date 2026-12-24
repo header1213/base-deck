@@ -137,4 +137,5 @@ function placeLand(){const L=LAND.matches,pt=$('ptop');
   UI.land=L;if(G)renderGame()}
 LAND.addEventListener('change',placeLand);if(LAND.matches)placeLand();
 render();
+glInit(); // 3D 경기장(시험판)을 켜 두었으면 불러옴
 
