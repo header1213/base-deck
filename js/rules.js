@@ -13,6 +13,8 @@ const stgOf=s=>s>=7?0:s>=3?1:2, STG=['정상','지침','한계'];
 const shrink=v=>Math.abs(v)===2?Math.sign(v):v;
 // 좌투는 옆 무브먼트 방향이 반대
 const curPH=()=>G&&G.phand?G.phand[pt()]:'R';
+// 움직임이 2칸인 구종(스핀 [회전력])
+const bigMv=k=>Math.abs(PITCHES[k].up)===2||Math.abs(PITCHES[k].arm)===2;
 const baseMv=(k,hd)=>{const P=PITCHES[k];return{up:P.up,arm:(hd||curPH())==='L'?-P.arm:P.arm}};
 // 한계(stg 2)에서만 움직임 2칸 → 1칸(스핀 [회전력]은 그대로). 지침(stg 1)은 타자가 [간파](commitPitch)
 const effMv=(k,stg,hd)=>{const P=baseMv(k,hd);return stg>=2&&ptX()!=='spin'?{up:shrink(P.up),arm:shrink(P.arm)}:P};
@@ -30,7 +32,7 @@ const mainPk=t=>G.pit[t].reduce((a,k)=>G.pdeck[t][k]>G.pdeck[t][a]?k:a,G.pit[t][
 const pitchCost=(pk,sp)=>(1+(G.prev&&Math.abs(PITCHES[pk].t-PITCHES[G.prev.pk].t)===2&&ptX()!=='tempo'?1:0))*((G.psa&&G.psa.bolt)||sp==='bolt'?2:1);
 // ── 기세와 필살기: 팀마다 기세 5칸. 가득 차면 수비 때는 투수 필살기, 공격 때는 타자 필살기를 한 번 쓸 수 있음
 const MO_NEED=10,MO_MAX=25; // 기세: 수비 때 아웃 1개 = +1, 공격 때 출루 1번 = +1. 필살기 한 번에 10 소모, 최대 25까지 모아 둠
-const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'정타도 약한 타구로 만드는 공 (타자 [약화 2])'}};
+const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한 칸 위로 솟아오름'},win:{n:'위닝샷',d:'정타도 약한 타구로 만드는 공 (타자 [약화 2]). 빗맞으면 파울 대신 헛스윙'}};
 // ── 타자 필살기: 선수마다 하나(PLAYERS의 sp·sd). 지금 쓸 수 있는 것 = 타석 타자의 필살기(조건 충족 시) + 주자 필살기(플래시·블레이즈·코멧·고스트)
 // G.bsa: 이번 타석에 켜진 필살기. NEXT_SW는 다음 스윙 한 번(resolve의 nx), 나머지는 타석 끝까지
 // 이번 공만: luca(pend.eye)·zero(pend.zero)·ghost(pend.dstl). 즉시: counter·fortress·rock(쓰는 순간 효과, bsa로 타석당 한 번)
@@ -211,7 +213,7 @@ const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
 // 테마: 라이트(기본) / 다크(이전 색감)
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 try{if(localStorage.getItem('sbb-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-const VER='2026.12.24-2';
+const VER='2026.12.24-3';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다

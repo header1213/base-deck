@@ -132,6 +132,7 @@ function renderAct(){let mo='',sp='',vis='',tog='',stl='';
       !G.bsa.metro&&Q&&bx==='val'?`<b class="blue">[육감]</b> 직전 공(${Q.n})과 같은 구속 ${kwFmt('[강화]')}`:'',!G.bsa.metro&&Q&&bx==='metro'?`<b class="blue">[템포]</b> 직전 공(${Q.n})과 같은 구종 ${kwFmt('[강화]')}`:'',
       G.linkOn&&!G.swung?`<b class="blue">[연결]</b> 첫 스윙 ${kwFmt('[강화]')}`:'',
       G.rev&&G.rev.length?`<b class="blue">투수 손패 공개</b> ${G.rev.map(e=>PITCHES[e.k].n).join('·')}`:'',
+      ptX()==='spin'&&G.strikes===2?`<b class="red">투수 [회전력]</b> 움직임 2칸 구종은 빗맞으면 헛스윙`:'',
       Object.keys(G.psa||{}).filter(k=>k!==pd.sp).map(k=>`<b class="red">투수 [${SP[k].n}]</b>`).join(' · '),pd.eye?'<b class="gold">동체 시력</b>':'',pd.zero?`<b class="gold">퍼스트 스트라이크</b> ${inZ(pd.r,pd.c)?'존 안 · 도착 칸 공개':'아무것도 안 보임 → 볼'}`:'',pd.dstl?'<b class="gold">딜레이드 스틸</b>':'',bspOn()].filter(Boolean).join(' · ');
     const tip=s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b>화면을 탭하면 스윙</b> · 카드를 위로 던지면 기다리기';
     h=`<p class="hint">${notes?notes+'<br>':''}${tip}</p>

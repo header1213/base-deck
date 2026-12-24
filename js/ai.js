@@ -95,7 +95,7 @@ function resolve(a){
     if(cv)R.steps.push(`구속 변화: ${tn.t}`);
     // 결과 사다리: 보정 합계 st([강화] +1, [약화] −1씩)만큼 칸을 오르내림
     //  정타:   +1↑ 완벽한 타구 · 0 좋은 타구 · −1↓ 약한 타구
-    //  빗맞음: +1↑ 빗맞은 타구 · 0 파울 · −1↓ 헛스윙.  도금이면 빗맞음도 정타 사다리를 따름
+    //  빗맞음: +1↑ 빗맞은 타구 · 0↓ 파울([약화]와 관계없이). 위닝샷·스핀 [회전력]만 예외로 헛스윙(wh).  도금이면 빗맞음도 정타 사다리를 따름
     let st=cv?tn.m:0,gold=cv==='D';const shaken=cv&&tn.m<0;R.cv=cv;R.sh=shaken;
     const lo=r>=4,hi=r<=2,first=!G.log.length;
     // [도금](빗맞음 → 정타처럼): 특성
@@ -119,7 +119,6 @@ function resolve(a){
       if(gold&&x==='silk'&&P.t===2)K(1,'특성 [체인지업 킬러] 중간 구속 공 정타');
       // 투수 특성·필살기
       if(ptX()==='bolt'&&cv==='D'&&pd.stg===0&&P.t===1&&r<=2)K(-1,'투수 특성 [묵직한 공] 체력 정상 · 높은 빠른 공 정타');
-      if(ptX()==='spin'&&cv!=='D'&&G.strikes===2&&(Math.abs(P.up)===2||Math.abs(P.arm)===2))K(-1,'투수 특성 [회전력] 2스트라이크 · 크게 휘는 공 빗맞음');
       if(pd.sp==='trio')K(-1,'투수 필살기 [완벽한 배합]');
       if(G.psa&&G.psa.bolt)K(-1,'투수 필살기 [전력투구]');
       if(gold&&x==='core'&&st===-1){st=0;T('정타 집중','정타 보정 합계 −1 → 0으로 봄')}
@@ -128,7 +127,10 @@ function resolve(a){
     const dc=c-a.c,sg=v=>v>0?`+${v}`:v<0?`−${-v}`:'0';
     if(cv)R.steps.push(`보정 합계 ${sg(st)} (${gold?'정타':'빗맞음'} 기준)`);
     // 결과: q(4·3·2) = 정타 사다리의 타구, 'B' = 빗맞은 타구, 'F' 파울, 'S' 헛스윙
-    let res=!cv?'S':gold?(st>=1?4:st===0?3:2):(st>=1?'B':st===0?'F':'S');
+    // wh: 빗맞으면 파울 대신 헛스윙이 되는 공 — 위닝샷, 스핀 [회전력](2스트라이크 · 움직임 2칸 구종)
+    const wh=!cv||gold?null:pd.sp==='win'?'투수 필살기 [위닝샷]':ptX()==='spin'&&G.strikes===2&&bigMv(pd.pk)?'투수 특성 [회전력] 2스트라이크 · 크게 휘는 공':null;
+    let res=!cv?'S':gold?(st>=1?4:st===0?3:2):wh?'S':st>=1?'B':'F';
+    if(wh)R.steps.push(`${wh} · 빗맞음 → 헛스윙`);
     if(cv&&!gold&&x==='typhoon'){res='S';T('풀스윙 체질','빗맞음 → 헛스윙')}
     // 보정과 관계없이 완벽한 타구 / 좋은 타구(필살기)
     if(gold&&hi&&nx.scope){res=4;S('정점 타격','높은 공 정타 → 완벽한 타구')}
@@ -143,8 +145,8 @@ function resolve(a){
     else if(cv==='D'&&x==='dom'){call='F';T('끈질김','정타여도 파울')}
     else if(res==='S'){
       if(A.clark&&!A.clarkUsed){A.clarkUsed=1;call=z?'F':'B';S('선구안',`헛스윙을 ${z?'파울':'볼'}로 바꿈`)}
-      else if(x==='julio'){call='S';G.skip=1;refill(1);R.steps.push(`${cv?'빗맞음이 밀려 헛스윙':'헛스윙'} · 다음 공에 카드를 뽑지 않음`);T('거포','헛스윙 → [보충] 다음 공에 1장 더 뽑음')}
-      else{call='S';G.skip=1;R.steps.push(`${cv?'빗맞음이 밀려 헛스윙':'헛스윙'} · 다음 공에 카드를 뽑지 않음`)}}
+      else if(x==='julio'){call='S';G.skip=1;refill(1);R.steps.push(`헛스윙 · 다음 공에 카드를 뽑지 않음`);T('거포','헛스윙 → [보충] 다음 공에 1장 더 뽑음')}
+      else{call='S';G.skip=1;R.steps.push(`헛스윙 · 다음 공에 카드를 뽑지 않음`)}}
     else if(res==='F'){call='F';R.steps.push('빗맞음 → 파울')}
     else{
       // [상승] n: 타구 높이를 n단계 올림(땅볼 → 라인드라이브 → 뜬공)
