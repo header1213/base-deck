@@ -73,25 +73,25 @@ function playTab(){
     <button class="playball" data-act="playball" aria-label="경기 시작"><span>PLAY<br>BALL</span></button>
     <button class="side1" data-act="deckpanel" data-v="b"><small>타자 덱</small><b>${esc(T.name)}</b>${bOk(T)?'':'<em>미완성</em>'}</button></div>`;
 }
+// 투수 카드 설명(덱 편집 위쪽·교체 창 공용)
+const pcInfo=k=>{const Q=PCARDS[k];return`<h3><span class="btnm">${Q.n}</span> <small>${Q.hand==='L'?'좌투':'우투'}</small></h3>
+  <p><b>특성 [${Q.tr}]</b> ${kwFmt(Q.td)}</p><p><b>필살기 [${Q.sp}]</b> ${kwFmt(Q.sd)}</p><p class="muted">어울리는 덱: ${Q.ex}</p>`};
 function deckTab(){
   const dk=SET.dk||'bat',B=dk==='pit'?myP():myBt();
   const sw=`<div class="seg2"><button class="${dk==='bat'?'on':''}" data-act="dk" data-v="bat">타자 덱</button><button class="${dk==='pit'?'on':''}" data-act="dk" data-v="pit">투수 덱</button></div>
   <div class="dkrow">${deckSlots('slot',dk==='pit'?'p':'b')}<button class="dname" data-act="rename" aria-label="덱 이름 바꾸기"><span>${esc(B.name)}</span>${PEN}</button></div>`;
   if(dk==='pit'){
-    const Q=PCARDS[pcKey(B)];
-    // 위: 고른 투수 카드와 특성·필살기 · 가운데: 투수 카드 8장(누르면 바로 바뀜) · 아래: 구종 덱(지금처럼 자유롭게)
-    return sw+`<section class="pcsel"><div class="bcw pcbig">${pitCard(pcKey(B))}</div><div class="pcinfo"><h3><span class="btnm">${Q.n}</span> <small>${Q.hand==='L'?'좌투':'우투'}</small></h3>
-      <p><b>특성 [${Q.tr}]</b> ${kwFmt(Q.td)}</p><p><b>필살기 [${Q.sp}]</b> ${kwFmt(Q.sd)}</p><p class="muted">어울리는 덱: ${Q.ex}</p>${kwNote(Q.td+' '+Q.sd)}</div></section>
-    <div class="ldiv"><span>투수 카드</span></div>
-    <div class="ppool cards pcpool">${Object.keys(PCARDS).map(k=>`<button class="bcw${k===pcKey(B)?' on':''}" data-act="ppk" data-v="${k}" aria-pressed="${k===pcKey(B)}" aria-label="${PCARDS[k].n} ${PCARDS[k].hand==='L'?'좌투':'우투'} · 특성 ${PCARDS[k].tr}">${pitCard(k)}</button>`).join('')}</div>
-    <p class="muted">투수는 특성 하나와 고유 필살기 하나를 가져요. 필살기는 공용 필살기(라이징 패스트볼·위닝샷)와 함께 골라 쓸 수 있어요. 구종은 자유롭게 골라 특성과 어울리는 조합을 찾아보세요.</p>
+    const pk=pcKey(B),Q=PCARDS[pk];
+    // 내 덱에 든 것(투수 카드 1장 → 구종과 장수)을 먼저, 고를 것(추천 구성·구종 12개)은 그 아래. 다른 투수 카드는 교체 창(SET.modal 'pcs')에서만
+    return sw+`<section class="pcsel"><button class="bcw pcbig" data-act="pcs" aria-label="투수 ${Q.n} ${Q.hand==='L'?'좌투':'우투'} · 교체하기">${pitCard(pk)}</button><div class="pcinfo">${pcInfo(pk)}<button class="pcswap" data-act="pcs">투수 교체</button></div></section>
     <div class="ldiv"><span>구종 덱</span></div>
     <h2 class="sub">구종 ${B.pit.length}/${NPIT} · 구종 덱 ${B.pit.reduce((a,k)=>a+(B.pdeck[k]||0),0)}/${PDECK_N}장</h2>
+    ${B.pit.length?`<div class="pcnt">${B.pit.map(k=>`<div><span>${PITCHES[k].n}</span><button data-act="pm" data-v="${k}"${B.pdeck[k]<=PMIN?' disabled':''} aria-label="${PITCHES[k].n} 한 장 빼기">−</button><b>${B.pdeck[k]}</b><button data-act="pp" data-v="${k}"${B.pdeck[k]>=PMAX||B.pit.reduce((a,x)=>a+B.pdeck[x],0)>=PDECK_N?' disabled':''} aria-label="${PITCHES[k].n} 한 장 넣기">+</button></div>`).join('')}</div>`:''}
+    ${pdOk(B.pit,B.pdeck)?'<p class="okline">투수 구종 덱 완성</p>':'<p class="warn">구종 3~4개, 덱 10장을 맞춰 주세요.</p>'}
+    <div class="ldiv"><span>구종 고르기</span></div>
     <p class="muted">흰 링은 타자에게 보이는 곳, 빨간 점은 실제 도착하는 곳이에요. 구종당 ${PMIN}~${PMAX}장. 많이 넣은 구종일수록 자주 손에 들어오지만, 타자도 노리기 쉬워요.</p>
     <div class="row">${PITCHERS.map((p,i)=>`<button class="chip2" data-act="bpp" data-v="${i}">${p.n}</button>`).join('')}</div>
-    ${B.pit.length?`<div class="pcnt">${B.pit.map(k=>`<div><span>${PITCHES[k].n}</span><button data-act="pm" data-v="${k}"${B.pdeck[k]<=PMIN?' disabled':''} aria-label="${PITCHES[k].n} 한 장 빼기">−</button><b>${B.pdeck[k]}</b><button data-act="pp" data-v="${k}"${B.pdeck[k]>=PMAX||B.pit.reduce((a,x)=>a+B.pdeck[x],0)>=PDECK_N?' disabled':''} aria-label="${PITCHES[k].n} 한 장 넣기">+</button></div>`).join('')}</div>`:''}
-    <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k,null,B.hand)}</button>`}).join('')}</div>
-    ${pdOk(B.pit,B.pdeck)?'<p class="okline">투수 구종 덱 완성</p>':'<p class="warn">구종 3~4개, 덱 10장을 맞춰 주세요.</p>'}`;
+    <div class="tiles">${Object.keys(PITCHES).map(k=>{const on=B.pit.includes(k);return`<button class="tile${on?' has':''}" data-act="bp" data-v="${k}"${!on&&B.pit.length>=NPIT?' disabled':''}>${on?`<span class="cnt">${B.pdeck[k]}</span>`:''}${pitchCard(k,null,B.hand)}</button>`}).join('')}</div>`;
   }
   const bv=SET.bv||'cards',sub=`<div class="seg3"><button class="${bv==='cards'?'on':''}" data-act="bv" data-v="cards">스윙 카드</button><button class="${bv==='order'?'on':''}" data-act="bv" data-v="order">선수 카드</button></div>`;
   if(bv==='order'){
@@ -183,6 +183,12 @@ function modalHtml(){
       <div class="pdsec"><h3>특성 [${P.tr}]</h3><p>${kwFmt(P.td)}</p></div>
       <div class="pdsec"><h3>필살기 [${P.sp}]</h3><p>${kwFmt(P.sd)}</p>${kwNote(C.bat+' '+P.td+' '+P.sd)}</div>
       <div class="btns"><button data-act="close">닫기</button><button class="pri" data-act="ladd" data-v="${k}"${i<0&&full?' disabled title="타순이 가득 찼어요"':''}>${i>=0?'타순에서 빼기':i<0&&full?'타순이 가득 참':'타순에 넣기'}</button></div></div></div>`}
+  // 투수 교체 창: 카드를 누르면 아래에 설명, '교체'를 눌러야 바뀜
+  if(SET.modal==='pcs'){const cur=pcKey(myP()),k=PCARDS[SET.pcv]?SET.pcv:cur;
+    return`<div class="hmodal" data-act="close"><div class="hbox pcs${SET.pcmv?' still':''}" role="dialog" aria-label="투수 교체"><h2>투수 교체</h2>
+      <div class="ppool cards pcpool">${Object.keys(PCARDS).map(q=>`<button class="bcw${q===k?' on':''}" data-act="pcv" data-v="${q}" aria-pressed="${q===k}" aria-label="${PCARDS[q].n} ${PCARDS[q].hand==='L'?'좌투':'우투'}${q===cur?' · 지금 투수':''}">${pitCard(q)}${q===cur?'<span class="usedtag">사용 중</span>':''}</button>`).join('')}</div>
+      <div class="pcinfo">${pcInfo(k)}</div>
+      <div class="btns"><button data-act="close">닫기</button><button class="pri" data-act="ppk" data-v="${k}"${k===cur?' disabled':''}>${k===cur?'지금 투수':'이 투수로 교체'}</button></div></div></div>`}
   if(SET.modal==='mis')return`<div class="hmodal" data-act="close"><div class="hbox"><h2>미션</h2>
     <ul class="mislist">${[['AI 대전 1승','0 / 1'],['안타 5개','0 / 5'],['삼진 3개 잡기','0 / 3']].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>
     <p class="muted">미션 진행과 보상은 준비 중이에요.</p><div class="btns"><button data-act="close">닫기</button></div></div></div>`;
@@ -216,7 +222,9 @@ function setupAct(a,v,ev,el){
   else if(a==='side'){SET.side=v;saveSet()}
   else if(a==='dk'){SET.dk=v;SET.info=null;SET.msg=''}
   else if(a==='presets')SET.pre=!SET.pre;
-  else if(a==='ppk'&&PCARDS[v]){P.pk=v;P.hand=PCARDS[v].hand;saveMy()}
+  else if(a==='pcs'){SET.modal='pcs';SET.pcv=null;SET.pcmv=0}
+  else if(a==='pcv'&&PCARDS[v]){SET.pcv=v;SET.pcmv=1}
+  else if(a==='ppk'&&PCARDS[v]){P.pk=v;P.hand=PCARDS[v].hand;saveMy();SET.modal=null}
   else if(a==='skin'){const S=SKINS[v];
     // 처음 누르면 구매하고 바로 적용, 가진 스킨은 적용, 적용 중인 스킨은 해제. 한 번에 하나만 적용
     if(S&&SKIN.on===v){SKIN.on=null;SET.msg=`[${S.n}] 해제했어요.`;skinSave()}

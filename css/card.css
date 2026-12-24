@@ -81,10 +81,13 @@
 .pcard .bc-race svg{width:.72em;height:.72em}
 /* 덱 편집 '투수 덱' 위쪽: 고른 투수 카드 + 특성·필살기 */
 .pcsel{display:flex;gap:14px;align-items:flex-start;margin:8px auto 0;max-width:440px}
-.pcsel .pcbig{width:36%;flex:none;cursor:default;margin:6px}
+.pcsel .pcbig{width:36%;flex:none;margin:6px}
+.pcswap{margin-top:4px}
 .pcinfo h3{margin:0 0 6px;font-size:18px}.pcinfo h3 small{font-size:12px;color:var(--mut);font-weight:600}
 .pcinfo p{margin:0 0 6px;font-size:13.5px;line-height:1.5}.pcinfo .kwn{display:block;margin-top:2px}
 .btnm{font-family:var(--fd);font-weight:700;transform:skewX(-12deg);display:inline-block}
+/* 투수 교체 창: 카드를 고를 때마다 튀지 않게(still), 설명 길이가 달라도 창 크기가 덜 흔들리게 */
+.hbox.pcs.still{animation:none}.pcs .usedtag{padding:4px 7px;font-size:11px}.pcs .pcinfo{margin-top:16px;min-height:13em}
 /* 투수 카드 8장: 한 줄 4장, 고른 카드는 노란 테두리 */
 .ppool.cards.pcpool{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;max-width:440px;margin:0 auto}
 .pcpool .bcw.on .bcard{box-shadow:0 0 0 2px #1d2a44,0 0 0 5px #f5c518,0 0 0 6.5px #1d2a44,0 6px 12px rgba(20,33,58,.28)}

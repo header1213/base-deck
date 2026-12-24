@@ -45,10 +45,10 @@ function pitArt(k){
     <ellipse cx="${cx}" cy="${f1(fy)}" rx="${f1(s*.6)}" ry="${f1(s*.1)}" fill="#8a5a3c" opacity=".55"/><rect x="${f1(cx-s*.12)}" y="${f1(fy-s*.025)}" width="${f1(s*.24)}" height="${f1(s*.04)}" rx="${f1(s*.01)}" fill="#f4f1ea" opacity=".9"/>
     ${pawn(cx,fy,s,['#eef1f6','#2a3550'],null,'')}${glove}${ball}</svg>`;
 }
-// 좌/우투 문양: 가운데 마운드와 투수판, 투구손 쪽으로 팔이 올라가는 호와 공(반대쪽은 연한 점선). 좌/우타 문양과 같이 '좌 = 왼쪽'
+// 좌/우투 문양: 위에서 본 마운드를 반으로 나누고 가운데에 투수판. 투구손 쪽 반만 채움(좌/우타 문양과 같은 방식·같은 색, '좌 = 왼쪽')
 function throwMark(hand){
-  const L=hand==='L',N='#1d2a44',D='#b4bccb',arm=(g,on)=>{const x0=30+g*6,x1=30+g*21,y1=6;return`<path d="M${x0},18 Q${30+g*21},17.5 ${x1},${y1+4}" fill="none" stroke="${on?N:D}" stroke-width="${on?3.6:1.8}" stroke-linecap="round"${on?'':' stroke-dasharray="2.2 2.6"'}/>${on?`<circle cx="${x1}" cy="${y1}" r="4.6" fill="#fff" stroke="${N}" stroke-width="1.8"/><path d="M${x1-1.8},${y1-3.6}q1.4,3.6 0,7.2M${x1+1.8},${y1-3.6}q-1.4,3.6 0,7.2" fill="none" stroke="#d6213a" stroke-width="1"/>`:''}`};
-  return`<svg viewBox="0 0 60 25" role="img" aria-label="${L?'좌투':'우투'}"><ellipse cx="30" cy="21.2" rx="16" ry="3.4" fill="#c79a6b" stroke="${N}" stroke-width="1.3"/><rect x="25" y="19.4" width="10" height="2.4" rx=".6" fill="#fff" stroke="${N}" stroke-width="1.1"/>${arm(-1,L)}${arm(1,!L)}</svg>`;
+  const L=hand==='L',N='#1d2a44',D='#9aa3b5',half=(d,on)=>`<path d="${d}" fill="${on?N:'none'}" stroke="${on?N:D}" stroke-width="${on?1.8:1.6}" stroke-linejoin="round"/>`;
+  return`<svg viewBox="0 0 60 25" role="img" aria-label="${L?'좌투':'우투'}">${half('M21,3 A18,9.5 0 0 0 21,22 Z',L)}${half('M39,3 A18,9.5 0 0 1 39,22 Z',!L)}<rect x="23.5" y="9.7" width="13" height="5.6" rx=".6" fill="#fff" stroke="${N}" stroke-width="1.5"/></svg>`;
 }
 function pitCard(k){
   const P=PCARDS[k];if(!P)return'';
