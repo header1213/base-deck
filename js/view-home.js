@@ -93,23 +93,31 @@ function deckCards(w){
 
 // ── 덱: 선수 카드(왼쪽 쌓은 타순, 오른쪽 수비 위치, 아래 목록)
 // 끌어다 놓기. draw는 (ax,ay)를 중심으로 그림. 잡은 자리와 카드 사이 간격을 기억해, 집는 순간 카드가 움직이지 않게 함
-function dndHit(id,g,v,x,y,w,h,draw,fn,ax=x+w/2,ay=y+h/2){ui.hit(id,x,y,w,h,{fn,drop:g,dv:String(v),drag:{start(P){const m=P.hit.m;P.ox=(m[0]*ax+m[4])/gx.dpr-P.x0;P.oy=(m[3]*ay+m[5])/gx.dpr-P.y0},draw(P){const m=gx.M;gx.save();gx.move(((P.x+P.ox)*gx.dpr-m[4])/m[0],((P.y+P.oy)*gx.dpr-m[5])/m[3]);gx.rot(-.04);gx.fade(.94);draw();gx.restore()},end(P,ok){const t=ok&&ui.over(P.x,P.y,q=>q.drop===g&&q.dv!==String(v));if(t){SET.gsel=null;luSwap(g,v,t.dv)}}}})}
-const dndOver=(g,v)=>{const P=ui.P();if(!P||P.mode!=='drag'||P.hit.drop!==g||P.hit.dv===String(v))return false;const t=ui.over(P.x,P.y,q=>q.drop===g&&q.dv!==P.hit.dv);return!!t&&t.dv===String(v)};
+// o: ax·ay 카드 중심, tilt 기울기, up 중심에서 카드 위 끝까지, side 있으면 이름표를 그만큼 오른쪽 옆에, nm(v) 이름표에 쓸 자리와 선수
+function dndHit(id,g,v,x,y,w,h,draw,fn,o){const{ax=x+w/2,ay=y+h/2,tilt=0,up=h/2,side=0,nm}=o;ui.hit(id,x,y,w,h,{fn,drop:g,dv:String(v),drag:{start(P){const m=P.hit.m;P.ox=(m[0]*ax+m[4])/gx.dpr-P.x0;P.oy=(m[3]*ay+m[5])/gx.dpr-P.y0},
+  draw(P){const m=gx.M,X=((P.x+P.ox)*gx.dpr-m[4])/m[0],Y=((P.y+P.oy)*gx.dpr-m[5])/m[3];gx.save();gx.move(X,Y);gx.rot(-tilt);if(tilt)gx.fade(.94);draw();gx.restore();
+    // 누구와 바뀌는지: 든 카드 옆(자리가 없으면 위)에 이름표
+    const t=ui.over(P.x,P.y,q=>q.drop===g&&q.dv!==String(v)),ov=t?t.dv:null;if(P.over!==ov){P.over=ov;ui.inval()}if(!t)return;const a=nm(v)+'  ↔  ',b=nm(t.dv),A={s:14,w:500,c:'#fff'},B={s:14,w:700,c:'#f5c518'},wa=gx.tw(a,A),W=wa+gx.tw(b,B)+26,sx=Math.min(X+side,APP.VW-W-8),at=side&&sx>X+side-20,lx=at?sx:clamp(X-W/2,8,APP.VW-W-8),ly=at?Y-17:Math.max(6,Y-up-44);gx.rect(lx,ly,W,34,{r:9,c:'#14213a'});gx.text(a,lx+13,ly+17,A);gx.text(b,lx+13+wa,ly+17,B)},
+  end(P,ok){const t=ok&&ui.over(P.x,P.y,q=>q.drop===g&&q.dv!==String(v));if(t){SET.gsel=null;luSwap(g,v,t.dv)}}}})}
+// 지금 이 자리 위에 있는지. 누를 자리는 그리면서 등록되므로, 앞 프레임을 다 그린 뒤(draw) 찾아 둔 값(P.over)을 씀
+const dndOver=(g,v)=>{const P=ui.P();return!!P&&P.mode==='drag'&&P.hit.drop===g&&P.over===String(v)};
 const dndSrc=(g,v)=>{const P=ui.P();return P&&P.mode==='drag'&&P.hit.drop===g&&P.hit.dv===String(v)};
 function deckOrder(w){
   const B=myBt(),lu=lineupOf(B),lp=posOf(B),used=new Set(lu.filter(Boolean)),emp=lu.filter(k=>!k).length,x0=12,W=w-24;let y=12;
   const lw=W*.42,cw=lw-29,D=cw*.262,fx=x0+lw+12,fw=W-lw-12,fc=(fw-14)/3,fh=fc*1.4,H=Math.max(D*9+90,(fh+13)*4);
   // 쌓은 타순: 위에서부터 겹쳐 이름 띠만 보임
-  gx.save();gx.clip(0,y-10,x0+lw+8,H-8);lu.forEach((k,i)=>{const X=x0+29,Y=y+D*i,ov=dndOver('ord',i),sx=ov?5:0;
-    if(k&&!dndSrc('ord',i))drawPCard(k,X+sx,Y,cw,{on:ov,sh:0});else{gx.rect(X+sx,Y,cw,cw*1.4,{r:8,c:PAL.bg,b:ov?PAL.gold:PAL.line,bw:1.6});gx.text(k?'':'비어 있음',X+cw/2,Y+D*.5,{s:12,al:.5,c:PAL.mut})}
-    gx.rect(x0,Y+D*.11,24,D*.78,{r:6,c:PAL.acc});gx.text(i+1,x0+12,Y+D*.5,{s:13,f:'h',w:700,al:.5,c:PAL.accT});
-    dndHit('ord'+i,'ord',i,x0,Y,lw,i===8?D*1.6:D,()=>{if(k)drawPCard(k,-cw/2,-D/2,cw)},k?()=>homeAct('pdet',k):undefined,x0+29+cw/2,Y+D/2)});gx.restore();
+  let oi=-1;const onm=v=>`${+v+1}번 ${lu[v]?PLAYERS[lu[v]].n:'빈칸'}`,pnm=p=>{const k=lu[lp.indexOf(p)];return`${p} ${k?PLAYERS[k].n:'빈칸'}`};gx.save();gx.clip(0,y-10,x0+lw+8,H-8);lu.forEach((k,i)=>{const X=x0+29,Y=y+D*i,ov=dndOver('ord',i),sx=ov?7:0;if(ov)oi=i;
+    if(k&&!dndSrc('ord',i))drawPCard(k,X+sx,Y,cw,{sh:0});else{gx.rect(X+sx,Y,cw,cw*1.4,{r:8,c:PAL.bg,b:PAL.line,bw:1.6});gx.text(k?'':'비어 있음',X+cw/2,Y+D*.5,{s:12,al:.5,c:PAL.mut})}
+    gx.rect(x0,Y+D*.11,24,D*.78,{r:6,c:ov?(PAL.dk?'#ffffff':'#f5c518'):PAL.acc});gx.text(i+1,x0+12,Y+D*.5,{s:13,f:'h',w:700,al:.5,c:ov?'#1b1600':PAL.accT});
+    dndHit('ord'+i,'ord',i,x0,Y,lw,i===8?D*1.6:D,()=>{if(!k)return;gx.rect(-cw/2+1,-D/2+4,cw-2,D,{r:7,c:'#14213a',soft:7,a:.35});gx.save();gx.clip(-cw/2,-D/2,cw,D+2);drawPCard(k,-cw/2,-D/2,cw,{sh:0});gx.restore();gx.rect(-cw/2,-D/2,cw,D+2,{r:7,c:'#00000000',b:'#1d2a44',bw:1.6})},k?()=>homeAct('pdet',k):undefined,{ax:x0+29+cw/2,ay:Y+D/2,up:D/2,side:cw/2+18,nm:onm})});gx.restore();
   {const X=x0+22,Y=y+D*9.02,h=H-D*9.02,PW=lw-15;gx.rect(X,Y-3,PW,8,{r:4,c:'#0d1626',soft:5,a:.3});gx.rect(X,Y,PW,h,{r:10,c:'#2b3f66',c2:'#16213a'});gx.rect(X+6,Y+6,PW-12,h-12,{r:6,c:'#ffffff00',b:'#ffffff40',bw:1});gx.rect(X+PW/2-13,Y-13,26,26,{r:13,c:PAL.bg});gx.rect(X+PW/2-14,Y-14,28,14,{c:'#00000000'});gx.text('타순',X+PW/2,Y+h*.42,{s:19,f:'d',w:700,al:.5,c:'#fff',k:.16});gx.text(emp?`빈칸 ${emp}`:'9명 완성',X+PW/2,Y+h*.7,{s:12.3,w:700,al:.5,c:emp?'#ff9d93':'#bfe7c9'})}
+  // 바뀔 카드: 이름 띠 둘레를 금색으로(아래 카드에 가리지 않게 맨 위에)
+  if(oi>=0){const X=x0+36,Y=y+D*oi;gx.rect(X-3,Y-3,cw+6,D+5,{r:9,c:'#f5c51838',b:'#f5c518',bw:3.5});ui.inval()}
   // 수비 위치
   ['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].forEach((p,i)=>{const c=i===9?1:i%3,r=i===9?3:i/3|0,X=fx+c*(fc+7),Y=y+r*(fh+13),pos=(t,yy,col)=>{const pw=Math.max(24,gx.tw(t,{s:11,f:'h',w:700})+10);gx.rect(X+fc/2-pw/2-1.2,yy-1.2,pw+2.4,18.4,{r:5.5,c:'#1d2a44'});gx.rect(X+fc/2-pw/2,yy,pw,16,{r:4.5,c:'#fff'});gx.text(t,X+fc/2,yy+8.3,{s:11,f:'h',w:700,al:.5,c:col})};
     if(!p){drawBack(X,Y,fc);pos('투수',Y+fh-9,'#d6213a');return}const ix=lp.indexOf(p),k=lu[ix],on=SET.gsel===p||dndOver('pos',p);
     if(k&&!dndSrc('pos',p))drawPCard(k,X,Y,fc,{on,sh:0});else gx.rect(X,Y,fc,fh,{r:7,c:PAL.bg,b:on?PAL.gold:PAL.line,bw:1.6});pos(p,Y+fc*.255,'#d6213a');
-    dndHit('pos'+p,'pos',p,X,Y,fc,fh,()=>{if(k)drawPCard(k,-fc/2,-fh/2,fc)},()=>homeAct('gsel',p))});
+    dndHit('pos'+p,'pos',p,X,Y,fc,fh,()=>{if(k)drawPCard(k,-fc/2,-fh/2,fc)},()=>homeAct('gsel',p),{tilt:.04,nm:pnm})});
   y+=H+12;y+=ui.rich('카드를 누르면 특성·필살기를 보고 타순에 넣거나 뺄 수 있어요. 타순 카드는 끌어다 놓아 순서를 바꾸고, 수비 위치는 두 칸을 차례로 누르거나 끌어다 놓아 바꿔요.'+(emp?` <b class="red">빈 타순이 ${emp}칸 있어 덱이 미완성이에요. 9명을 모두 채워야 경기를 할 수 있어요.</b>`:''),x0,y,W,{s:12.8,c:PAL.mut});
   const q0=ui.flow(x0,y,W);q0.div('선수 목록');y=q0.y;
   // 목록 거르기
