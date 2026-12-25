@@ -7,10 +7,12 @@ const THEMES={
   dark:{dk:1,bg:'#0c1524',pan:'#15223a',pan2:'#1c2c48',ink:'#eef2f7',mut:'#9fb0c8',line:'#2b3d5c',acc:'#f5c518',accT:'#1b1600',accD:'#c9a10c',sel:'#1c2c48',nav:'#2a2a20',red:'#ff5a4d',blue:'#7fd3ff',gold:'#f5c518',ok:'#6ff09a',hud:'#15223af2',note:'#15223ae0'}};
 const PAL={...THEMES.light};
 const ui=(()=>{
-  const an=new Map(),born=new Map(),scr=new Map();let hits=[],scrs=[],frame=0,P=null,need=true,hot=0;
+  const an=new Map(),born=new Map(),scr=new Map();let hits=[],scrs=[],frame=0,P=null,need=true,hot=0,mouse=null,cvs=null,cur='';
   const inv=m=>{const d=m[0]*m[3]-m[1]*m[2]||1e-9;return[m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d]};
   const loc=(h,x,y)=>{x*=gx.dpr;y*=gx.dpr;const i=h.i;return[i[0]*x+i[2]*y+i[4],i[1]*x+i[3]*y+i[5]]};
   const inside=(h,x,y,p=0)=>{const c=h.clip,X=x*gx.dpr,Y=y*gx.dpr;if(c&&(X<c[0]||X>c[2]||Y<c[1]||Y>c[3]))return false;const q=loc(h,x,y);return q[0]>=h.x-p&&q[0]<=h.x+h.w+p&&q[1]>=h.y-p&&q[1]<=h.y+h.h+p};
+  // 마우스 포인터 모양: 누를 수 있으면 손가락, 밀 수 있는 투구판은 손바닥, 글자칸은 I자. 화면이 바뀌면 마우스가 가만있어도 다시 정함
+  const setCur=()=>{if(!mouse||!cvs)return;let c='default';if(P&&P.mode&&P.mode!=='none')c='grabbing';else for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(inside(h,mouse[0],mouse[1])){c=h.cur||(h.fn&&!h.block&&!h.off?'pointer':'default');break}}if(c!==cur)cvs.style.cursor=cur=c};
   const U={
     P:()=>P,find:id=>hits.find(h=>h.id===id),ids:()=>hits.filter(h=>h.fn||h.drag).map(h=>h.id),
     // 테스트용: id 자리의 화면 가운데(css px)
@@ -19,7 +21,7 @@ const ui=(()=>{
     get need(){return need||performance.now()<hot},
     begin(){hits=[];scrs=[];frame++;need=false;U.swipe=null;U.keys=null},
     end(){for(const[k,v]of an)if(v.f!==frame)an.delete(k);for(const[k,v]of born)if(v.f!==frame)born.delete(k);
-      if(P&&P.mode==='drag'&&P.hit.drag.draw)P.hit.drag.draw(P);if(fld&&fld.f!==frame)U.blur()},
+      if(P&&P.mode==='drag'&&P.hit.drag.draw)P.hit.drag.draw(P);if(fld&&fld.f!==frame)U.blur();setCur()},
     // 부드럽게 따라가는 값
     a(id,to,sp=14,from){let v=an.get(id);if(!v){v={x:from!=null?from:to,f:frame};an.set(id,v)}v.f=frame;const d=to-v.x;if(reduced())v.x=to;else if(Math.abs(d)>.0015*(1+Math.abs(to))){v.x+=d*(1-Math.exp(-gx.dt*sp));need=true}else v.x=to;return v.x},
     // 튕기는 값
@@ -38,7 +40,7 @@ const ui=(()=>{
     scrollTo(id,y){const s=scr.get(id);if(s){s.y=y;s.v=0}},scrollY:id=>(scr.get(id)||{y:0}).y,
     // ── 입력칸(글자 입력만 보이지 않는 input을 빌려 씀)
     field(id,x,y,w,h,o){const on=fld&&fld.id===id;if(!o.bare||on)U.box(x,y,w,h,{r:9,c:PAL.pan,b:on?PAL.acc:PAL.line,bw:on?2:1});const v=o.get(),t=v||o.ph,sz=o.s||18,al=o.al==null?.5:o.al,tx=x+w*al-(al===1?(o.pad||10):0),tw=gx.text(t,tx,y+h/2,{s:sz,w:700,al,c:v?PAL.ink:PAL.mut,max:w-(o.pad||10)-8,a:v?1:.6});
-      if(on){fld.f=frame;fld.o=o;if(Math.floor(gx.t*2)%2===0)gx.rect(tx+(v?tw*(1-al)+2:0),y+h*.26,1.6,h*.48,{c:PAL.acc});need=true}U.hit(id,x,y,w,h,{fn(){fld={id,o,f:frame};tin.value=o.get();tin.maxLength=o.max||20;const c=U.center(id);if(c){tin.style.top=Math.round(c[1]-10)+'px'}tin.focus();U.inval()}})},
+      if(on){fld.f=frame;fld.o=o;if(Math.floor(gx.t*2)%2===0)gx.rect(tx+(v?tw*(1-al)+2:0),y+h*.26,1.6,h*.48,{c:PAL.acc});need=true}U.hit(id,x,y,w,h,{cur:'text',fn(){fld={id,o,f:frame};tin.value=o.get();tin.maxLength=o.max||20;const c=U.center(id);if(c){tin.style.top=Math.round(c[1]-10)+'px'}tin.focus();U.inval()}})},
     blur(){if(fld){fld=null;tin.blur()}},
     // ── 그리기 묶음
     box(x,y,w,h,o){gx.rect(x,y,w,h,o)},
@@ -53,7 +55,7 @@ const ui=(()=>{
       const cy=Y+h/2,s=o.s||14.5,ts={s,f:o.f,w:o.w||(pri||st==='sp'||o.on?700:500),c:o.c||C[2],al:.5,max:w-14-(o.icon&&label?22:0)};
       const cx=x+w/2+(o.icon&&label?10:0);if(o.icon)o.icon(label?cx-Math.min(gx.tw(label,ts),ts.max)/2-12:cx,cy,h*.42,ts.c);
       if(o.sub){gx.text(label,cx,cy-s*.5,ts);gx.text(o.sub,cx,cy+s*.62,{s:s*.78,c:o.c||PAL.mut,al:.5,max:w-12})}else if(label)gx.text(label,cx,cy,ts);
-      gx.restore();U.hit(id,x-2,y-3,w+4,h+d+6,{fn:o.off?()=>{}:o.fn,mute:o.off||o.mute,drag:o.drag})},
+      gx.restore();U.hit(id,x-2,y-3,w+4,h+d+6,{off:o.off,fn:o.off?()=>{}:o.fn,mute:o.off||o.mute,drag:o.drag})},
     // 나란한 큰 단추(고른 것은 강조색으로 채움)
     tabs(id,x,y,w,h,items,cur,fn){const g=6,cw=(w-g*(items.length-1))/items.length;items.forEach(([v,t],i)=>{const on=v===cur,X=x+i*(cw+g),k=U.a(id+v,on?1:0,18);gx.rect(X,y,cw,h,{r:10,c:PAL.pan,b:PAL.line,bw:1});if(k>.01)gx.rect(X,y,cw,h,{r:10,c:PAL.acc,a:k});gx.text(t,X+cw/2,y+h/2,{s:15,w:on?700:500,al:.5,c:on?PAL.accT:PAL.ink});U.hit(id+':'+v,X,y-2,cw,h+4,{fn:()=>v!==cur&&fn(v)})})},
     // 홈에 끼운 선택(고른 것은 흰 판이 미끄러져 감)
@@ -102,7 +104,7 @@ const ui=(()=>{
   const scrAt=(x,y)=>{for(let i=scrs.length-1;i>=0;i--){const q=scrs[i];if(inside(q,x,y)&&!hits.slice(q.n).some(h=>h.block&&inside(h,x,y)))return q}return null};
   let fld=null;const tin=document.createElement('input');tin.id='tin';tin.autocomplete='off';tin.spellcheck=false;tin.setAttribute('autocapitalize','off');
   tin.addEventListener('input',()=>{if(fld){fld.o.set(tin.value);if(fld.o.sync&&tin.value!==fld.o.get())tin.value=fld.o.get();U.inval()}});tin.addEventListener('blur',()=>{if(fld){const o=fld.o;fld=null;o.done&&o.done();U.inval()}});tin.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const o=fld&&fld.o;tin.blur();o&&o.enter&&o.enter()}});
-  U.bind=cv=>{document.body.append(tin);const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  U.bind=cv=>{cvs=cv;for(const t of['pointermove','pointerdown','pointerup'])cv.addEventListener(t,e=>{mouse=e.pointerType==='touch'?null:pos(e);setCur()});cv.addEventListener('pointerleave',()=>{mouse=null});document.body.append(tin);const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
     cv.addEventListener('pointerdown',e=>{if(P||e.button>0)return;e.preventDefault();const[x,y]=pos(e);if(fld)tin.blur();P={id:e.pointerId,x,y,x0:x,y0:y,t:performance.now(),mode:null,in:true,vx:0,vy:0,lt:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}
       for(let i=hits.length-1;i>=0;i--)if(inside(hits[i],x,y)){P.hit=hits[i];break}
       const sc=scrAt(x,y);if(sc){P.scr=sc.s;P.sv=Math.abs(sc.s.v)>60;sc.s.v=0;P.sy=sc.s.y}

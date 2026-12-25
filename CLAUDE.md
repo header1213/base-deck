@@ -11,6 +11,7 @@
 - 상태 변경은 `act({t:...})` → `applyAct0()` 경로로. 온라인 상대와 같은 결과가 나와야 합니다.
 - 화면은 HTML/CSS가 아니라 캔버스 하나에 WebGL 2D로 전부 그림(gfx.js → ui.js → art.js·scene.js → view-home.js·view-game.js → app.js). DOM은 로딩 화면, 보이지 않는 글자 입력칸(#tin), WebGL 불가 안내, 규칙 글 `<template id="rulesSrc">`뿐. HTML 버튼·CSS를 새로 만들지 마세요.
   - 매 프레임 전체를 다시 그리는 방식: 그리는 함수가 `ui.btn('id',x,y,w,h,'글',{st,fn})`·`ui.hit()`으로 누를 자리도 함께 등록. 나중에 그린 것이 위. 창은 `modal()`.
+  - 마우스 포인터 모양은 ui.js setCur()가 맨 위 누를 자리로 정함(fn 있으면 손가락, off·block이면 기본). 다른 모양은 hit에 `cur:'grab'`처럼 지정.
   - 좌표는 폭 390 기준 단위(APP.VW×APP.VH). 배치 셋: port(세로)·wide(넓은 화면, 양옆 정보 판)·land(가로 휴대폰). 바꾸면 셋 다 확인.
   - 아래쪽 단추는 높이 44 이상, 화면 끝에서 띄움. 브라우저·기기 막대에 가리는 높이는 APP.sb(app.js measure)로 들어오니 바닥에 붙는 것은 `APP.VH-APP.sb` 기준으로 배치.
   - '결과 자동 넘기기'가 켜져 있으면 다음 단추를 그리지 않고 view-game.js autoStep()이 넘김(정보 창·다시 보기 동안 멈췄다 이어짐).

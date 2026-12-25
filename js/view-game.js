@@ -277,7 +277,7 @@ function drawGame(){
   const L=APP.L=gameLayout();gvStep(gx.dt);autoStep(gx.dt);if(!G)return;
   gx.rect(0,0,APP.VW,APP.VH,{c:PAL.bg});
   // 밀기(위치 조정)·탭(스윙/투구). 다른 단추보다 아래에 깔림
-  const pan={start(){const[r,c]=gCur();L0={r,c}},move(P){if(!gCan())return;const u=L.grid.s/N;gMove(L0.r+Math.round(P.dy/u),L0.c+Math.round(P.dx/u))}};if(gCan())ui.hit('stage',0,0,APP.VW,APP.VH,{mute:1,fn:gFire,drag:pan});
+  const pan={start(){const[r,c]=gCur();L0={r,c}},move(P){if(!gCan())return;const u=L.grid.s/N;gMove(L0.r+Math.round(P.dy/u),L0.c+Math.round(P.dx/u))}};if(gCan())ui.hit('stage',0,0,APP.VW,APP.VH,{cur:'grab',mute:1,fn:gFire,drag:pan});
   drawStage(L);if(!L.def&&!G.over){drawGrid(L);
     // 스윙하는 동안에는 배트가 투구판 위로 지나감
     const p=GV.play;if(p&&p.k==='pitch'){const z=L.st.w/400;gx.save();gx.clip(L.st.x,0,L.st.w,APP.VH);gx.move(L.st.x,L.fy-200*z);gx.zoom(z);drawBatter(p);gx.restore();drawFlight(L,p,shownOf(G.pend),L.grid.s/N)}}
