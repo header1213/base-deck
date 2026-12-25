@@ -51,8 +51,8 @@ const TAB_DRAW={
     // 플레이 볼과 덱
     const P=myP(),T=myBt(),r=Math.min(80,(y1-y-14)/2),cy=y+(y1-y)/2,cx=W/2,dn=ui.isDown('play');
     gx.at(cx,cy,{s:dn?.965:1},()=>{gx.rect(-r-5,-r-5,r*2+10,r*2+10,{r:r+5,c:PAL.dk?'#f5c518':'#074ca1',a:PAL.dk?.2:.15});gx.rect(-r,-r+5,r*2,r*2,{r,c:'#074ca1',soft:12,a:PAL.dk?0:.18});
-      gx.img(gx.sprite('pbtn'+PAL.dk,160,160,g=>{const q=g.createRadialGradient(56,48,8,80,80,80);q.addColorStop(0,'#ffffff');q.addColorStop(.6,'#f6f3ec');q.addColorStop(1,'#e3dccd');g.fillStyle=q;g.beginPath();g.arc(80,80,80,0,7);g.fill();g.save();g.clip();g.strokeStyle='#ea0029';g.lineWidth=3;g.setLineDash([7,5]);for(const d of[-1,1]){g.beginPath();g.ellipse(80+d*92,80,56,92,0,0,7);g.stroke()}g.restore()}),-r,-r,r*2,r*2);
-      const s=r*.415,c=PAL.dk?'#1b2333':'#074ca1';gx.text('PLAY',0,-s*.5,{s,f:'d',w:700,al:.5,c});gx.text('BALL',0,s*.52,{s,f:'d',w:700,al:.5,c})});ui.hit('play',cx-r,cy-r,r*2,r*2,{mute:1,fn:()=>homeAct('playball')});
+      gx.img(gx.sprite('pbtn'+PAL.dk,160,160,g=>{const q=g.createRadialGradient(56,48,8,80,80,80);q.addColorStop(0,'#ffffff');q.addColorStop(.6,'#f6f3ec');q.addColorStop(1,'#e3dccd');g.fillStyle=q;g.beginPath();g.arc(80,80,80,0,7);g.fill();g.save();g.clip();g.strokeStyle='#ea0029';g.lineWidth=3;g.setLineDash([7,5]);for(const d of[-1,1]){g.beginPath();g.ellipse(80+d*96,80,48,88,0,0,7);g.stroke()}g.restore()}),-r,-r,r*2,r*2);
+      const s=r*.355,c=PAL.dk?'#1b2333':'#074ca1';gx.text('PLAY',0,-s*.5,{s,f:'d',w:700,al:.5,c});gx.text('BALL',0,s*.52,{s,f:'d',w:700,al:.5,c})});ui.hit('play',cx-r,cy-r,r*2,r*2,{mute:1,fn:()=>homeAct('playball')});
     const sw=(w-r*2-28)/2,side=(id,X,lab,D,ok,v)=>{const h=78,Y=cy-h/2;rowBox(id,X,Y,sw,h);gx.text(lab,X+sw/2,Y+(ok?28:22),{s:11.5,al:.5,c:PAL.mut});gx.text(D.name,X+sw/2,Y+(ok?50:42),{s:14.5,w:700,al:.5,max:sw-12});if(!ok)gx.text('미완성',X+sw/2,Y+61,{s:11.5,al:.5,c:PAL.red});ui.hit(id,X,Y,sw,h,{fn:()=>homeAct('deckpanel',v)})};side('dk:p',x,'투수 덱',P,pOk(P),'p');side('dk:b',x+w-sw,'타자 덱',T,bOk(T),'b')},
   deck(y0,y1,W){
     const pit=(SET.dk||'bat')==='pit',B=pit?myP():myBt(),kd=pit?'p':'b',D=decks(),cur=D[kd+'cur'],x=16,w=W-32;let y=y0+4;
@@ -84,10 +84,11 @@ function deckCards(w){
   gx.rect(x0,y,W,bh,{r:12,c:PAL.pan,b:PAL.line,bw:1});gx.text(`내 덱 ${n}/${DECK_N}장`,x0+12,y+19,{s:14.3,w:700});gx.text(`비용 ${cst}/${DECK_COST}`,x0+W-12,y+19,{s:13.5,al:1,c:cst>DECK_COST?PAL.red:PAL.mut});
   for(let i=0;i<DECK_N;i++){const X=x0+12+(i%4)*(cw+6),Y=y+34+(i>>2)*(ch+8),k=one[i];if(k)cardTile('dm'+i,k,X,Y,cw,ch,{on:0,s:11.3,fn:()=>homeAct('dm',k)});else gx.rect(X,Y,cw,ch,{r:9,c:PAL.bg,b:PAL.line,bw:1.4})}
   ui.rich(tip,x0+12,y+34+ch*2+18,W-24,{s:12,c:PAL.mut});y+=bh+12;
-  ui.pick('srt',x0,y,'정렬',{cost:'비용',power:'파워(진한 칸)',name:'이름'}[srt],()=>{SET.srt={cost:'power',power:'name',name:'cost'}[srt]});ui.btn('pre',x0+W-84,y,84,32,'추천 덱',{s:13.5,on:SET.pre,fn:()=>homeAct('presets')});y+=42;
+  const flt=SET.flt||'all',fw=ui.pick('flt',x0,y,'필터',{all:'전체',own:'보유',not:'미보유'}[flt],()=>{SET.flt={all:'own',own:'not',not:'all'}[flt]});ui.pick('srt',x0+fw+3,y,'정렬',{cost:'비용',power:'파워(진한 칸)',name:'이름'}[srt],()=>{SET.srt={cost:'power',power:'name',name:'cost'}[srt]});ui.btn('pre',x0+W-84,y,84,32,'추천 덱',{s:13.5,on:SET.pre,fn:()=>homeAct('presets')});y+=42;
   if(SET.pre){const L=[...Object.entries(BATTERS).map(([k,b])=>[b.n,()=>homeAct('bdp',k)]),['비우기',()=>homeAct('bdc')]],bw=(W-18)/4;L.forEach(([t,fn],i)=>ui.btn('pre'+i,x0+i*(bw+6),y,bw,32,t,{s:13,fn}));y+=42}
-  const list=[...BUILD_CARDS].sort(srt==='cost'?(a,b)=>CARDS[a].c-CARDS[b].c||pw(b)-pw(a):srt==='power'?(a,b)=>pw(b)-pw(a)||CARDS[a].c-CARDS[b].c:(a,b)=>CARDS[a].n.localeCompare(CARDS[b].n,'ko')),c3=(W-16)/3,h3=86;
+  const list=BUILD_CARDS.filter(k=>flt==='all'||OWNED(k)===(flt==='own')).sort(srt==='cost'?(a,b)=>CARDS[a].c-CARDS[b].c||pw(b)-pw(a):srt==='power'?(a,b)=>pw(b)-pw(a)||CARDS[a].c-CARDS[b].c:(a,b)=>CARDS[a].n.localeCompare(CARDS[b].n,'ko')),c3=(W-16)/3,h3=86;
   list.forEach((k,i)=>{const m=B.deck[k]||0;cardTile('dpl'+k,k,x0+(i%3)*(c3+8),y+(i/3|0)*(h3+8),c3,h3,{on:m>0,n:m||null,cost:1,dim:m>=MAX_COPY,s:13,fn:()=>homeAct('dpl',k)})});
+  if(!list.length)y+=ui.rich('조건에 맞는 카드가 없어요.',x0,y+8,W,{al:.5,c:PAL.mut})+20;
   return y+Math.ceil(list.length/3)*(h3+8)+10}
 
 // ── 덱: 선수 카드(왼쪽 쌓은 타순, 오른쪽 수비 위치, 아래 목록)
