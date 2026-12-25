@@ -4,13 +4,13 @@ const TCOL=[['#074CA1','#04306a'],['#EA0029','#8a0018']]; // 원정 파랑, 홈 
 const CAMS={bat:{H0:61,f:136,h:1.33,d:.3},def:{H0:60,f:185,h:3.6,d:2}};
 const wp=p=>{const q=(p[0]-(FS-10))/2,r=p[1]/2;return[0.866*(q+r)-4.33,2.5-0.5*(q-r)]}; // 화면 좌표는 예전 6칸 보드 크기 그대로
 const lerp=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
-function P3(X,Z,Y,c){if(glNow()&&(c===CAMS.bat||c===CAMS.def))return glP3(X,Z,Y,c);const z=Math.max(.15,Z+c.d);return[200+c.f*X/z,c.H0+c.f*(c.h-Y)/z,c.f/z]}
+function P3(X,Z,Y,c){const z=Math.max(.15,Z+c.d);return[200+c.f*X/z,c.H0+c.f*(c.h-Y)/z,c.f/z]}
 const f1=n=>n.toFixed(1), pp=a=>f1(a[0])+','+f1(a[1]);
 function poly(pts,c,attr){return`<polygon points="${pts.map(p=>pp(P3(p[0],p[1],p[2]||0,c))).join(' ')}" ${attr}/>`}
 
 // 선수 그림
 // 말 크기: 수비 장면(높은 시점)은 거리에 따른 크기 차이를 줄임. 투수 근처(s≈62)는 그대로, 가까운 포수는 작게·먼 외야수는 크게
-const figK=(s,c)=>glNow()?s*GCAM[c===CAMS.def?'def':'bat'].S:c===CAMS.def?34*Math.pow(s/62,.55):s*.55;
+const figK=(s,c)=>c===CAMS.def?34*Math.pow(s/62,.55):s*.55;
 // 번개처럼(플래시 필살기) 오라: 몸 둘레 노란 빛과 작은 전기 불꽃. ph가 있으면 그 값으로 깜빡임(재생 중), 없으면 CSS로 깜빡임
 function aura(X,Z,c,ph=null){const[x,y,s]=P3(X,Z,0,c),k=figK(s,c),a0=ph==null?0:ph*4,op=ph==null?1:.7+.3*Math.abs(Math.sin(ph*7)),sw=f1(Math.max(1,k*.035));
   const zz=a=>{const cx=x+Math.cos(a)*k*.36,cy=y-k*.55+Math.sin(a)*k*.5;return`<path d="M${f1(cx)},${f1(cy-k*.1)}l${f1(k*.07)},${f1(k*.08)}l${f1(-k*.08)},${f1(k*.02)}l${f1(k*.07)},${f1(k*.1)}" fill="none" stroke="#fff6b0" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`};
@@ -65,8 +65,6 @@ function fig(X,Z,c,col,lab,extra='',run=null,wind=null,role=null){
   else if(wind!=null&&wind<1)extra+=` transform="translate(0 ${f1(-Math.abs(Math.sin(wind*Math.PI*2))*k*.1)})"`;
   const bar=wind!=null?(()=>{const w=Math.max(16,k*.7),h=Math.max(4,k*.1),bx=x-w/2,by=y-k*1.28-h;return`<rect x="${f1(bx-1)}" y="${f1(by-1)}" width="${f1(w+2)}" height="${f1(h+2)}" rx="${f1(h/2+1)}" fill="#0d1626" opacity=".75"/><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w*Math.min(1,wind))}" height="${f1(h)}" rx="${f1(h/2)}" fill="${wind>=1?'#7fe39a':'#ffe680'}"/>`})():'';
   const tx=nameTag(x,y,k,lab,role);
-  // 3D 경기장이면 말은 WebGL이 그리고, 여기서는 막대와 이름표만
-  if(GL3.rec){const op=/opacity="([\d.]+)"/.exec(extra);GL3.rec.push({t:'p',X,Z,col,run,wind,role,mode,op:op?+op[1]:1,glove:col===TCOL[pt()]});return bar+tx}
   return`<g${extra}><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".3"/>${pawn(x,y,k,col,role,mode)}${bar}${tx}</g>`;
 }
 // 그 팀에서 수비 위치 k를 맡은 선수의 역할군(그림용. 판정의 fcX와 달리 관통과 관계없이)
@@ -82,15 +80,12 @@ function ump(X,Z,c,call){
   const arms=call==='safe'?arm(-1,90)+arm(1,-90):call==='out'?arm(-1,18)+arm(1,-138,k*.4):arm(-1,16)+arm(1,-16);
   // 마스크: 얼굴 앞 철망
   const mk=`<path d="M${f1(x-k*.12)},${f1(y-k*.75)}H${f1(x+k*.12)}M${f1(x-k*.11)},${f1(y-k*.69)}H${f1(x+k*.11)}M${f1(x-k*.035)},${f1(y-k*.79)}V${f1(y-k*.63)}M${f1(x+k*.035)},${f1(y-k*.79)}V${f1(y-k*.63)}" stroke="#15181f" stroke-width="${f1(Math.max(.6,k*.022))}" stroke-linecap="round" fill="none"/>`;
-  const say=call?`<text x="${f1(x)}" y="${f1(y-k*1.35)}" text-anchor="middle" font-size="${f1(Math.max(11,k*.34))}" font-weight="700" fill="${call==='safe'?'#7fe39a':'#ff8a80'}" stroke="#0d1626" stroke-width="3" paint-order="stroke">${call==='safe'?'세이프':'아웃'}</text>`:'';
-  if(GL3.rec){GL3.rec.push({t:'u',X,Z,call});return say}
   return`<g><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k*.3)}" ry="${f1(k*.08)}" fill="#000" opacity=".3"/>
   <g stroke="#fff" stroke-width="${W}" stroke-linejoin="round">${arms}</g><g stroke="#0d1626" stroke-width="${w}">${arms}</g>${pawn(x,y,k,col,null,'none')}${mk}
-  ${say}</g>`;
+  ${call?`<text x="${f1(x)}" y="${f1(y-k*1.35)}" text-anchor="middle" font-size="${f1(Math.max(11,k*.34))}" font-weight="700" fill="${call==='safe'?'#7fe39a':'#ff8a80'}" stroke="#0d1626" stroke-width="3" paint-order="stroke">${call==='safe'?'세이프':'아웃'}</text>`:''}</g>`;
 }
 // 경기장: 하늘, 관중석, 펜스, 육각 필드, 베이스
 function stadium(c,id='g'){
-  if(glNow())return''; // 3D 경기장은 js/gl.js가 그림
   let s=`<defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THEME()==='dark'?'#0b1730':'#5aa8f0'}"/><stop offset="1" stop-color="${THEME()==='dark'?'#2d4f73':'#cfe7fb'}"/></linearGradient>
   <pattern id="${id}crowd" width="9" height="7" patternUnits="userSpaceOnUse"><rect width="9" height="7" fill="${THEME()==='dark'?'#1b2433':'#8b98ad'}"/><circle cx="2" cy="2" r="1.5" fill="#c94f4f" opacity=".7"/><circle cx="6.5" cy="4.5" r="1.5" fill="#e8d7a8" opacity=".55"/><circle cx="4" cy="6" r="1.2" fill="#5e8bd6" opacity=".6"/></pattern>
   <radialGradient id="${id}glow"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs>
@@ -133,7 +128,7 @@ function stadium(c,id='g'){
 const NOLEAD_VIS=.09;
 // V: 그릴 상태(없으면 지금 상태). 타격 직후 연출 중에는 판정 전 주자 위치를 그린다
 function sceneBat(V){
-  const c=CAMS.bat,bases=V?V.bases:G.bases,nolead=V?V.nolead:G.nolead;glBegin(c);let s=stadium(c);const figs=[];
+  const c=CAMS.bat,bases=V?V.bases:G.bases,nolead=V?V.nolead:G.nolead;let s=stadium(c);const figs=[];
   // 이름표(전략 정보): 투수 차례에는 내 수비수 이름, 타자 차례에는 우리 주자 이름. 상대 화면에는 보이지 않음
   const nmF=!V&&G.phase==='pitch'&&human(pt()),nmR=!V&&(G.phase==='bat'||G.phase==='zan')&&human(bt());
   const tags=[],tag=(X,Z,lab,role)=>{if(!lab)return;const[x,y,sz]=P3(X,Z,0,c);tags.push(nameTag(x,y,figK(sz,c),lab,role))}; // 이름표는 타자 그림 위에(가려지지 않게)
@@ -142,12 +137,11 @@ function sceneBat(V){
   // 견제받은 주자는 베이스에 붙되 다음 베이스 쪽으로 반걸음(수비수와 겹치지 않게)
   bases.forEach((o,i)=>{if(o){const ld=nolead&&pX(o)!=='flash'&&pX(o)!=='ghost'?NOLEAD_VIS:LEAD/BG,[X,Z]=lerp(wp(BASES[i+1]),wp(BASES[(i+2)%4]),ld);figs.push([Z,(!V&&G.bsa&&G.bsa.flash&&pX(o)==='flash'?aura(X,Z,c):'')+fig(X,Z,c,TCOL[bt()],'','',null,null,cX(o))]);if(nmR)tag(X,Z,PLAYERS[o]?PLAYERS[o].n:'주자',cX(o))}});
   figs.sort((a,b)=>b[0]-a[0]).forEach(f=>s+=f[1]);
-  s+=batterFig()+tags.join('');glEnd();return s;
+  return s+batterFig()+tags.join('');
 }
 // 타석의 타자(포수 뒤 시점): 우타는 화면 왼쪽, 좌타는 오른쪽 타석
 function batterFig(){
   if(!G)return'';const R=rhb(),col=TCOL[bt()],role=cX(batKey()),mode=SKIN.on,rc=role&&RCOL[role];
-  if(GL3.rec){GL3.rec.push({t:'bt',R,col,role,mode});if(G.phase==='result'&&G.res&&G.res.a&&G.res.a.type==='swing'&&GL3.swr!==G.res){GL3.swr=G.res;GL3.sw=performance.now()}return''}
   // 타석에 선 말(포수 뒤에서 본 등 쪽). 좌표는 원래 타자 그림의 기준 칸(아래에서 2.15배로 키움). 우타 기준, 좌타는 좌우 반전
   const body=lighten(col[0],.0),shade='rgba(0,0,0,.18)',BAT='#c8955a',BAT2='#9b6a35';
   // 배트: 손잡이(손 아래 노브)에서 위쪽 머리 뒤로 굵어지는 모양
@@ -173,16 +167,11 @@ function batterFig(){
   const big=`<g transform="translate(-79 -580) scale(2.15)">${g}</g>`;
   return R?big:`<g transform="translate(400 0) scale(-1 1)">${big}</g>`;
 }
-// 공(땅 그림자 + 공). 3D 경기장이면 위치만 기록
-function ballSvg(p,Y,c){
-  if(GL3.rec){GL3.rec.push({t:'b',X:p[0],Z:p[1],Y});return''}
-  const sh=P3(p[0],p[1],0,c),b=P3(p[0],p[1],Y,c);
-  return`<ellipse cx="${f1(sh[0])}" cy="${f1(sh[1])}" rx="${f1(sh[2]*.08)}" ry="${f1(sh[2]*.03)}" fill="#000" opacity=".4"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(Math.max(3.5,b[2]*.07))}" fill="#fff" stroke="#e23b2e" stroke-width="1.5"/>`}
 // 견제 장면(높은 시점): 투수가 베이스로 던지고, 리드하던 주자는 걸어서(슬라이딩 없이) 귀루. 클로스 플레이처럼 심판이 판정
 // fx={b,out,b0,ft}, t는 초. 공 도착 PICK_T, 주자 도착은 아웃이면 조금 늦게, 세이프면 조금 빨리
 const PICK_T=1,PICK_COV={1:'1B',2:'SS',3:'3B'};
 function scenePick(fx,t){
-  const c=CAMS.def,b=fx.b,B=BASES[b],cov=PICK_COV[b],fc=TCOL[fx.ft],rc=TCOL[1-fx.ft],figs=[];let s='';glBegin(c);
+  const c=CAMS.def,b=fx.b,B=BASES[b],cov=PICK_COV[b],fc=TCOL[fx.ft],rc=TCOL[1-fx.ft],figs=[];let s='';
   const T=PICK_T,arr=T+(fx.out?.25:-.25),t0=.3; // t0: 공이 손을 떠나는 시각
   // 커버 수비수는 베이스 바로 옆(주자 반대쪽)
   const side=w=>[w[0]+(w[0]>wp(BASES[0])[0]-.1?.14:-.14),w[1]+.1];
@@ -199,9 +188,10 @@ function scenePick(fx,t){
   // 공: 투수 손 → 베이스(커버 수비수 글러브)
   const P0=wp(FIELD.P[2]),G1=side(wp(B));let bp,Y=.45;
   if(t<t0)bp=P0;else if(t<T){const g=(t-t0)/(T-t0);bp=lerp(P0,G1,g);Y=.45+.15*Math.sin(Math.PI*g);
-    if(!GL3.rec)for(let j=1;j<=4;j++){const gg=Math.max(0,g-j*.06),q=lerp(P0,G1,gg),pq=P3(q[0],q[1],.45+.15*Math.sin(Math.PI*gg),c);s+=`<circle cx="${f1(pq[0])}" cy="${f1(pq[1])}" r="${f1(Math.max(2.5,pq[2]*.06)*(1-j*.15))}" fill="#fff" opacity="${(.5-j*.11).toFixed(2)}"/>`}}
+    for(let j=1;j<=4;j++){const gg=Math.max(0,g-j*.06),q=lerp(P0,G1,gg),pq=P3(q[0],q[1],.45+.15*Math.sin(Math.PI*gg),c);s+=`<circle cx="${f1(pq[0])}" cy="${f1(pq[1])}" r="${f1(Math.max(2.5,pq[2]*.06)*(1-j*.15))}" fill="#fff" opacity="${(.5-j*.11).toFixed(2)}"/>`}}
   else bp=G1;
-  s+=ballSvg(bp,Y,c);glEnd();
+  const sh=P3(bp[0],bp[1],0,c),bb=P3(bp[0],bp[1],Y,c);
+  s+=`<ellipse cx="${f1(sh[0])}" cy="${f1(sh[1])}" rx="${f1(sh[2]*.08)}" ry="${f1(sh[2]*.03)}" fill="#000" opacity=".4"/><circle cx="${f1(bb[0])}" cy="${f1(bb[1])}" r="${f1(Math.max(3.5,bb[2]*.07))}" fill="#fff" stroke="#e23b2e" stroke-width="1.5"/>`;
   return s;
 }
 // 수비 장면 (높은 시점) — 틱 t의 위치
@@ -214,14 +204,14 @@ function throwVis(pl,th){const c=pl.closes.find(c=>c.base===th.b&&Math.abs(c.T-t
 const closeCall=c=>c.near?(c.safe?c.a:c.T):c.safe?c.T:c.T-.45;
 const outVis=(pl,x)=>{const c=pl.closes.find(c=>c.x===x);return c?closeCall(c):x.outT};
 function sceneDef(df,t){
-  const c=CAMS.def,fd=df.fd,pl=df.pl;let s='';glBegin(c);
+  const c=CAMS.def,fd=df.fd,pl=df.pl;let s='';
   const TH=pl?pl.throws.map(th=>({...th,...throwVis(pl,th)})):[];
   // 날아간 구간은 홈→낙구 지점 직선, 떨어진 뒤 굴러간 구간은 칸을 따라
   const H0=wp(BASES[0]),Ld=wp(fd.land),fa=fd.tk?Math.min(1,t/fd.tk):Math.min(1,Math.max(0,(t+PRE)/PRE)),roll=[];
   for(let i=fd.d;i<=Math.min(FS,fd.d+Math.min(fd.fly?FLY_ROLL:99,Math.max(0,Math.floor(Math.min(t,fd.t))-fd.tk)));i++)roll.push(wp(fd.path[i]));
-  const line=(pts,op)=>GL3.rec?(GL3.rec.push({t:'l',pts,op}),''):`<polyline points="${pts.map(p=>pp(P3(p[0],p[1],0,c))).join(' ')}" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width="2" stroke-dasharray="2 5"/>`;
+  const line=(pts,op)=>`<polyline points="${pts.map(p=>pp(P3(p[0],p[1],0,c))).join(' ')}" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width="2" stroke-dasharray="2 5"/>`;
   s+=line([H0,lerp(H0,Ld,fa)],.55);if(roll.length>1)s+=line(roll,.85);
-  const L=wp(fd.land),lp=P3(L[0],L[1],0,c);if(GL3.rec)GL3.rec.push({t:'ring',X:L[0],Z:L[1]});else s+=`<ellipse cx="${f1(lp[0])}" cy="${f1(lp[1])}" rx="${f1(lp[2]*.4)}" ry="${f1(lp[2]*.14)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`;
+  const L=wp(fd.land),lp=P3(L[0],L[1],0,c);s+=`<ellipse cx="${f1(lp[0])}" cy="${f1(lp[1])}" rx="${f1(lp[2]*.4)}" ry="${f1(lp[2]*.14)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`;
   const figs=[],mv=(a,b,f)=>lerp(wp(a),wp(b),Math.max(0,Math.min(1,f))),near=B=>{const w=wp(B);return[w[0]+(w[0]>wp(BASES[0])[0]-.1?.12:-.12),w[1]+.08]};
   // 연출용 출발: 판정상 반응(REACT) 뒤 도착 시각은 그대로 두고, 공이 뜨는 순간부터 천천히 움직이기 시작
   const S0=fd.tk?.3:-PRE*.6,vf=n=>n?Math.min(1,Math.max(0,(t-S0)/(REACT+n-S0))):1;
@@ -273,14 +263,15 @@ function sceneDef(df,t){
       if(t<th.va){const f=(t-th.ts)/Math.max(.05,th.va-th.ts);
         if(th.self){bp=mv(th.from,B,f);Y=.45}
         else{const at=g=>[lerp(wp(th.from),wp(B),g),.45+.12*Math.sin(Math.PI*g)];[bp,Y]=at(f);
-          if(!GL3.rec)for(let j=1;j<=4;j++){const[q,yy]=at(Math.max(0,f-j*.06)),g=P3(q[0],q[1],yy,c);s+=`<circle cx="${f1(g[0])}" cy="${f1(g[1])}" r="${f1(Math.max(2.5,g[2]*.06)*(1-j*.15))}" fill="#fff" opacity="${(.5-j*.11).toFixed(2)}"/>`}}
+          for(let j=1;j<=4;j++){const[q,yy]=at(Math.max(0,f-j*.06)),g=P3(q[0],q[1],yy,c);s+=`<circle cx="${f1(g[0])}" cy="${f1(g[1])}" r="${f1(Math.max(2.5,g[2]*.06)*(1-j*.15))}" fill="#fff" opacity="${(.5-j*.11).toFixed(2)}"/>`}}
         break}
       bp=wp(B);Y=.45}
   }
-  s+=ballSvg(bp,Y,c);
+  const sh=P3(bp[0],bp[1],0,c),b=P3(bp[0],bp[1],Y,c);
+  s+=`<ellipse cx="${f1(sh[0])}" cy="${f1(sh[1])}" rx="${f1(sh[2]*.08)}" ry="${f1(sh[2]*.03)}" fill="#000" opacity=".4"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(Math.max(3.5,b[2]*.07))}" fill="#fff" stroke="#e23b2e" stroke-width="1.5"/>`;
   if(fd.caught&&t>=fd.t){const g=P3(...wp(fd.pos),.45,c),a=Math.min(1,(t-fd.t)/.35),R0=g[2]*(.15+.6*a);
     if(a<1)s+=`<circle cx="${f1(g[0])}" cy="${f1(g[1])}" r="${f1(R0)}" fill="none" stroke="#ffe680" stroke-width="${f1(3*(1-a)+1)}" opacity="${(1-a).toFixed(2)}"/>`;
   }
-  glEnd();return s;
+  return s;
 }
 

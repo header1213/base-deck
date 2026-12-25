@@ -22,6 +22,3 @@
 .spop.go .sboard{animation:sin .25s ease-out both}.spop.bye .sboard{animation:sout .26s ease-in both}
 @keyframes sin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes sout{to{opacity:0;transform:translateY(-6px)}}
 .sc b{display:inline-block}.sc b.bump{animation:bump .5s ease-out}@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45);color:#fff}100%{transform:scale(1)}}
-/* 3D 경기장(js/gl.js): 캔버스는 이름표용 SVG 아래. 확대는 CSS가 아니라 카메라가 다가감 */
-#glcv{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
-.stage.gl #fieldsvg{transform:none!important;transition:none}.stage.gl #fieldsvg.cut{animation:none}
