@@ -18,6 +18,7 @@
   - 색은 `PAL`(ui.js THEMES 라이트/다크 두 벌)에서만 가져오고 '#fff' 같은 바탕색을 직접 쓰지 않음. 바꾸면 두 테마 모두 확인. 공통 부품: panel·btn(white/pri/red/sp)·tabs·seg·pick·chip·bar, 목록 한 줄은 view-home.js rowBox().
   - 규칙 코드는 상태만 바꾸고 `render()` 호출 → 경기는 gvSync()가 보여 줄 연출(투구·필살기 띠·수비·견제)을 정함. 값이 계속 변하면 `ui.inval()`.
   - 그림은 `gx.sprite(key,w,h,draw)`로 한 번만 그려 재사용. key에 모양을 바꾸는 값을 모두 넣고, 매 프레임 달라지는 값은 넣지 않음. ctx.filter와 정규식 lookbehind는 사파리 때문에 금지.
+  - 글자 선명도: gx.text는 배율이 멈춰 있으면 화면 픽셀과 1:1로 그려 정수 픽셀에 놓음(still·px). 글자 그림을 늘이거나 줄여 붙이지 말고 크기 s를 바꿀 것. 해상도 자동 낮추기(app.js APP.q)는 기기 평소 프레임보다 훨씬 느릴 때만.
   - 글은 `ui.rich('<b class="gold">…</b>')`(b·small·br·span과 red/gold/blue/grn/muted/kw).
 - 화면 문구는 한국어, 사용자에게 "틱" 같은 내부 단위를 보여주지 않습니다.
 - 3D(three.js) 경기장과 예전 HTML/CSS 화면은 `3d-stadium` 브랜치에 보관.

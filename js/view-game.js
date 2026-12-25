@@ -204,7 +204,7 @@ function drawControls(L){
   const hint=t=>{if(!t)return;const o={s:12.8,c:PAL.mut},w=L.hint.w;if(L.land){const h=ui.richH(t,w,o),y=Math.max(L.infoB||0,A.y-168-h)+6;ui.rich(t,L.hint.x,y,w,o);return}
     // 조작 칸에는 두 줄까지, 넘치면 글자를 줄임
     let h=ui.richH(t,w,o);while(h>42&&o.s>10){o.s-=.4;h=ui.richH(t,w,o)}ui.rich(t,L.hint.x,L.hint.y+(40-h)/2,w,o)};
-  if(p&&(p.k==='pick'||p.k==='cut'||p.k==='pitch'))return;if(p&&p.k==='def'){if(!p.first||p.t>2)ui.btn('skip',A.x+(mainW-120)/2,A.y,120,HB,'건너뛰기',{s:13.5,fn:()=>{p.hold=0;p.cl=null;p.t=p.end-.001}});return}
+  if(p&&(p.k==='pick'||p.k==='cut'||p.k==='pitch'))return;if(p&&p.k==='def'){if(!p.first||p.t>2)ui.btn('skip',A.x+(A.w-120)/2,A.y,120,HB,'건너뛰기',{s:13.5,fn:()=>{p.hold=0;p.cl=null;p.t=p.end-.001}});return}
   const side=[],wait=G.mode==='online'&&((G.phase==='pitch'&&!human(pt()))||((G.phase==='bat'||G.phase==='zan')&&!human(bt())));
   if(wait){info();const t=G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…';gx.rect(A.x+4,A.y+17,10,10,{r:5,c:PAL.acc,a:.45+.45*Math.sin(gx.t*5)});gx.text(t,A.x+22,A.y+22,{s:13.5,c:PAL.mut,max:mainW-26});if(!NET.peer)hint('<b class="red">상대 연결이 끊겼어요.</b> 다시 들어오면 이어져요.');ui.inval();return}
   if(G.phase==='pitch'&&human(pt())){const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk,d.sp):0;if(!M.pick){drawMission(L);hint('<b>화면 가운데에서 미션을 고르세요</b>');info();return}

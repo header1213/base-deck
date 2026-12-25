@@ -48,8 +48,9 @@ const gx=(()=>{
       buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);ibuf=gl.createBuffer();const I=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)I.set([i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2],i*6);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);
       let o=0;for(const[k,s]of[['a_p',2],['a_uv',2],['a_c1',4],['a_c2',4],['a_box',4],['a_bc',4],['a_m',4]]){const l=gl.getAttribLocation(prog,k);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,F*4,o*4)}o+=s}
       loc.r=gl.getUniformLocation(prog,'u_r');gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);pages=[];cache=new Map();big=new Map();cur=null;n=0},
-    resize(w,h,dpr){W=cv.width=Math.round(w*dpr);H=cv.height=Math.round(h*dpr);T.dpr=dpr},
-    begin(S,bg){if(wipe)clearAll();quads=flushes=0;T.S=S;gl.viewport(0,0,W,H);gl.uniform2f(loc.r,W,H);M=[S*T.dpr,0,0,S*T.dpr,0,0];A=1;st.length=0;setClip(null);const c=col(bg||'#0b1730');gl.clearColor(c[0],c[1],c[2],1);gl.clear(gl.COLOR_BUFFER_BIT);budget=9},
+    // px: 브라우저가 알려 준 캔버스의 실제 픽셀 수(있으면 그대로 써서 1픽셀도 늘어나지 않게)
+    resize(w,h,dpr,px){W=cv.width=px?px[0]:Math.round(w*dpr);H=cv.height=px?px[1]:Math.round(h*dpr);T.dpr=W/w},
+    begin(S,bg){if(wipe)clearAll();fr++;quads=flushes=0;T.S=S;gl.viewport(0,0,W,H);gl.uniform2f(loc.r,W,H);M=[S*T.dpr,0,0,S*T.dpr,0,0];A=1;st.length=0;setClip(null);const c=col(bg||'#0b1730');gl.clearColor(c[0],c[1],c[2],1);gl.clear(gl.COLOR_BUFFER_BIT);budget=9},
     end(){flush();T.stat={quads,flushes,pages:pages.length,cache:cache.size}},
     reset(){wipe=true},clearAll,
     save(){st.push([M,A,clip])},restore(){const s=st.pop();M=s[0];A=s[1];if(clip!==s[2])setClip(s[2])},
@@ -65,25 +66,29 @@ const gx=(()=>{
     rect(x,y,w,h,o){if(w<=0||h<=0)return;const px=1/scale(),so=o.soft||0,pd=so+px,hw=w/2,hh=h/2,c1=col(o.c),c2=o.c2?col(o.c2):c1,r=Math.min(o.r||0,hw,hh),a0=A;if(o.a!=null)A*=o.a;
       push(x-pd,y-pd,x+w+pd,y+h+pd,-hw-pd,-hh-pd,hw+pd,hh+pd,c1,c2,hw,hh,r,o.bw||0,o.b?col(o.b):c1,1,so,px,o.add?1:0);A=a0},
     // 캐시 그림: 처음 한 번 draw(ctx)로 그리고 다음부터는 텍스처. lazy면 한 프레임에 조금씩만 그림(없으면 null)
-    sprite(key,w,h,draw,o={}){const B=T.S*T.dpr,rt=scale()/B,q=o.abs?Math.round(o.abs*20)/20:Math.max(.05,Math.round(B*(SNAP.find(v=>v>=rt*.94)||4)*(o.q||1)*20)/20),k=key+'@'+q;let s=cache.get(k);if(s)return s;
+    sprite(key,w,h,draw,o={}){const B=T.S*T.dpr,rt=scale()/B,q=o.px||(o.abs?Math.round(o.abs*20)/20:Math.max(.05,B*(SNAP.find(v=>v>=rt*.94)||4)*(o.q||1))),k=key+'@'+q.toFixed(3);let s=cache.get(k);if(s)return s;
       if(o.lazy&&budget<=0){T.busy=true;return null}
       const t0=performance.now(),pw=Math.ceil(w*q)+4,ph=Math.ceil(h*q)+4;
       if(pw>PAGE||ph>PAGE)return T.sprite(key,w,h,draw,{...o,abs:q*Math.min(PAGE/pw,PAGE/ph)*.95});
       const r=put(pw,ph);if(sc.width<pw||sc.height<ph){sc.width=Math.max(sc.width,pw);sc.height=Math.max(sc.height,ph)}
       sx.setTransform(1,0,0,1,0,0);sx.globalAlpha=1;sx.globalCompositeOperation='source-over';sx.shadowColor='transparent';sx.filter='none';sx.clearRect(0,0,pw,ph);sx.save();sx.setTransform(q,0,0,q,2,2);draw(sx,w,h);sx.restore();
       flush();gl.bindTexture(gl.TEXTURE_2D,r.p.t);cur=r.p.t;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,r.x,r.y,gl.RGBA,gl.UNSIGNED_BYTE,sx.getImageData(0,0,pw,ph));
-      s={t:r.p.t,w,h,e:2/q,u0:r.x/PAGE,v0:r.y/PAGE,u1:(r.x+pw)/PAGE,v1:(r.y+ph)/PAGE};s.w2=pw/q;s.h2=ph/q;cache.set(k,s);budget-=performance.now()-t0;return s},
+      s={t:r.p.t,w,h,pw,ph,e:2/q,u0:r.x/PAGE,v0:r.y/PAGE,u1:(r.x+pw)/PAGE,v1:(r.y+ph)/PAGE};s.w2=pw/q;s.h2=ph/q;cache.set(k,s);budget-=performance.now()-t0;return s},
     // 큰 그림(경기장 배경 등) 전용 텍스처. px: 실제 픽셀 크기
     bigTex(key,pw,ph,draw){let b=big.get(key);if(b)return b;const c=document.createElement('canvas');c.width=pw;c.height=ph;draw(c.getContext('2d'),pw,ph);b={t:newTex(pw,ph,c),big:1,u0:0,v0:0,u1:1,v1:1};if(big.size>5){const[k,v]=big.entries().next().value;gl.deleteTexture(v.t);big.delete(k)}big.set(key,b);return b},
     dropBig(pre){for(const[k,v]of[...big])if(k.startsWith(pre)){gl.deleteTexture(v.t);big.delete(k);cur=null}},
     img(s,x,y,w,h,o={}){if(!s)return;if(cur!==s.t){flush();gl.bindTexture(gl.TEXTURE_2D,s.t);cur=s.t}
       if(w==null){w=s.w;h=s.h}let c=WHITE;if(o.tint)c=col(o.tint);const a0=A;if(o.a!=null)A*=o.a;let x0=x,y0=y,x1=x+w,y1=y+h;
-      if(!s.big){const kx=w/s.w,ky=h/s.h;x0-=s.e*kx;y0-=s.e*ky;x1=x0+s.w2*kx;y1=y0+s.h2*ky}
+      if(!s.big){const kx=w/s.w,ky=h/s.h;x0-=s.e*kx;y0-=s.e*ky;x1=x0+s.w2*kx;y1=y0+s.h2*ky;
+        // 그림 픽셀과 화면 픽셀의 크기가 같으면 자리를 픽셀에 딱 맞춤(반 픽셀 걸쳐 흐려지지 않게)
+        if(M[1]===0&&M[2]===0&&M[0]>0&&M[3]>0&&Math.abs((x1-x0)*M[0]-s.pw)<.5&&Math.abs((y1-y0)*M[3]-s.ph)<.5){x0=(Math.round(x0*M[0]+M[4])-M[4])/M[0];y0=(Math.round(y0*M[3]+M[5])-M[5])/M[3];x1=x0+s.pw/M[0];y1=y0+s.ph/M[3]}}
       push(x0,y0,x1,y1,s.u0,s.v0,s.u1,s.v1,c,c,0,0,0,0,NONE,0,0,0,o.add?1:0);A=a0},
     // 부드러운 빛 점
     glow(x,y,r,c,a=1,add=true){const s=T.sprite('_glow',64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)});T.img(s,x-r,y-r,r*2,r*2,{tint:c,a,add})}
   };
-  let budget=9;
+  let budget=9,fr=0;
+  // 지금 배율이 멈춰 있는지(여러 프레임째 같은 값). 멈춰 있으면 글자를 그 배율 그대로, 움직이는 중이면 단계 해상도로
+  const SC=new Map(),still=m=>{if(Math.abs(m-T.S*T.dpr)<1e-6)return true;const k=m.toFixed(4);let e=SC.get(k);if(!e){if(SC.size>200)SC.clear();SC.set(k,e={f:fr,n:0})}if(e.f!==fr){e.n=fr-e.f===1?e.n+1:0;e.f=fr}if(e.n<4){T.busy=true;return false}return true};
   // 커졌다 작아지는 동안 그림을 매번 새로 만들지 않도록 해상도를 몇 단계로만
   const SNAP=[.25,.35,.5,.7,1,1.4,2,2.8,4];
   // ── 글자. o: s 크기, f 글꼴(d 이사만루·h/b G마켓), w 굵기, c 색, c2 아래쪽 색, al 정렬(0·.5·1), st 외곽선 색, sw 외곽선 두께, sh 아래 그림자 [dy,색], k 기울임, max 최대 폭(넘으면 줄임)
@@ -91,11 +96,13 @@ const gx=(()=>{
   const mid=o=>{const k=(o.f||'b')+(o.w||'');if(FM[k]==null){mx.font=fnt(o,100);const m=mx.measureText('가');FM[k]=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/200}return FM[k]};
   T.fontReset=()=>{for(const k in FM)delete FM[k];WM.clear();wipe=true};
   T.tw=(t,o)=>{const k=(o.f||'b')+(o.w||'')+t;let w=WM.get(k);if(w==null){mx.font=fnt(o,64);w=mx.measureText(t).width/64;if(WM.size>6000)WM.clear();WM.set(k,w)}return w*o.s};
-  T.text=(t,x,y,o)=>{t=String(t);if(!t)return 0;let w=T.tw(t,o),z=1;if(o.max&&w>o.max)z=o.max/w;const pd=(o.sw||0)+2+(o.k?o.s*.18:0)+(o.sh?Math.abs(o.sh[0]):0),h=o.s*1.5;
-    const key='t'+t+'|'+o.s+(o.f||'b')+(o.w||'')+(o.c||PAL.ink)+(o.c2||'')+(o.st||'')+(o.sw||'')+(o.sh?o.sh.join():'')+(o.k||'');
-    const s=T.sprite(key,w+pd*2,h+pd*2,g=>{g.font=fnt(o,o.s);g.textBaseline='alphabetic';g.lineJoin='round';const bx=pd,by=pd+h/2+mid(o)*o.s;if(o.k){g.transform(1,0,-o.k,1,o.k*(pd+h/2),0)}
-      if(o.sh){g.fillStyle=o.sh[1];g.strokeStyle=o.sh[1];if(o.sw){g.lineWidth=o.sw*2;g.strokeText(t,bx,by+o.sh[0])}g.fillText(t,bx,by+o.sh[0])}
-      if(o.st){g.strokeStyle=o.st;g.lineWidth=o.sw*2;g.strokeText(t,bx,by)}
-      if(o.c2){const q=g.createLinearGradient(0,by-o.s*.8,0,by+o.s*.1);q.addColorStop(0,o.c||'#fff');q.addColorStop(1,o.c2);g.fillStyle=q}else g.fillStyle=o.c||PAL.ink;g.fillText(t,bx,by)},{q:o.q});
-    const al=o.al||0;T.img(s,x-(w*al+pd)*z,y-(h/2+pd)*z,s.w*z,s.h*z,{a:o.a});return w*z};
+  T.text=(t,x,y,o)=>{t=String(t);if(!t)return 0;let w=T.tw(t,o),z=1;if(o.max&&w>o.max){z=o.max/w;w=o.max}
+    // 폭을 줄일 때도 그림을 줄이지 않고 작은 글자로 새로 그림. 배율이 멈춰 있으면 화면 픽셀과 1:1(px)
+    const fs=+(o.s*z).toFixed(3),sw=(o.sw||0)*z,dy=o.sh?o.sh[0]*z:0,px=M[1]===0&&M[2]===0&&M[0]>0&&Math.abs(M[0]-M[3])<1e-6&&still(M[0])?M[0]:0,pd=sw+2+(o.k?fs*.18:0)+Math.abs(dy),h=fs*1.5;
+    const key='t'+t+'|'+fs+(o.f||'b')+(o.w||'')+(o.c||PAL.ink)+(o.c2||'')+(o.st||'')+(o.sw||'')+(o.sh?o.sh.join():'')+(o.k||'');
+    const s=T.sprite(key,w+pd*2,h+pd*2,g=>{g.font=fnt(o,fs);g.textBaseline='alphabetic';g.lineJoin='round';let bx=pd,by=pd+h/2+mid(o)*fs;if(px){bx=Math.round(bx*px)/px;by=Math.round(by*px)/px}if(o.k){g.transform(1,0,-o.k,1,o.k*(pd+h/2),0)}
+      if(o.sh){g.fillStyle=o.sh[1];g.strokeStyle=o.sh[1];if(sw){g.lineWidth=sw*2;g.strokeText(t,bx,by+dy)}g.fillText(t,bx,by+dy)}
+      if(o.st){g.strokeStyle=o.st;g.lineWidth=sw*2;g.strokeText(t,bx,by)}
+      if(o.c2){const q=g.createLinearGradient(0,by-fs*.8,0,by+fs*.1);q.addColorStop(0,o.c||'#fff');q.addColorStop(1,o.c2);g.fillStyle=q}else g.fillStyle=o.c||PAL.ink;g.fillText(t,bx,by)},px?{px}:{q:o.q});
+    T.img(s,x-w*(o.al||0)-pd,y-h/2-pd,s.w,s.h,{a:o.a});return w};
   return T})();
