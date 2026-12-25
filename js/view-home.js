@@ -92,7 +92,8 @@ function deckCards(w){
   return y+Math.ceil(list.length/3)*(h3+8)+10}
 
 // ── 덱: 선수 카드(왼쪽 쌓은 타순, 오른쪽 수비 위치, 아래 목록)
-function dndHit(id,g,v,x,y,w,h,draw,fn){ui.hit(id,x,y,w,h,{fn,drop:g,dv:String(v),drag:{start(){},draw(P){gx.save();gx.move(P.x/gx.S,P.y/gx.S);gx.rot(-.04);gx.fade(.94);draw();gx.restore()},end(P,ok){const t=ok&&ui.over(P.x,P.y,q=>q.drop===g&&q.dv!==String(v));if(t){SET.gsel=null;luSwap(g,v,t.dv)}}}})}
+// 끌어다 놓기. draw는 (ax,ay)를 중심으로 그림. 잡은 자리와 카드 사이 간격을 기억해, 집는 순간 카드가 움직이지 않게 함
+function dndHit(id,g,v,x,y,w,h,draw,fn,ax=x+w/2,ay=y+h/2){ui.hit(id,x,y,w,h,{fn,drop:g,dv:String(v),drag:{start(P){const m=P.hit.m;P.ox=(m[0]*ax+m[4])/gx.dpr-P.x0;P.oy=(m[3]*ay+m[5])/gx.dpr-P.y0},draw(P){const m=gx.M;gx.save();gx.move(((P.x+P.ox)*gx.dpr-m[4])/m[0],((P.y+P.oy)*gx.dpr-m[5])/m[3]);gx.rot(-.04);gx.fade(.94);draw();gx.restore()},end(P,ok){const t=ok&&ui.over(P.x,P.y,q=>q.drop===g&&q.dv!==String(v));if(t){SET.gsel=null;luSwap(g,v,t.dv)}}}})}
 const dndOver=(g,v)=>{const P=ui.P();if(!P||P.mode!=='drag'||P.hit.drop!==g||P.hit.dv===String(v))return false;const t=ui.over(P.x,P.y,q=>q.drop===g&&q.dv!==P.hit.dv);return!!t&&t.dv===String(v)};
 const dndSrc=(g,v)=>{const P=ui.P();return P&&P.mode==='drag'&&P.hit.drop===g&&P.hit.dv===String(v)};
 function deckOrder(w){
@@ -102,7 +103,7 @@ function deckOrder(w){
   gx.save();gx.clip(0,y-10,x0+lw+8,H-8);lu.forEach((k,i)=>{const X=x0+29,Y=y+D*i,ov=dndOver('ord',i),sx=ov?5:0;
     if(k&&!dndSrc('ord',i))drawPCard(k,X+sx,Y,cw,{on:ov,sh:0});else{gx.rect(X+sx,Y,cw,cw*1.4,{r:8,c:PAL.bg,b:ov?PAL.gold:PAL.line,bw:1.6});gx.text(k?'':'비어 있음',X+cw/2,Y+D*.5,{s:12,al:.5,c:PAL.mut})}
     gx.rect(x0,Y+D*.11,24,D*.78,{r:6,c:PAL.acc});gx.text(i+1,x0+12,Y+D*.5,{s:13,f:'h',w:700,al:.5,c:PAL.accT});
-    dndHit('ord'+i,'ord',i,x0,Y,lw,i===8?D*1.6:D,()=>{if(k)drawPCard(k,-cw/2,-D/2,cw)},k?()=>homeAct('pdet',k):undefined)});gx.restore();
+    dndHit('ord'+i,'ord',i,x0,Y,lw,i===8?D*1.6:D,()=>{if(k)drawPCard(k,-cw/2,-D/2,cw)},k?()=>homeAct('pdet',k):undefined,x0+29+cw/2,Y+D/2)});gx.restore();
   {const X=x0+22,Y=y+D*9.02,h=H-D*9.02,PW=lw-15;gx.rect(X,Y-3,PW,8,{r:4,c:'#0d1626',soft:5,a:.3});gx.rect(X,Y,PW,h,{r:10,c:'#2b3f66',c2:'#16213a'});gx.rect(X+6,Y+6,PW-12,h-12,{r:6,c:'#ffffff00',b:'#ffffff40',bw:1});gx.rect(X+PW/2-13,Y-13,26,26,{r:13,c:PAL.bg});gx.rect(X+PW/2-14,Y-14,28,14,{c:'#00000000'});gx.text('타순',X+PW/2,Y+h*.42,{s:19,f:'d',w:700,al:.5,c:'#fff',k:.16});gx.text(emp?`빈칸 ${emp}`:'9명 완성',X+PW/2,Y+h*.7,{s:12.3,w:700,al:.5,c:emp?'#ff9d93':'#bfe7c9'})}
   // 수비 위치
   ['LF','CF','RF','SS',null,'2B','3B','C','1B','DH'].forEach((p,i)=>{const c=i===9?1:i%3,r=i===9?3:i/3|0,X=fx+c*(fc+7),Y=y+r*(fh+13),pos=(t,yy,col)=>{const pw=Math.max(24,gx.tw(t,{s:11,f:'h',w:700})+10);gx.rect(X+fc/2-pw/2-1.2,yy-1.2,pw+2.4,18.4,{r:5.5,c:'#1d2a44'});gx.rect(X+fc/2-pw/2,yy,pw,16,{r:4.5,c:'#fff'});gx.text(t,X+fc/2,yy+8.3,{s:11,f:'h',w:700,al:.5,c:col})};
