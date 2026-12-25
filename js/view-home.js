@@ -68,8 +68,8 @@ const TAB_DRAW={
     f.h('외형');const q=(f.w-10)/2;['배트','유니폼','구장','카드 테두리'].forEach((a,i)=>{const x=f.x+(i%2)*(q+10),y=f.y+(i>>1)*54;rowBox('',x,y,q,46);gx.text(a,x+14,y+23,{s:14,w:700});gx.text('준비 중',x+q-14,y+23,{s:12,al:1,c:PAL.mut})});f.y+=112})},
   soc(y0,y1,W){page(y0,y1,W,'soc',f=>{f.h('친구와 대전');f.p('방 코드로 친구와 실시간 대전을 해요.',{c:PAL.mut});ui.btn('online',f.x,f.y+2,170,42,'실시간 대전 열기',{st:'pri',s:15,fn:()=>homeAct('online')});f.y+=66;f.h('기록');gx.rect(f.x,f.y,f.w,76,{r:12,c:PAL.pan,b:PAL.line,bw:1});ui.rich('전적, 통계, 하이라이트는<br>계정 연동 후 제공할 예정이에요.',f.x+12,f.y+18,f.w-24,{s:13.5,al:.5,c:PAL.mut});f.y+=90})},
   set(y0,y1,W){page(y0,y1,W,'set',f=>{f.h('설정');
-    const row=(id,t,v,fn)=>{const y=f.y;rowBox(id,f.x,y,f.w,46);gx.text(t,f.x+14,y+23,{s:15});gx.text(v,f.x+f.w-14,y+23,{s:13,al:1,c:PAL.acc,max:f.w*.5});ui.hit(id,f.x,y,f.w,46,{fn});f.y+=54},on=(v,a='')=>v?'켜짐'+a:'꺼짐';
-    row('rules','게임 규칙','보기',()=>homeAct('rules'));row('set:auto','결과 자동 넘기기',on(autoOn()),()=>homeAct('auto'));row('set:sfx','효과음',on(SND.on.sfx),()=>homeAct('sfx'));row('set:lefty','왼손잡이 모드',on(PREF.lefty,' (버튼 왼쪽)'),()=>homeAct('lefty'));row('set:stlkeep','도루 유지하기',on(PREF.stealKeep),()=>homeAct('stlkeep'));row('set:theme','화면 테마',PAL.dk?'다크':'라이트',()=>homeAct('theme'));row('reset','내 덱 기본값으로','초기화',()=>{SET.modal='reset'});
+    const row=(id,t,v,fn)=>{const y=f.y;rowBox(id,f.x,y,f.w,46);gx.text(t,f.x+14,y+23,{s:15});gx.text(v,f.x+f.w-14,y+23,{s:13,al:1,c:PAL.acc,max:f.w*.62});ui.hit(id,f.x,y,f.w,46,{fn});f.y+=54},on=(v,a='')=>v?'켜짐'+a:'꺼짐';
+    row('rules','게임 규칙','보기',()=>homeAct('rules'));row('set:auto','결과 자동 넘기기',on(autoOn()),()=>homeAct('auto'));row('set:sfx','효과음',on(SND.on.sfx),()=>homeAct('sfx'));row('set:lefty','왼손잡이 모드',on(PREF.lefty,' (버튼 왼쪽)'),()=>homeAct('lefty'));row('set:stlkeep','도루 유지하기',on(PREF.stealKeep),()=>homeAct('stlkeep'));row('set:theme','화면 테마',themeLabel(),()=>homeAct('theme'));row('reset','내 덱 기본값으로','초기화',()=>{SET.modal='reset'});
     f.y+=4;gx.text('버전 '+VER,f.x+f.w,f.y+8,{s:12,al:1,c:PAL.mut});f.y+=24})}};
 // 상점·친구·설정의 공통 틀
 function page(y0,y1,W,id,body){ui.scroll('pg'+id,4,y0,W-8,y1-y0,w=>{const f=ui.flow(12,6,w-24);body(f);return f.y+14})}
@@ -199,7 +199,7 @@ function homeAct(a,v){
   else if(a==='sfx')sndSet(a);
   else if(a==='stlkeep'){PREF.stealKeep=!PREF.stealKeep;try{localStorage.setItem('sbb-stlkeep',PREF.stealKeep?'1':'0')}catch(e){}}
   else if(a==='lefty'){PREF.lefty=!PREF.lefty;try{localStorage.setItem('sbb-lefty',PREF.lefty?'1':'0')}catch(e){}}
-  else if(a==='theme'){const d=THEME()!=='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sbb-theme',d?'dark':'light')}catch(e){}}
+  else if(a==='theme')themePick({light:'dark',dark:'auto',auto:'light'}[themeSet()])
   else if(a==='slot'){decks()[kd+'cur']=+v;saveMy()}
   else if(a==='pickdeck'){decks()[(SET.mk==='b'?'b':'p')+'cur']=+v;saveMy();SET.modal=null}
   else if(a==='deckpanel'){SET.modal='deck';SET.mk=v==='b'?'b':'p'}
