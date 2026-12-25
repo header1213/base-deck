@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0c1a38">
+<meta name="theme-color" content="#f2f5fa">
 <title>BaseDeck</title>
 <link rel="icon" href="assets/icon-1024.png"><link rel="apple-touch-icon" href="assets/icon-1024.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,10 +17,10 @@ html[data-theme=dark] .boot .bar{background:rgba(245,197,24,.18)}
 html[data-theme=dark] .boot .bar i{background:#f5c518}
 .boot.out{opacity:0;pointer-events:none}
 /* 화면은 모두 캔버스 하나(WebGL)에 그림. 여기 있는 것은 로딩 화면, 보이지 않는 글자 입력칸, WebGL이 안 될 때 안내뿐 */
-html,body{margin:0;height:100%;background:#081226;overflow:hidden;overscroll-behavior:none;font-family:GMarketSans,"Noto Sans KR",system-ui,sans-serif}
+html,body{margin:0;height:100%;background:#f2f5fa;overflow:hidden;overscroll-behavior:none;font-family:GMarketSans,"Noto Sans KR",system-ui,sans-serif}
 #cv{position:fixed;inset:0;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
 #tin{position:fixed;left:50%;top:40%;width:2px;height:20px;font-size:16px;border:0;padding:0;opacity:.01;background:none;color:transparent;caret-color:transparent;outline:none;z-index:-1}
-#nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:30px;line-height:1.6}#nogl[hidden]{display:none}</style>
+#nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#14213a;background:#f2f5fa;padding:30px;line-height:1.6}#nogl[hidden]{display:none}</style>
 <link rel="preload" href="assets/logo-sm.webp" as="image">
 </head><body>
 <div class="boot" id="boot" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/logo-sm.webp" alt="BaseDeck"><div class="bar"><i id="bootbar"></i></div></div>
@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;background:#081226;overflow:hidden;overscroll-beh
  var F=[['Isamanru','700','GongGothicBold'],['Isamanru','500','GongGothicMedium'],['GMarketSans','700','GmarketSansBold'],['GMarketSans','500','GmarketSansMedium']];
  var got=F.map(function(){return 0}),tot=F.map(function(){return 640000});
  function prog(){var g=0,t=0;for(var i=0;i<F.length;i++){g+=got[i];t+=tot[i]}fr=Math.min(1,g/t);show()}
- function add(f,src){var ff=new FontFace(f[0],src,{weight:f[1],display:'swap'});document.fonts.add(ff);return ff.load()}
+ function add(f,src){var ff=new FontFace(f[0],src,{weight:f[1],display:'swap'});document.fonts.add(ff);return ff.load().then(function(x){dispatchEvent(new Event('fontin'));return x})}
  function one(f,i){var url='fonts/'+f[2]+'.woff';
   // 받는 양을 보여줄 수 없는 환경(파일로 열기 등)이면 주소로 바로 등록
   var plain=function(){return add(f,'url('+url+')').catch(function(){}).then(function(){got[i]=tot[i];prog()})};
@@ -134,20 +134,20 @@ html,body{margin:0;height:100%;background:#081226;overflow:hidden;overscroll-beh
 <tr><td style="white-space:nowrap">빗맞은 타구</td><td colspan="2">짧은 뜬공 · 절반이 조금 안 되게 안타</td><td>느린 땅볼 · 절반이 조금 안 되게 안타</td></tr>
 </tbody></table></div><p class="muted">수비수 위치·역할군과 주자 상황에 따라 달라집니다.</p>
 </template>
-<script src="js/data.js?v=2026.12.25-3"></script>
-<script src="js/defense.js?v=2026.12.25-3"></script>
-<script src="js/rules.js?v=2026.12.25-3"></script>
-<script src="js/ai.js?v=2026.12.25-3"></script>
-<script src="js/actions.js?v=2026.12.25-3"></script>
-<script src="js/sound.js?v=2026.12.25-3"></script>
-<script src="js/team.js?v=2026.12.25-3"></script>
-<script src="js/decks.js?v=2026.12.25-3"></script>
-<script src="js/net.js?v=2026.12.25-3"></script>
-<script src="js/gfx.js?v=2026.12.25-3"></script>
-<script src="js/ui.js?v=2026.12.25-3"></script>
-<script src="js/scene.js?v=2026.12.25-3"></script>
-<script src="js/art.js?v=2026.12.25-3"></script>
-<script src="js/view-home.js?v=2026.12.25-3"></script>
-<script src="js/view-game.js?v=2026.12.25-3"></script>
-<script src="js/app.js?v=2026.12.25-3"></script>
+<script src="js/data.js?v=2026.12.25-4"></script>
+<script src="js/defense.js?v=2026.12.25-4"></script>
+<script src="js/rules.js?v=2026.12.25-4"></script>
+<script src="js/ai.js?v=2026.12.25-4"></script>
+<script src="js/actions.js?v=2026.12.25-4"></script>
+<script src="js/sound.js?v=2026.12.25-4"></script>
+<script src="js/team.js?v=2026.12.25-4"></script>
+<script src="js/decks.js?v=2026.12.25-4"></script>
+<script src="js/net.js?v=2026.12.25-4"></script>
+<script src="js/gfx.js?v=2026.12.25-4"></script>
+<script src="js/ui.js?v=2026.12.25-4"></script>
+<script src="js/scene.js?v=2026.12.25-4"></script>
+<script src="js/art.js?v=2026.12.25-4"></script>
+<script src="js/view-home.js?v=2026.12.25-4"></script>
+<script src="js/view-game.js?v=2026.12.25-4"></script>
+<script src="js/app.js?v=2026.12.25-4"></script>
 </body></html>

@@ -42,7 +42,7 @@ const gx=(()=>{
       V[o++]=c1[0];V[o++]=c1[1];V[o++]=c1[2];V[o++]=c1[3]*A;V[o++]=c2[0];V[o++]=c2[1];V[o++]=c2[2];V[o++]=c2[3]*A;V[o++]=b0;V[o++]=b1;V[o++]=b2;V[o++]=b3;V[o++]=bc[0];V[o++]=bc[1];V[o++]=bc[2];V[o++]=bc[3]*A;V[o++]=m0;V[o++]=m1;V[o++]=m2;V[o++]=m3}}
   const WHITE=[1,1,1,1],NONE=[0,0,0,0],scale=()=>Math.hypot(M[0],M[1]);
   const T={
-    S:1,dpr:1,t:0,dt:0,F:{d:'Isamanru',h:'GMarketSans',b:'GMarketSans'},
+    S:1,dpr:1,t:0,dt:0,F:{d:'Isamanru',h:'GMarketSans',b:'"Noto Sans KR"'},
     init(canvas){cv=canvas;gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})||cv.getContext('webgl',{alpha:false,antialias:false});if(!gl)return false;T.setup();return true},
     setup(){prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS_));gl.linkProgram(prog);gl.useProgram(prog);
       buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);ibuf=gl.createBuffer();const I=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)I.set([i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2],i*6);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);
@@ -87,15 +87,15 @@ const gx=(()=>{
   // 커졌다 작아지는 동안 그림을 매번 새로 만들지 않도록 해상도를 몇 단계로만
   const SNAP=[.25,.35,.5,.7,1,1.4,2,2.8,4];
   // ── 글자. o: s 크기, f 글꼴(d 이사만루·h/b G마켓), w 굵기, c 색, c2 아래쪽 색, al 정렬(0·.5·1), st 외곽선 색, sw 외곽선 두께, sh 아래 그림자 [dy,색], k 기울임, max 최대 폭(넘으면 줄임)
-  const FM={},WM=new Map(),fnt=(o,s)=>`${o.w||(o.f==='d'?700:500)} ${s}px ${T.F[o.f||'b']},"Noto Sans KR",system-ui,sans-serif`;
+  const FM={},WM=new Map(),fnt=(o,s)=>`${o.w||(o.f==='d'?700:400)} ${s}px ${T.F[o.f||'b']},"Noto Sans KR",system-ui,sans-serif`;
   const mid=o=>{const k=(o.f||'b')+(o.w||'');if(FM[k]==null){mx.font=fnt(o,100);const m=mx.measureText('가');FM[k]=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/200}return FM[k]};
   T.fontReset=()=>{for(const k in FM)delete FM[k];WM.clear();wipe=true};
   T.tw=(t,o)=>{const k=(o.f||'b')+(o.w||'')+t;let w=WM.get(k);if(w==null){mx.font=fnt(o,64);w=mx.measureText(t).width/64;if(WM.size>6000)WM.clear();WM.set(k,w)}return w*o.s};
   T.text=(t,x,y,o)=>{t=String(t);if(!t)return 0;let w=T.tw(t,o),z=1;if(o.max&&w>o.max)z=o.max/w;const pd=(o.sw||0)+2+(o.k?o.s*.18:0)+(o.sh?Math.abs(o.sh[0]):0),h=o.s*1.5;
-    const key='t'+t+'|'+o.s+(o.f||'b')+(o.w||'')+(o.c||'')+(o.c2||'')+(o.st||'')+(o.sw||'')+(o.sh?o.sh.join():'')+(o.k||'');
+    const key='t'+t+'|'+o.s+(o.f||'b')+(o.w||'')+(o.c||PAL.ink)+(o.c2||'')+(o.st||'')+(o.sw||'')+(o.sh?o.sh.join():'')+(o.k||'');
     const s=T.sprite(key,w+pd*2,h+pd*2,g=>{g.font=fnt(o,o.s);g.textBaseline='alphabetic';g.lineJoin='round';const bx=pd,by=pd+h/2+mid(o)*o.s;if(o.k){g.transform(1,0,-o.k,1,o.k*(pd+h/2),0)}
       if(o.sh){g.fillStyle=o.sh[1];g.strokeStyle=o.sh[1];if(o.sw){g.lineWidth=o.sw*2;g.strokeText(t,bx,by+o.sh[0])}g.fillText(t,bx,by+o.sh[0])}
       if(o.st){g.strokeStyle=o.st;g.lineWidth=o.sw*2;g.strokeText(t,bx,by)}
-      if(o.c2){const q=g.createLinearGradient(0,by-o.s*.8,0,by+o.s*.1);q.addColorStop(0,o.c||'#fff');q.addColorStop(1,o.c2);g.fillStyle=q}else g.fillStyle=o.c||'#14213a';g.fillText(t,bx,by)},{q:o.q});
+      if(o.c2){const q=g.createLinearGradient(0,by-o.s*.8,0,by+o.s*.1);q.addColorStop(0,o.c||'#fff');q.addColorStop(1,o.c2);g.fillStyle=q}else g.fillStyle=o.c||PAL.ink;g.fillText(t,bx,by)},{q:o.q});
     const al=o.al||0;T.img(s,x-(w*al+pd)*z,y-(h/2+pd)*z,s.w*z,s.h*z,{a:o.a});return w*z};
   return T})();
