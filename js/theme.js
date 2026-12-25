@@ -1,4 +1,4 @@
-// 화면 테마: 라이트(기본) / 다크 / 실시간(해가 떠 있으면 라이트, 일몰부터 일출 전까지 다크)
+// 화면 테마: 라이트(기본) / 다크 / 실시간(해가 떠 있으면 라이트, 일몰부터 일출 전까지 다크) / 적응형(기기의 라이트·다크 설정을 따름)
 // 로딩 화면 색도 정해야 해서 <head>에서 가장 먼저 불러옴
 const THEME=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 // 위치 권한을 묻지 않고, 기기 시간대의 대표 도시 좌표로 해의 높이를 계산
@@ -13,17 +13,15 @@ function sunPos(){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZon
 function sunAlt(ms,[lat,lon]){const R=Math.PI/180,n=ms/864e5-10957.5,g=(357.529+.98560028*n)*R,l=(280.459+.98564736*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-4e-7*n)*R,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),d=Math.asin(Math.sin(e)*Math.sin(l)),h=((18.697374558+24.06570982441908*n)%24*15+lon)*R-ra;
   return Math.asin(Math.sin(lat*R)*Math.sin(d)+Math.cos(lat*R)*Math.cos(d)*Math.cos(h))/R}
 const isNight=(ms=Date.now(),p=sunPos())=>sunAlt(ms,p)<-.833;
-// 다음에 바뀌는 시각(하루 안에 없으면 null: 극지방)
-let sunNx={};
-function sunNext(){const now=Date.now(),p=sunPos(),k=p.join();if(sunNx.k===k&&now>=sunNx.from&&now<sunNx.to)return sunNx.at;const n=isNight(now,p);let at=null;for(let m=1;m<=1440;m++)if(isNight(now+m*6e4,p)!==n){at=now+m*6e4;while(isNight(at-1000,p)!==n)at-=1000;break}sunNx={k,from:now,to:at||now+36e5,at};return at}
-// 고른 값: light · dark · auto(실시간)
-const themeSet=()=>{try{const v=localStorage.getItem('sbb-theme');return v==='dark'||v==='auto'?v:'light'}catch(e){return themeMem}};
+// 고른 값: light · dark · auto(실시간) · sys(적응형)
+const themeSet=()=>{try{const v=localStorage.getItem('sbb-theme');return ['dark','auto','sys'].includes(v)?v:'light'}catch(e){return themeMem}};
 let themeMem='light';
-function themeApply(){const s=themeSet(),d=s==='dark'||s==='auto'&&isNight(),E=document.documentElement;if(d)E.dataset.theme='dark';else delete E.dataset.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0c1524':'#f2f5fa'}
+const SYS_DARK=matchMedia('(prefers-color-scheme: dark)');
+function themeApply(){const s=themeSet(),d=s==='dark'||s==='auto'&&isNight()||s==='sys'&&SYS_DARK.matches,E=document.documentElement;if(d)E.dataset.theme='dark';else delete E.dataset.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0c1524':'#f2f5fa'}
 function themePick(v){themeMem=v;try{localStorage.setItem('sbb-theme',v)}catch(e){}themeApply()}
-// 설정에 보일 글
-function themeLabel(){const s=themeSet();if(s!=='auto')return s==='dark'?'다크':'라이트';const at=sunNext(),D=at&&new Date(Math.round(at/6e4)*6e4),h=D&&D.getHours();return'실시간'+(D?` · ${h<12?'오전':'오후'} ${h%12||12}:${String(D.getMinutes()).padStart(2,'0')}부터 ${THEME()==='dark'?'라이트':'다크'}`:'')}
 themeApply();
 // 켜 둔 채로 해가 뜨거나 져도 바뀌게
 setInterval(()=>{if(themeSet()==='auto')themeApply()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)themeApply()});
+// 적응형: 기기 설정이 바뀌면 바로 따라감
+SYS_DARK.addEventListener?SYS_DARK.addEventListener('change',themeApply):SYS_DARK.addListener(themeApply);

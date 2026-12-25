@@ -210,7 +210,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&(G.phase==='bat'||G.phase==='zan')&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.25-11';
+const VER='2026.12.25-12';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다
