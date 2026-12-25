@@ -12,6 +12,8 @@
 - 화면은 HTML/CSS가 아니라 캔버스 하나에 WebGL 2D로 전부 그림(gfx.js → ui.js → art.js·scene.js → view-home.js·view-game.js → app.js). DOM은 로딩 화면, 보이지 않는 글자 입력칸(#tin), WebGL 불가 안내, 규칙 글 `<template id="rulesSrc">`뿐. HTML 버튼·CSS를 새로 만들지 마세요.
   - 매 프레임 전체를 다시 그리는 방식: 그리는 함수가 `ui.btn('id',x,y,w,h,'글',{st,fn})`·`ui.hit()`으로 누를 자리도 함께 등록. 나중에 그린 것이 위. 창은 `modal()`.
   - 좌표는 폭 390 기준 단위(APP.VW×APP.VH). 배치 셋: port(세로)·wide(넓은 화면, 양옆 정보 판)·land(가로 휴대폰). 바꾸면 셋 다 확인.
+  - 아래쪽 단추는 높이 44 이상, 화면 끝에서 띄움. 브라우저·기기 막대에 가리는 높이는 APP.sb(app.js measure)로 들어오니 바닥에 붙는 것은 `APP.VH-APP.sb` 기준으로 배치.
+  - '결과 자동 넘기기'가 켜져 있으면 다음 단추를 그리지 않고 view-game.js autoStep()이 넘김(정보 창·다시 보기 동안 멈췄다 이어짐).
   - 겉모습 기준은 원래의 깔끔한 화면: 평평한 면 + 얇은 선 1px + 강조색 하나(라이트 #074CA1, 다크 #F5C518), 모서리 8~14, 본문 Noto Sans KR, 제목·숫자 G마켓 산스, 선수 이름 이사만루. 광택·굵은 남색 테두리·알약 단추·리본 제목·빛 번짐·금색 그라데이션은 쓰지 않음. 화려한 연출은 아웃 도장·필살기 띠·공수 교대에만.
   - 색은 `PAL`(ui.js THEMES 라이트/다크 두 벌)에서만 가져오고 '#fff' 같은 바탕색을 직접 쓰지 않음. 바꾸면 두 테마 모두 확인. 공통 부품: panel·btn(white/pri/red/sp)·tabs·seg·pick·chip·bar, 목록 한 줄은 view-home.js rowBox().
   - 규칙 코드는 상태만 바꾸고 `render()` 호출 → 경기는 gvSync()가 보여 줄 연출(투구·필살기 띠·수비·견제)을 정함. 값이 계속 변하면 `ui.inval()`.

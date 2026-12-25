@@ -16,8 +16,10 @@ function cutin(t,name,desc,done){SFX.special();if(reduced()){done&&done();return
 function outStamp(sub,three,big='아웃!',mini=false){if(reduced())return;GV.stamp={sub,big,mini,at:now()};if(!mini){GV.shake=1;}ui.inval()}
 function scorePop(t,from,to,hr){SFX.score(hr);if(reduced())return;GV.pop={t,from,to,hr,at:now()};ui.inval()}
 function inningCut(kind,inn=G.inning,hf=G.half,sc=[...G.score]){if(reduced())return;const w=G.win!=null?G.win:sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1,ni=hf===0?inn:inn+1,ex=ni>G.inn?'연장 ':'';GV.inn={kind,at:now(),t:kind==='end'?Math.max(0,w):hf===0?1:0,w,sc,nx:hf===0?`${ex}${inn}회 말 · ${TEAM[1]} 공격`:`${ex}${inn+1}회 초 · ${TEAM[0]} 공격`};ui.inval()}
-let autoT=null;
-function autoNext(ms){if(!autoOn()||!G||G.phase!=='result'||G.over)return;const R0=G.res;clearTimeout(autoT);autoT=setTimeout(()=>{if(G&&G.phase==='result'&&G.res===R0&&!G.over&&!UI.sheet&&!GV.play){next();try{netPump()}catch(e){}}},ms)}
+// (가로 화면의 UI.sheet는 늘 펼쳐진 왼쪽 판의 탭이라 셈하지 않음)
+// 자동 넘기기: 결과를 다 보여 준 뒤 남은 시간을 줄여 가다 0이면 다음으로. 창이 열려 있거나 다시 보는 동안은 멈추고, 닫히면 이어서 감
+function autoStep(dt){const R=G&&G.phase==='result'&&!G.over&&G.res;if(!R||!R.shown||!autoOn())return;if(GV.play){R.autoT=1.2;return}if(UI.sheet&&APP.mode!=='land'||UI.quit||UI.leg)return;
+  if(R.autoT==null)R.autoT=R.def?1.2:1.7;R.autoT-=dt;ui.inval();if(R.autoT<=0){next();netPump()}}
 function burst(x,y,c,n=16,v=200,g=300){if(reduced())return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=v*(.35+Math.random()*.8);GV.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-v*.25,l:0,T:.45+Math.random()*.45,c:Array.isArray(c)?c[i%c.length]:c,r:2+Math.random()*3.5,g})}}
 function confetti(){if(reduced())return;for(let i=0;i<70;i++)GV.fx.push({x:Math.random()*APP.VW,y:-10-Math.random()*160,vx:(Math.random()-.5)*60,vy:70+Math.random()*90,l:0,T:3+Math.random()*1.5,c:FANC[i%FANC.length],r:3+Math.random()*3,g:26,sq:1})}
 
@@ -34,7 +36,7 @@ function gvSync(){
     if(q.length&&!reduced()){GV.hud=R.pre||null;const me=GV.play={k:'cut',R},go=()=>{if(GV.play!==me)return;const x=q.shift();if(!x){GV.play=null;return gvSync()}cutin(x[0],x[1],x[2],go)};return go()}}
   if(!R.fxDone&&!R.pick&&R.call&&!reduced()){R.fxDone=true;GV.hud=R.pre||null;GV.play={k:'pitch',R,t:0};return}
   if(R.def&&!R.def.shown){R.def.shown=1;return playField(R.def,true)}
-  if(!R.shown){R.shown=1;GV.hud=null;if(!R.def&&R.s0){const b=1-pt(),n=G.score[b]-R.s0[b];if(n>0)scorePop(b,[...R.s0],[...G.score],R.end==='홈런')}autoNext(R.def?1200:1700)}}
+  if(!R.shown){R.shown=1;GV.hud=null;if(!R.def&&R.s0){const b=1-pt(),n=G.score[b]-R.s0[b];if(n>0)scorePop(b,[...R.s0],[...G.score],R.end==='홈런')}}}
 // ── 투구 → 스윙 → 맞는 순간
 const PITCH_T=[0,.46,.6,.78];
 function stepPitch(p,dt){
@@ -72,9 +74,10 @@ function gvStep(dt){const p=GV.play;if(p&&!GV.band){if(p.k==='pitch')stepPitch(p
 
 // ── 배치. 세로: 무대가 화면 전체 · 가로(휴대폰): 왼쪽 정보, 가운데 무대, 오른쪽 손패
 function gameLayout(){
-  const{VW,VH,mode}=APP;if(mode==='land'){const w=Math.min(352,VW*.42),lx=Math.min(260,VW*.28),x=lx+12+Math.max(0,(VW-lx-w-300)/4),gs=Math.min(232,VH*.53),rx=x+w+12;
-      return{land:1,st:{x,y:0,w,h:VH},k:w/390,grid:{x:x+(w-gs)/2,y:VH-gs-14,s:gs},fy:VH-gs-30,info:{x:8,y:8,w:lx,h:VH-16},pan:{x:rx,y:8,w:VW-rx-8,h:VH-16},hand:{x:rx+(VW-rx-8)/2,y:VH-112,w:VW-rx-20},act:{x:rx,y:VH-46,w:VW-rx-8},hint:{x:rx,w:VW-rx-8,y:VH-52}}}
-  const sh=VH-98,gs=clamp(sh*.365,222,VW*.7),gy=sh-106-gs;return{st:{x:0,y:0,w:VW,h:sh},k:1,grid:{x:(VW-gs)/2,y:gy,s:gs},fy:gy-14,hand:{x:VW/2,y:sh-50,w:VW-60},act:{x:14,y:VH-45,w:VW-28},hint:{x:16,w:VW-32,y:sh+9}}}
+  // 아래 단추는 높이 44, 화면 끝에서 m만큼 띄움. APP.sb는 브라우저·기기 막대가 가리는 높이
+  const{VW,mode}=APP,VH=APP.VH-APP.sb;if(mode==='land'){const w=Math.min(352,VW*.42),lx=Math.min(260,VW*.28),x=lx+12+Math.max(0,(VW-lx-w-300)/4),gs=Math.min(232,VH*.53),rx=x+w+12;
+      return{land:1,st:{x,y:0,w,h:APP.VH},k:w/390,grid:{x:x+(w-gs)/2,y:VH-gs-14,s:gs},fy:VH-gs-30,info:{x:8,y:8,w:lx,h:VH-16},pan:{x:rx,y:8,w:VW-rx-8,h:VH-16},hand:{x:rx+(VW-rx-8)/2,y:VH-122,w:VW-rx-20},act:{x:rx,y:VH-58,w:VW-rx-8},hint:{x:rx,w:VW-rx-8,y:VH-52}}}
+  const m=clamp((VH-640)*.12,12,24),ay=VH-m-44,sh=ay-48,gs=clamp(sh*.365,222,VW*.7),gy=sh-106-gs;return{st:{x:0,y:0,w:VW,h:sh},k:1,grid:{x:(VW-gs)/2,y:gy,s:gs},fy:gy-14,hand:{x:VW/2,y:sh-50,w:VW-60},act:{x:14,y:ay,w:VW-28},hint:{x:16,w:VW-32,y:sh+4}}}
 const cellC=(L,r,c)=>{const u=L.grid.s/N;return[L.grid.x+(c+.5)*u,L.grid.y+(r+.5)*u,u]};
 
 // ── 무대(구장·선수)
@@ -195,15 +198,15 @@ function drawHand(L){
 
 // ── 버튼과 안내
 function drawControls(L){
-  const p=GV.play,A=L.act,R=G.phase==='result'&&G.res||null,HB=36,iw=62,info=()=>APP.side||L.land?0:ui.btn('info',A.x+A.w-iw,A.y,iw,HB,'정보',{s:13.5,fn:()=>{UI.sheet=UI.sheet?null:'pit'}}),mainW=A.w-(APP.side||L.land?0:iw+8);
+  const p=GV.play,A=L.act,R=G.phase==='result'&&G.res||null,HB=44,iw=64,info=()=>APP.side||L.land?0:ui.btn('info',A.x+A.w-iw,A.y,iw,HB,'정보',{s:13.5,fn:()=>{UI.sheet=UI.sheet?null:'pit'}}),mainW=A.w-(APP.side||L.land?0:iw+8);
   if(!L.land){gx.rect(0,L.st.h,APP.VW,APP.VH-L.st.h,{c:PAL.bg})}
   if(G.over){if(!p)drawOver(L);return}
-  const hint=t=>{if(!t)return;const o={s:12.8,c:PAL.mut},w=L.hint.w;if(L.land){const h=ui.richH(t,w,o),y=Math.max(L.infoB||0,L.pan.y+L.pan.h-46-160-h)+6;ui.rich(t,L.hint.x,y,w,o);return}
+  const hint=t=>{if(!t)return;const o={s:12.8,c:PAL.mut},w=L.hint.w;if(L.land){const h=ui.richH(t,w,o),y=Math.max(L.infoB||0,A.y-168-h)+6;ui.rich(t,L.hint.x,y,w,o);return}
     // 조작 칸에는 두 줄까지, 넘치면 글자를 줄임
     let h=ui.richH(t,w,o);while(h>42&&o.s>10){o.s-=.4;h=ui.richH(t,w,o)}ui.rich(t,L.hint.x,L.hint.y+(40-h)/2,w,o)};
   if(p&&(p.k==='pick'||p.k==='cut'||p.k==='pitch'))return;if(p&&p.k==='def'){if(!p.first||p.t>2)ui.btn('skip',A.x+(mainW-120)/2,A.y,120,HB,'건너뛰기',{s:13.5,fn:()=>{p.hold=0;p.cl=null;p.t=p.end-.001}});return}
   const side=[],wait=G.mode==='online'&&((G.phase==='pitch'&&!human(pt()))||((G.phase==='bat'||G.phase==='zan')&&!human(bt())));
-  if(wait){info();const t=G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…';gx.rect(A.x+4,A.y+13,10,10,{r:5,c:PAL.acc,a:.45+.45*Math.sin(gx.t*5)});gx.text(t,A.x+22,A.y+18,{s:13.5,c:PAL.mut,max:mainW-26});if(!NET.peer)hint('<b class="red">상대 연결이 끊겼어요.</b> 다시 들어오면 이어져요.');ui.inval();return}
+  if(wait){info();const t=G.phase==='pitch'?(G.mis.pick?'상대 투수가 공을 고르는 중…':'상대 투수가 미션을 고르는 중…'):'상대 타자가 카드를 고르는 중…';gx.rect(A.x+4,A.y+17,10,10,{r:5,c:PAL.acc,a:.45+.45*Math.sin(gx.t*5)});gx.text(t,A.x+22,A.y+22,{s:13.5,c:PAL.mut,max:mainW-26});if(!NET.peer)hint('<b class="red">상대 연결이 끊겼어요.</b> 다시 들어오면 이어져요.');ui.inval();return}
   if(G.phase==='pitch'&&human(pt())){const d=G.draft,M=G.mis,sg=curStg(),cost=d.pk?pitchCost(d.pk,d.sp):0;if(!M.pick){drawMission(L);hint('<b>화면 가운데에서 미션을 고르세요</b>');info();return}
     const pkTip=canPick()?' · 카드를 위로 던지면 견제':'';hint(`${sg?`<b class="${sg>1?'red':'gold'}">${STG[sg]}</b> · `:''}${!d.pk?'구종 카드를 고르세요'+pkTip:`${tunnel(d).t}<br>화면을 밀어 출발 칸 조정 · <b class="gold">화면을 탭하면 투구</b>${pkTip}`}${cost>1?' · <b class="red">체력 −2</b>':''}`);
     const vb=canVisit();if(vb)ui.btn('visit',A.x,A.y,84,HB,'타임아웃',{s:13.5,fn:()=>gAct('visit')});if(d.pk&&d.r!=null){const x=A.x+(vb?92:0);ui.btn('fire',x,A.y-1,A.x+mainW-x,HB-2,'투구',{st:'pri',s:15,mute:1,fn:gFire})}
@@ -211,7 +214,7 @@ function drawControls(L){
   else if(G.phase==='bat'&&human(bt())){const s=G.sel;hint(batNotes()+(s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b class="gold">화면을 탭하면 스윙</b>'));if(s.ci!=null){ui.btn('take',A.x,A.y,84,HB,'기다리기',{s:13.5,fn:()=>act({t:'take',ci:s.ci})});ui.btn('fire',A.x+92,A.y-1,mainW-92,HB-2,'스윙',{st:'pri',s:15,mute:1,fn:gFire})}
     for(const k of bspOpts())side.push([PLAYERS[k].sp,false,()=>act({t:'bsp',v:k}),1,k!==batKey()?PLAYERS[k].n:null]);for(const k of trTogOpts())side.push([TR_TOG[pX(k)].lab||PLAYERS[k].tr,trOn(k),()=>act({t:'trt',v:k}),0]);if(canSteal())side.push(['도루',!!stlOf(bt()).on,()=>act({t:'steal',keep:PREF.stealKeep?1:0}),0])}
   else if(G.phase==='zan'){hint(`<b class="gold">실제 공이 보입니다.</b> [잔상]을 쓰면 반대 타석으로 바꿔 파란 칸처럼 뒤집힌 스윙으로 칩니다 (기세 ${MO_NEED})`);if(human(bt())){const w=(mainW-8)/2;ui.btn('zan0',A.x,A.y,w,HB,'그대로 치기',{s:14,fn:()=>act({t:'zan',v:0})});ui.btn('zan1',A.x+w+8,A.y-1,w,HB-2,'잔상 쓰기',{st:'pri',s:14.5,fn:()=>act({t:'zan',v:1})})}}
-  else if(R){drawResult(L,R);const lab=!R.end?'다음 투구':finNow()?'경기 종료':G.outs>=3?'공수 교대':'다음 타자',x=A.x+(R.def?92:0);if(R.def)ui.btn('replay',A.x,A.y,84,HB,'다시 보기',{s:13.5,fn:()=>playField(R.def,false)});ui.btn('next',x,A.y-1,A.x+mainW-x,HB-2,lab,{st:'pri',s:15,fn:()=>gAct('next')})}
+  else if(R){drawResult(L,R);const lab=!R.end?'다음 투구':finNow()?'경기 종료':G.outs>=3?'공수 교대':'다음 타자',x=A.x+(R.def?92:0);if(R.def)ui.btn('replay',A.x,A.y,84,HB,'다시 보기',{s:13.5,fn:()=>playField(R.def,false)});if(!autoOn())ui.btn('next',x,A.y-1,A.x+mainW-x,HB-2,lab,{st:'pri',s:15,fn:()=>gAct('next')})}
   info();
   // 옆 단추: 필살기(노란 줄), 특성·도루(남색, 켜지면 파랑)
   const lf=PREF.lefty,big=side.filter(q=>q[3]),sml=side.filter(q=>!q[3]);let y=L.land?92:Math.max((L.infoB||150)+7,L.grid.y-big.length*39-8);y=Math.min(y,L.grid.y+L.grid.s-side.length*38);
@@ -262,16 +265,16 @@ const INFO_DRAW={
     const one=(ab,cur)=>{const P=PLAYERS[ab.bk],l=ab.ev[ab.ev.length-1],pts=ab.ev.reduce((a,e)=>a+(e.runs||0),0),end=!l?'':l.pick?(l.out?'견제사':''):l.end?`${l.end}${pts?` (${pts}점)`:''}`:'';f.gap(4);gx.rect(f.x,f.y,f.w,28,{r:6,c:cur?PAL.sel:PAL.pan2});gx.text(`${cur?'이번 타석 · ':''}${ab.inn}회${ab.half?'말':'초'} ${TEAM[ab.half]} · ${ab.no}번 ${P?P.n:''}`,f.x+10,f.y+14,{s:13,w:cur?700:500,max:f.w*.62});if(end)gx.text(end,f.x+f.w-10,f.y+14,{s:13,w:700,al:1,c:/안타|루타|홈런/.test(end)?PAL.acc:PAL.ink,max:f.w*.36});f.y+=31;let n=0;if(!ab.ev.length)return f.muted('아직 없어요.');f.table([['',.5],['',1],['',1.1],['',2.4]],ab.ev.map(e=>e.pick?['견제',BN[e.b],'',e.out?`<b class="red">견제사</b> (${BN[e.b]} 주자 아웃)`:'리드 없음']:[++n+'구',PITCHES[e.pk].n,`${height(e.r)} ${inZ(e.r,e.c)?'존':'볼'}`,evRes(e)+(e.sp.length?` <span class="gold">[${e.sp.join('] [')}]</span>`:'')]),{s:12})};
     f.h('타석 기록');const H=G.hist||[],hide=GV.play;if(G.cur)one(hide?{...G.cur,ev:G.cur.ev.slice(0,-1)}:G.cur,1);H.slice().reverse().forEach(a=>one(a));if(!G.cur&&!H.length)f.muted('아직 없어요.')},
   lu(f){for(const t of[bt(),pt()]){f.h(`${TEAM[t]} ${t===bt()?'(공격)':'(수비)'}`);const cur=t===bt()?G.li[t]%9:-1;for(let j=0;j<9;j++){const i=(G.li[t]+j)%9,k=G.lu[t][i],P=PLAYERS[k],y=f.y,cw=46;if(!P){f.muted(`${i+1}번 비어 있음`);continue}const mk=`<b>[${P.tr}]</b> ${kwFmt(P.td)}<br><b>필살기 [${P.sp}]</b> ${kwFmt(P.sd)}`,h=Math.max(cw*1.4+14,ui.richH(mk,f.w-cw-30,{s:12.2})+36);gx.rect(f.x,y,f.w,h,{r:9,c:i===cur?PAL.sel:PAL.pan,b:i===cur?PAL.acc:PAL.line,bw:i===cur?1.6:1});gx.rect(f.x,y+6,3,h-12,{r:1.5,c:RCOL[P.c]});drawPCard(k,f.x+11,y+7,cw,{sh:0});const x=f.x+cw+21;gx.text(i+1,x,y+16,{s:13,c:PAL.mut});gx.text(G.lpos[t][i],x+14,y+16,{s:12.5,w:700,c:PAL.acc});gx.text(P.n,x+42,y+16,{s:14.5,w:700});gx.text(`${P.bat}타${i===cur?' · 타석':''}`,f.x+f.w-10,y+16,{s:12,al:1,w:i===cur?700:400,c:i===cur?PAL.acc:PAL.mut});ui.rich(mk,x,y+28,f.w-cw-30,{s:12.2});f.y+=h+7}}}};
-function infoPanel(id,x,y,w,h,cur,set,close,o={}){const ks=Object.keys(INFO);ui.panel(x,y,w,h,'bg',{r:12,...o});let X=x+12;const av=w-24-(close?36:0),ws=ks.map(k=>gx.tw(INFO[k],{s:13,w:500})),pad=Math.min(22,(av-ws.reduce((a,b)=>a+b,0)-15)/4);ks.forEach((k,i)=>{const on=cur===k,bw=ws[i]+pad;gx.rect(X,y+11,bw,32,{r:9,c:on?PAL.acc:PAL.pan,b:on?PAL.acc:PAL.line,bw:1});gx.text(INFO[k],X+bw/2,y+27,{s:13,w:on?700:500,al:.5,c:on?PAL.accT:PAL.ink,max:bw-6});ui.hit(id+k,X,y+7,bw,40,{fn:()=>set(k)});X+=bw+5});if(close)xBtn(id+'x',x+w-23,y+27,close);gx.rect(x+1,y+51,w-2,1,{c:PAL.line});ui.scroll(id+'s'+cur,x+4,y+52,w-8,h-56,W=>{const f=ui.flow(11,8,W-22);INFO_DRAW[cur](f);return f.y+10})}
+function infoPanel(id,x,y,w,h,cur,set,close,o={}){const ks=Object.keys(INFO);ui.panel(x,y,w,h,'bg',{r:12,...o});let X=x+12;const av=w-24-(close?36:0),ws=ks.map(k=>gx.tw(INFO[k],{s:13,w:500})),pad=Math.min(22,(av-ws.reduce((a,b)=>a+b,0)-15)/4);ks.forEach((k,i)=>{const on=cur===k,bw=ws[i]+pad;gx.rect(X,y+11,bw,32,{r:9,c:on?PAL.acc:PAL.pan,b:on?PAL.acc:PAL.line,bw:1});gx.text(INFO[k],X+bw/2,y+27,{s:13,w:on?700:500,al:.5,c:on?PAL.accT:PAL.ink,max:bw-6});ui.hit(id+k,X,y+7,bw,40,{fn:()=>set(k)});X+=bw+5});if(close)xBtn(id+'x',x+w-23,y+27,close);gx.rect(x+1,y+51,w-2,1,{c:PAL.line});ui.scroll(id+'s'+cur,x+4,y+52,w-8,h-56-(o.pb||0),W=>{const f=ui.flow(11,8,W-22);INFO_DRAW[cur](f);return f.y+10})}
 function drawSheet(L){
   if(L.land){infoPanel('il',L.info.x,L.info.y,L.info.w,L.info.h,UI.sheet||(UI.sheet='lu'),k=>{UI.sheet=k});return}
   if(APP.side){const w=APP.side,h=APP.VH-24;UI.sl=UI.sl||'lu';UI.sr=UI.sr||'log';infoPanel('il',-w-14,10,w,h,UI.sl,k=>{UI.sl=k});infoPanel('ir',APP.VW+14,10,w,h,UI.sr,k=>{UI.sr=k});}
-  const v=ui.a('sheet',UI.sheet?1:0,15);if(v<.01)return;if(UI.sheet)UI.last=UI.sheet;const h=APP.VH*.74,y=APP.VH-h*v;gx.rect(0,0,APP.VW,APP.VH,{c:PAL.dk?'#040810':'#14213a',a:(PAL.dk?.7:.45)*v});ui.hit('sh#',0,0,APP.VW,APP.VH,{block:1,mute:1,fn:()=>{UI.sheet=null}});ui.hit('sh##',0,y,APP.VW,h,{});infoPanel('is',0,y,APP.VW,h+20,UI.last,k=>{UI.sheet=k},()=>{UI.sheet=null})}
+  const v=ui.a('sheet',UI.sheet?1:0,15);if(v<.01)return;if(UI.sheet)UI.last=UI.sheet;const h=APP.VH*.74,y=APP.VH-h*v;gx.rect(0,0,APP.VW,APP.VH,{c:PAL.dk?'#040810':'#14213a',a:(PAL.dk?.7:.45)*v});ui.hit('sh#',0,0,APP.VW,APP.VH,{block:1,mute:1,fn:()=>{UI.sheet=null}});ui.hit('sh##',0,y,APP.VW,h,{});infoPanel('is',0,y,APP.VW,h+20,UI.last,k=>{UI.sheet=k},()=>{UI.sheet=null},{pb:20+APP.sb})}
 function drawLegend(L){const I=[['#ffffff','zone','스트라이크 존 (가운데 3×3)'],['#ffffff','ring','타자에게 보이는 위치'],['#ffffff','dash','구종별 예상 도착 위치'],['#7fd3ff','dash','이전 공이 보인 위치 (겹치면 파란 고리)'],['','ball','목표 · 실제 도착'],['','card','스윙 카드의 진한 칸 / 연한 칸'],['#3fcf74','dash','이 공이면 타자 [강화] (같은 칸 · 같은 구속 등)'],['#ff6253','dash','이 공이면 타자 [약화] (같은 칸 · 구속 2단계 차이 등)'],['','hatch','몸쪽 끝 줄: 기다리면 몸에 맞는 공 (출루)']];
   modal('leg','기호 설명',f=>I.forEach(([c,k,t])=>{const x=f.x+16,y=f.y+17;gx.rect(x-16,y-16,32,32,{r:6,c:'#7a5a3c'});if(k==='zone')gx.rect(x-11,y-11,22,22,{r:4,c:'#ffffff66',b:'#fff',bw:1.3});else if(k==='ring')gx.rect(x-11,y-11,22,22,{r:11,c:'#0a142899',b:'#fff',bw:3});else if(k==='dash')gx.img(dashRing(c,'rgba(0,0,0,.5)',c==='#3fcf74'||c==='#ff6253'),x-13,y-13,26,26);else if(k==='ball'){gx.rect(x-9,y-9,18,18,{r:9,c:'#fff'});gx.rect(x-7,y-7,14,14,{r:7,c:'#ea0029'})}else if(k==='hatch')gx.img(hatch(),x-12,y-12,24,24);else{gx.rect(x-13,y-10,13,20,{r:3,c:'#f5c518'});gx.rect(x+1,y-10,12,20,{r:3,c:'#f5c518',a:.45})}const h=ui.richH(kwFmt(t),f.w-46,{s:13.3});ui.rich(kwFmt(t),f.x+42,y-h/2,f.w-46,{s:13.3});f.y+=39}),{close:()=>{UI.leg=false},btns:[['닫기','white',()=>{UI.leg=false}]]})}
 
 function drawGame(){
-  const L=APP.L=gameLayout();gvStep(gx.dt);if(!G)return;
+  const L=APP.L=gameLayout();gvStep(gx.dt);autoStep(gx.dt);if(!G)return;
   gx.rect(0,0,APP.VW,APP.VH,{c:PAL.bg});
   // 밀기(위치 조정)·탭(스윙/투구). 다른 단추보다 아래에 깔림
   const pan={start(){const[r,c]=gCur();L0={r,c}},move(P){if(!gCan())return;const u=L.grid.s/N;gMove(L0.r+Math.round(P.dy/u),L0.c+Math.round(P.dx/u))}};if(gCan())ui.hit('stage',0,0,APP.VW,APP.VH,{mute:1,fn:gFire,drag:pan});

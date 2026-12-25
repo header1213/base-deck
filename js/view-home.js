@@ -20,7 +20,7 @@ const xBtn=(id,x,y,fn)=>{if(ui.isDown(id))gx.rect(x-16,y-16,32,32,{r:8,c:PAL.pan
 const rowBox=(id,x,y,w,h,o={})=>{const dn=id&&ui.isDown(id);gx.rect(x,y,w,h,{r:10,c:o.on?PAL.sel:dn?PAL.pan2:PAL.pan,b:o.on?PAL.acc:PAL.line,bw:o.on?2:1})};
 
 function drawHome(){
-  const{VW,VH}=APP,tab=SET.tab||'play',ti=tabIx(tab),top=50,nav=64;gx.rect(0,0,VW,VH,{c:PAL.bg});
+  const{VW,VH}=APP,tab=SET.tab||'play',ti=tabIx(tab),top=50,nav=70+APP.sb;gx.rect(0,0,VW,VH,{c:PAL.bg});
   const pos=ui.a('tabpos',ti+(APP.sw||0),APP.sw?60:15);
   TABS.forEach(([k],i)=>{const d=i-pos;if(Math.abs(d)>=.999)return;gx.save();gx.move(d*VW,0);TAB_DRAW[k](top,VH-nav,VW,VH);gx.restore()});
   // 옆으로 밀어 탭 바꾸기
@@ -29,7 +29,7 @@ function drawHome(){
   gx.rect(0,0,VW,top,{c:PAL.bg});gx.rect(0,top,VW,8,{c:PAL.bg,c2:PAL.bg+'00'});const res=(x,w,l,v,dia)=>{gx.rect(x,10,w,30,{r:10,c:PAL.pan,b:PAL.line,bw:1});const lw=gx.tw(l,{s:12}),vw=gx.tw(v,{s:14.5,f:'h',w:700}),ic=dia==null?0:18;let X=x+(w-lw-vw-6-ic)/2;if(ic){coin(X+6,25,6,dia);X+=ic}gx.text(l,X,25,{s:12,c:PAL.mut});gx.text(v,X+lw+6,25,{s:14.5,f:'h',w:700})},g=6,W=VW-32-g*2,a=W*.37;
   res(16,a,'골드',PROF.gold.toLocaleString(),0);res(16+a+g,W*.34,'다이아',String(PROF.dia),1);res(16+a+g*2+W*.34,W*.29,'레벨',String(PROF.lv));
   // 아래: 탭
-  const ny=VH-nav,cw=(VW-8)/TABS.length;gx.rect(0,ny-10,VW,14,{c:'#14213a00',c2:'#14213a',a:.05});gx.rect(0,ny,VW,nav,{c:PAL.dk?'#0a1220':'#ffffff'});gx.rect(0,ny,VW,1,{c:PAL.line});gx.rect(ui.a('navx',4+ti*cw,20)+2,ny+5,cw-4,nav-10,{r:10,c:PAL.nav});
+  const ny=VH-nav,cw=(VW-8)/TABS.length;gx.rect(0,ny-10,VW,14,{c:'#14213a00',c2:'#14213a',a:.05});gx.rect(0,ny,VW,nav,{c:PAL.dk?'#0a1220':'#ffffff'});gx.rect(0,ny,VW,1,{c:PAL.line});gx.rect(ui.a('navx',4+ti*cw,20)+2,ny+5,cw-4,54,{r:10,c:PAL.nav});
   TABS.forEach(([k,n],i)=>{const on=k===tab,x=4+cw*(i+.5),c=on?PAL.acc:PAL.mut;drawIcon(k,x,ny+24,24,c,1.8);gx.text(n,x,ny+46,{s:11,w:on?700:400,al:.5,c,max:cw-6});ui.hit('tab:'+k,4+cw*i,ny,cw,nav,{mute:1,fn:()=>homeAct('tab',k)})});
   drawModals()}
 // 배경 구장에 서 있는 말들
