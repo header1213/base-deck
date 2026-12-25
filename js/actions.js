@@ -15,7 +15,7 @@ function applyAct0(a){
   else if(a.t==='steal'){if(canSteal()){const s=stlOf(bt());s.on=s.on?0:1;s.keep=a.keep?1:0;render()}}
   else if(a.t==='trt'){if(trTogOpts().includes(a.v)){flipSide(a.v);render()}}
   else if(a.t==='swing'){if(G.phase!=='bat')return;
-    // 트윈이 기세가 있으면 바로 판정하지 않고, 실제 공을 보여 주며 잔상을 쓸지 고르게 함
+    // 트윈이 잔상을 켜 뒀으면 바로 판정하지 않고, 실제 공을 보여 주며 타석을 바꿀지 고르게 함
     if(zanOk()){G.zan={ci:a.ci,r:a.r,c:a.c};G.phase='zan';render()}else resolve({type:'swing',ci:a.ci,r:a.r,c:a.c})}
   else if(a.t==='zan'){if(G.phase!=='zan')return;const z=G.zan;G.phase='bat';if(a.v)useZan();resolve({type:'swing',ci:z.ci,r:z.r,c:a.v?N-1-z.c:z.c,zan:a.v?1:0})}
   else if(a.t==='take'){if(G.phase==='bat')resolve({type:'take',ci:a.ci})}

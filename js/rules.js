@@ -36,8 +36,8 @@ const SP={rise:{n:'라이징 패스트볼',d:'실제 공이 후보 칸보다 한
 // ── 타자 필살기: 선수마다 하나(PLAYERS의 sp·sd). 지금 쓸 수 있는 것 = 타석 타자의 필살기(조건 충족 시) + 주자 필살기(플래시·블레이즈·코멧·고스트)
 // G.bsa: 이번 타석에 켜진 필살기. NEXT_SW는 다음 스윙 한 번(resolve의 nx), 나머지는 타석 끝까지
 // 이번 공만: luca(pend.eye)·zero(pend.zero)·ghost(pend.dstl). 즉시: counter·fortress·rock(쓰는 순간 효과, bsa로 타석당 한 번)
-// 잔상(트윈)은 버튼으로 미리 쓰지 않고, 스윙한 뒤 실제 공을 보는 단계(phase 'zan')에서 고름 — zanOk·useZan
-const NEXT_SW=['hawk','val','maxim','hermes','cheetah','bounce','scope','needle','core','link','volcano','gravity','storm'];
+// 잔상(트윈)도 다음 스윙형: 미리 켜 두면(bsa.twin) 스윙한 뒤 실제 공을 보고 타석을 바꿀지 고르는 단계(phase 'zan')가 생김 — zanOk·useZan. 그대로 쳐도 소모
+const NEXT_SW=['hawk','val','maxim','hermes','cheetah','bounce','scope','needle','core','link','volcano','gravity','storm','twin'];
 const flashOn=()=>G.bases.some(k=>pX(k)==='flash');
 const fullB=()=>G.bases.every(Boolean), losing=()=>G.score[bt()]<G.score[pt()];
 // 주자가 쓰는 필살기: 베이스에 있을 때 조건
@@ -47,7 +47,7 @@ function bspOpts(){
   const A=G.bsa,k=batKey(),x=pX(k),run=G.bases.some(Boolean),o=[],pd=G.pend;
   const ok={hawk:run,clark:!A.clarkUsed,julio:1,leon:G.balls===3&&G.strikes===2,val:1,maxim:1,dom:!G.log.length,noah:run,hermes:1,luca:!pd.eye,hein:1,
     cheetah:1,bounce:1,pulse:1,relay:G.bases.filter(Boolean).length>=2,
-    scope:1,metro:1,needle:1,jackal:1,core:1,link:!!G.bases[0],zero:!G.log.length&&!pd.zero,silk:1,spectre:pd.stg>=2,
+    scope:1,metro:1,needle:1,jackal:1,core:1,twin:1,link:!!G.bases[0],zero:!G.log.length&&!pd.zero,silk:1,spectre:pd.stg>=2,
     titan:1,volcano:1,deadeye:fullB(),typhoon:1,gravity:1,revolver:1,crusher:1,storm:losing(),
     counter:1,chain:G.strikes===2,fortress:1,rock:!G.bs.draw.length&&G.bs.disc.some(c=>c!=='DOT'),atlas:1}[x];
   if(ok&&!A[x])o.push(k);
@@ -76,15 +76,15 @@ const trTogOpts=()=>!G||G.phase!=='bat'||!G.pend||G.over?[]:[batKey(),...G.bases
 const flipS=s=>s==='좌'?'우':'좌';
 function flipSide(k){(G.trSw=G.trSw||{})[k]=!trOn(k);
   if(G.pend&&G.phase==='bat'){G.pend.side=flipS(G.pend.side);const s=G.sel;if(s&&s.c!=null){const ck=G.bs.hand[s.ci];if(ck&&!swOk(ck,s.r,s.c)){s.r=3;s.c=3}}}}
-// 잔상(트윈 필살기): 스윙한 뒤 실제 공을 보고, 반대 타석에서 좌우가 뒤집힌 스윙(카드 모양·위치)으로 칠지 고름
-const zanOk=()=>!!G&&G.phase==='bat'&&pX(batKey())==='twin'&&G.mo[bt()]>=MO_NEED;
-function useZan(){const k=batKey();G.mo[bt()]-=MO_NEED;(G.trSw=G.trSw||{})[k]=!trOn(k);G.pend.side=flipS(G.pend.side);G.pend.bsp=k;G.pend.bspShown=false}
-// AI: 실제 공에 대해 뒤집은 스윙이 더 잘 맞으면(정타 > 빗맞음 > 헛스윙) 잔상
+// 잔상(트윈 필살기)을 켜 둔 스윙: 실제 공을 보고, 반대 타석에서 좌우가 뒤집힌 스윙(카드 모양·위치)으로 칠지 고름
+const zanOk=()=>!!G&&G.phase==='bat'&&pX(batKey())==='twin'&&!!G.bsa.twin;
+function useZan(){const k=batKey();(G.trSw=G.trSw||{})[k]=!trOn(k);G.pend.side=flipS(G.pend.side)}
+// AI: 잔상을 켜 뒀으면, 실제 공에 대해 뒤집은 스윙이 더 잘 맞으면(정타 > 빗맞음 > 헛스윙) 바꿔 침
 function aiZan(a){if(a.type!=='swing'||!zanOk())return a;const ck=G.bs.hand[a.ci],pd=G.pend,v=x=>x==='D'?2:x==='L'?1:0;
   const v0=v(cover(ck,a.r,a.c,pd.r,pd.c));pd.side=flipS(pd.side);const v1=v(cover(ck,a.r,N-1-a.c,pd.r,pd.c));pd.side=flipS(pd.side);
   if(v1>v0){useZan();return{...a,c:N-1-a.c,zan:1}}return a}
 const DOM_WIN=10; // 커트, 커트! 승리 조건(빗맞음 수)
-const BSP_ON=['hawk','clark','julio','leon','val','maxim','dom','noah','hermes','hein','flash','cheetah','bounce','blaze','pulse','relay','comet','scope','metro','needle','jackal','core','link','silk','spectre','titan','volcano','deadeye','typhoon','gravity','revolver','crusher','storm','chain','atlas'];
+const BSP_ON=['hawk','clark','julio','leon','val','maxim','dom','noah','hermes','hein','flash','cheetah','bounce','blaze','pulse','relay','comet','scope','metro','needle','jackal','core','link','silk','spectre','titan','volcano','deadeye','typhoon','gravity','revolver','crusher','storm','chain','atlas','twin'];
 // 안타(타석 결과 문구): 단타·2루타·3루타·홈런·내야 안타·기습 번트 안타 등. 병살타는 아님
 const isHit=e=>!!e&&/안타|루타|홈런/.test(e)&&!/병살/.test(e);
 function gain(t,n,why,R){if(n<=0||G.mo[t]>=MO_MAX)return;G.mo[t]=Math.min(MO_MAX,G.mo[t]+n);const s=`${TEAM[t]} 기세 +${n} (${why})`;if(R)(R.mo=R.mo||[]).push(s);else G.msg=(G.msg?G.msg+' · ':'')+s}
@@ -210,7 +210,7 @@ const human=t=>G.mode==='online'?t===NET.me:t===(G.me||0);
 // 타격 단계에서 화면을 보는 쪽이 투수가 아니면, 이번 투구로 바뀐 투수 정보(체력·덱·미션)는 숨긴다
 const hideP=()=>G&&(G.phase==='bat'||G.phase==='zan')&&G.pv&&!human(pt());
 const seenSta=()=>hideP()?G.pv.sta:G.sta[pt()];
-const VER='2026.12.25-12';
+const VER='2026.12.25-13';
 const NET={room:null,code:null,me:0,peer:null,mine:[],ready:false,seed:0,status:''};
 
 // AI 대전: B=[내 팀, AI 팀]. 내가 홈(말 공격)이면 순서를 바꿔 넣는다

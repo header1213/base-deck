@@ -45,7 +45,7 @@
 - 키워드는 js/team.js KW(설명)와 KW_RE에 함께 등록. [간파]·[압박]·[보충]·[슬라이딩]·[도루]·[상승]은 kanpa/press/refill/slideN/stealers·doSteal/liftN로 구현.
 - 타격 보정 +1/−1은 화면 문구에서 늘 [강화]/[약화]로 씁니다("+1", "보정 +1" 같은 표기 금지).
 - 몸에 맞는 공(전체 규칙): 타자 몸쪽 끝 세로줄(우타 0열, 좌타 6열, js/rules.js hbpC)로 온 공을 기다리면 출루(call 'H', 밀어내기).
-- 선수 특성·필살기는 PLAYERS의 x(식별자)로 판정 코드에서 찾습니다. 필살기 조건은 rules.js bspOpts, 다음 스윙형은 NEXT_SW, 주자 필살기는 RUN_SP, 켜고 끄는 특성은 TR_TOG. 트윈 [잔상]은 스윙 뒤 phase 'zan'(act 'zan')에서 고름.
+- 선수 특성·필살기는 PLAYERS의 x(식별자)로 판정 코드에서 찾습니다. 필살기 조건은 rules.js bspOpts, 다음 스윙형은 NEXT_SW, 주자 필살기는 RUN_SP, 켜고 끄는 특성은 TR_TOG. 트윈 [잔상]도 다음 스윙형으로, 미리 켜 둔 때만 스윙 뒤 phase 'zan'(act 'zan')에서 타석을 바꿀지 고름(그대로 쳐도 소모).
 - 선수 카드 모양: js/art.js playerCardDraw()(폭 80×112 기준), 화면에는 drawPCard(k,x,y,w). 위 이름 띠(이사만루 Bold 기울임), 아래 줄 왼쪽 좌/우타(투수는 좌/우투) 문양 markDraw()·오른쪽 역할군(원색), 일러스트 배경은 어두운 톤. 특성·필살기는 카드가 아니라 상세 창(SET.modal 'pdet')에서.
 - 덱 편집 '선수 카드'(view-home.js deckOrder): 왼쪽 타순은 카드를 쌓아 이름 띠만 보이고 맨 아래는 덱 상자가 가림, 오른쪽은 수비 위치 작은 카드. 끌어다 놓기는 dndHit().
 - 투수 카드: js/team.js PCARDS(q01~q08: 좌/우투 hand·특성 x·tr/td·고유 필살기 sp/sd). 역할군 없음, 구종은 자유. 경기 중 G.pk[팀], 판정 코드는 ptX()/pcX(t)로 x를 찾음. 필살기 선택지 spOpts(공용 rise·win + 고유), 타석 지속형(PSA_ON: tempo·bolt·anchor)은 G.psa(startAB에서 초기화). 움직임형(spin·fall·rev)은 effFor. 덱 저장엔 pk, 예전 덱은 pcKey로 우투 → 앵커·좌투 → 스핀. 추천 덱 PITCHERS마다 pk 짝.  덱 편집 '투수 덱'은 내 덱에 든 것(투수 카드 1장 → 구종·장수)을 먼저, 고를 것(추천 구성·구종 12개)은 아래에. 다른 투수 카드는 교체 창(SET.modal 'pcs')에서만 보임. 특성·필살기 효과를 바꾸면 경기당 실점 차가 대략 0.5~1.5점 안에 들게(docs/pitcher-ideas.md 11-6).

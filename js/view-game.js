@@ -213,7 +213,7 @@ function drawControls(L){
     if(G.mo[pt()]>=MO_NEED)for(const k of spOpts(pt()))side.push([SP[k].n,d.sp===k,()=>gAct('psp',k),1])}
   else if(G.phase==='bat'&&human(bt())){const s=G.sel;hint(batNotes()+(s.ci==null?'카드를 고르세요 · 카드를 위로 던지면 기다리기':'화면을 밀어 위치 조정 · <b class="gold">화면을 탭하면 스윙</b>'));if(s.ci!=null){ui.btn('take',A.x,A.y,84,HB,'기다리기',{s:13.5,fn:()=>act({t:'take',ci:s.ci})});ui.btn('fire',A.x+92,A.y-1,mainW-92,HB-2,'스윙',{st:'pri',s:15,mute:1,fn:gFire})}
     for(const k of bspOpts())side.push([PLAYERS[k].sp,false,()=>act({t:'bsp',v:k}),1,k!==batKey()?PLAYERS[k].n:null]);for(const k of trTogOpts())side.push([TR_TOG[pX(k)].lab||PLAYERS[k].tr,trOn(k),()=>act({t:'trt',v:k}),0]);if(canSteal())side.push(['도루',!!stlOf(bt()).on,()=>act({t:'steal',keep:PREF.stealKeep?1:0}),0])}
-  else if(G.phase==='zan'){hint(`<b class="gold">실제 공이 보입니다.</b> [잔상]을 쓰면 반대 타석으로 바꿔 파란 칸처럼 뒤집힌 스윙으로 칩니다 (기세 ${MO_NEED})`);if(human(bt())){const w=(mainW-8)/2;ui.btn('zan0',A.x,A.y,w,HB,'그대로 치기',{s:14,fn:()=>act({t:'zan',v:0})});ui.btn('zan1',A.x+w+8,A.y-1,w,HB-2,'잔상 쓰기',{st:'pri',s:14.5,fn:()=>act({t:'zan',v:1})})}}
+  else if(G.phase==='zan'){hint(`<b class="gold">실제 공이 보입니다.</b> 반대 타석으로 바꾸면 파란 칸처럼 좌우가 뒤집힌 스윙으로 칩니다`);if(human(bt())){const w=(mainW-8)/2;ui.btn('zan0',A.x,A.y,w,HB,'그대로 치기',{s:14,fn:()=>act({t:'zan',v:0})});ui.btn('zan1',A.x+w+8,A.y-1,w,HB-2,'반대 타석으로 치기',{st:'pri',s:14.5,fn:()=>act({t:'zan',v:1})})}}
   else if(R){drawResult(L,R);const lab=!R.end?'다음 투구':finNow()?'경기 종료':G.outs>=3?'공수 교대':'다음 타자',x=A.x+(R.def?92:0);if(R.def)ui.btn('replay',A.x,A.y,84,HB,'다시 보기',{s:13.5,fn:()=>playField(R.def,false)});if(!autoOn())ui.btn('next',x,A.y-1,A.x+mainW-x,HB-2,lab,{st:'pri',s:15,fn:()=>gAct('next')})}
   info();
   // 옆 단추: 필살기(노란 줄), 특성·도루(남색, 켜지면 파랑)
