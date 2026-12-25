@@ -42,7 +42,7 @@ function onNetPeers(ch){
   NET.n=ch.peers.length;const L=ch.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.app==='sbb'&&p.presence.team===1-NET.me).sort((a,b)=>b.updatedAt-a.updatedAt);
   const was=NET.peer;NET.peer=L[0]||null;
   if(!G){if(SET.step==='wait'){render();netCheck()}return}
-  if(G.mode==='online'){if(!!was!==!!NET.peer)renderAct();netPump()}
+  if(G.mode==='online'){if(!!was!==!!NET.peer)render();netPump()}
 }
 // 타순 9명이 모두 실제 선수여야 함(빈칸 있으면 미완성)
 const luFull=b=>lineupOf(b).every(k=>k&&PLAYERS[k]);
@@ -53,7 +53,7 @@ function netCheck(){
   const host=NET.me===0?{seed:NET.seed,inn:NET.inn}:{seed:P.seed,inn:P.inn};
   if(!host.seed||![1,3,5,9].includes(host.inn))return;
   NET.started=true;const B=[];B[NET.me]=NET.build;B[1-NET.me]={pk:P.build.pk,pit:[...P.build.pit],pdeck:{...P.build.pdeck},deck:{...P.build.deck},hand:P.build.hand==='L'?'L':'R',lineup:Array.isArray(P.build.lineup)?[...P.build.lineup]:null,pos:Array.isArray(P.build.pos)?[...P.build.pos]:null};
-  newGame('online',host.inn,B,host.seed);scrollTo(0,0);
+  newGame('online',host.inn,B,host.seed);
 }
 function netLeave(){try{NET.room&&NET.room.leave()}catch(e){}Object.assign(NET,{room:null,peer:null,mine:[],ready:false,started:false,status:''})}
 

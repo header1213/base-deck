@@ -63,6 +63,8 @@ const SFX={
     noise(c,t,{dur:h+.04,vol:.13,f:500,f2:5000,q:2.5,att:h});tone(c,t,{type:'sawtooth',f:180,f2:720,dur:h+.04,vol:.06,lp:1800,att:h});
     tone(c,t+h,{f:120,f2:38,dur:.6,vol:.5,att:.002});noise(c,t+h,{dur:.55,vol:.18,type:'highpass',f:2500,att:.002});noise(c,t+h,{dur:.25,vol:.22,type:'lowpass',f:900,att:.002});
     [880,1318.5,1760,2637].forEach((f,i)=>{tone(c,t+h+.02,{type:'square',f,dur:.85,vol:.035,lp:5000,att:.01});tone(c,t+h+.02,{type:'triangle',f:f*1.008,dur:.85,vol:.05,att:.01})})},
+  // 포수 미트에 공이 꽂히는 '퍽'
+  mitt(){const c=sndC();if(!c)return;const t=c.currentTime;tone(c,t,{f:210,f2:70,dur:.11,vol:.34,att:.001});noise(c,t,{dur:.06,vol:.22,type:'lowpass',f:1500,att:.001})},
   // 득점: 파일. 홈런과 번개처럼(플래시) 득점은 더 긴 징글
   score(big){sfxFile(big?'scoreBig':'score')}
 };

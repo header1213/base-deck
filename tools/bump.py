@@ -1,5 +1,5 @@
 """버전 올리기: js/rules.js의 VER를 오늘 날짜 기준 다음 번호로 바꾸고,
-index.html의 css/js 주소 뒤 ?v= 를 같은 값으로 맞춰 브라우저 캐시를 무효화합니다.
+index.html의 js 주소 뒤 ?v= 를 같은 값으로 맞춰 브라우저 캐시를 무효화합니다.
 사용: python3 tools/bump.py
 """
 import datetime, pathlib, re

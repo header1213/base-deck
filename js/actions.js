@@ -19,7 +19,7 @@ function applyAct0(a){
     if(zanOk()){G.zan={ci:a.ci,r:a.r,c:a.c};G.phase='zan';render()}else resolve({type:'swing',ci:a.ci,r:a.r,c:a.c})}
   else if(a.t==='zan'){if(G.phase!=='zan')return;const z=G.zan;G.phase='bat';if(a.v)useZan();resolve({type:'swing',ci:z.ci,r:z.r,c:a.v?N-1-z.c:z.c,zan:a.v?1:0})}
   else if(a.t==='take'){if(G.phase==='bat')resolve({type:'take',ci:a.ci})}
-  if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&(G.res.def||G.res.pick)?6500:2600);
+  if(G&&G.phase==='result')G.holdUntil=Date.now()+(G.res&&(G.res.def||G.res.pick)?7800:3600);
 }
 // 견제 가능: 투구 단계·견제할 주자 있음(고스트는 견제 불가)·손패 2장 이상·이번 공에 아직 견제 안 함(주자에 플래시가 있으면 여러 번)
 const canPick=()=>!!G&&G.phase==='pitch'&&pickB()>0&&G.pc[pt()].hand.length>=2&&(!G.nolead||flashOn());
@@ -42,5 +42,3 @@ function netPump(){
   G.nAct++;applyAct(a);pumpT=setTimeout(netPump,30);
 }
 function netSend(){if(NET.room)NET.room.presence({app:'sbb',v:1,team:NET.me,ready:NET.ready,build:NET.ready?NET.build:null,inn:NET.inn,seed:NET.seed,acts:NET.mine}).catch(()=>{})}
-function curtain(t,s){const el=$('curtain');el.innerHTML=`<h2>${t}</h2><p>${s}</p><button class="pri" id="cgo">준비됐어요</button>`;el.classList.add('on');const btn=$('cgo');btn.focus();btn.onclick=()=>el.classList.remove('on')}
-
